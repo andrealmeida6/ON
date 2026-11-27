@@ -3204,7 +3204,14 @@ function toggleMobile(){ document.body.classList.toggle('mob'); document.documen
   var esquecer = function () { try { localStorage.removeItem(CHAVE); localStorage.removeItem('incm_acesso'); } catch (e) {} };
   var sessao = null;
 
-  var rpc = function (fn, corpo) {
+  /* uma nova tentativa automática em falhas temporárias (rede, 5xx, tempo excedido); nunca em sessão inválida */
+  var rpc = function (fn, corpo, n) {
+    return rpc1(fn, corpo).catch(function (e) {
+      if (e.sessao || (n || 0) >= 2) throw e;
+      return new Promise(function (ok) { setTimeout(ok, 800 * ((n || 0) + 1)); }).then(function () { return rpc(fn, corpo, (n || 0) + 1); });
+    });
+  };
+  var rpc1 = function (fn, corpo) {
     return fetch(CFG.url + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: { apikey: CFG.chave, Authorization: 'Bearer ' + CFG.chave, 'Content-Type': 'application/json' },

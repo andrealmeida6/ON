@@ -134,3 +134,11 @@ Aplicado por `preventive-report/rede_kon.py` dentro de `construir_pagina.py`.
   - Pesquisa por entidade, NIF ou pessoa: filtra os grupos e marca o nó.
   - Por baixo do grafo, tabela das pessoas ou entidades em comum, com o tipo de ligação a cada empresa.
   - Referências: práticas de grafos de propriedade (Open Ownership, yFiles Company Ownership) e exemplos D3 de destaque da vizinhança, zoom e arrastar.
+
+### Correção: "Não foi possível carregar os dados" (27/11/2026)
+
+- **Causa:** `public.incm_dados` montava todos os dados a cada entrada (3 867 contratos e 1 018 fornecedores com sócios, gerência e faturação), o que demorava perto do limite de 3 s que o Supabase aplica ao papel `anon`. Quando passava o limite, o Supabase cancelava o pedido (erro 500, "statement timeout").
+- **Correção:**
+  - Os dados ficam calculados em `incm.cache_dados`, através de `incm.dados_atualizar()` (limite de 120 s, sem acesso pela API pública). `incm_dados` passa a ler a cache e responde em cerca de 0,5 s.
+  - `6 - Dados BASE/carregar_supabase.py` e `5 - Dados SABI/supabase/carregar.py` atualizam a cache no fim de cada carga. Depois de outra alteração manual aos dados, correr `select incm.dados_atualizar();`.
+  - A página repete automaticamente até 2 vezes um pedido ao Supabase que falhe por rede ou erro temporário. Uma sessão inválida não é repetida.
