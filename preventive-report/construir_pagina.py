@@ -204,6 +204,8 @@ BLOCO = r"""
   };
 
   /* ---------- listas abertas: camada própria por cima da página, junto ao campo (abre para cima se não houver espaço) ---------- */
+  /* listas abertas fecham ao mudar de ecrã (ficam no body, por cima de tudo) */
+  window.addEventListener('hashchange', function () { document.querySelectorAll('.ss-pop, .ms-pop').forEach(function (x) { x.remove(); }); document.querySelectorAll('.ac-list').forEach(function (x) { x.classList.add('hidden'); }); });
   window.colocarPop = function (pop, campo) {
     var pos = function () {
       if (!document.body.contains(pop)) { window.removeEventListener('scroll', pos, true); window.removeEventListener('resize', pos); return; }
@@ -292,6 +294,34 @@ BLOCO = r"""
       var e = todos[k]; if (!t || sa(e.nome + ' ' + (e.nif || '')).indexOf(t) >= 0) add(e.id, e.nome, e.nif);
     }
     if (/^\d{9}$/.test(t) && !out.some(function (o) { return o.v === t; }) && !SUPM[t]) out.push({ v: 'NIF:' + t, h: '<span>Usar o NIF ' + t + ' (entidade não encontrada)</span><span class="muted mono">' + t + '</span>' });
+    return out;
+  };
+  /* CPV: catálogo completo (cpv.json, todos os contratos do Portal BASE) com pesquisa por código ou descrição, sem acentos */
+  window.carregarCPV = function () {
+    return fetch('cpv.json').then(function (r) { return r.json(); }).then(function (l) {
+      var tem = {}; CPV.forEach(function (c) { tem[c[0]] = 1; });
+      l.forEach(function (c) { if (!tem[c[0]]) CPV.push(c); });
+      CPV.sort(function (x, y) { return x[0] < y[0] ? -1 : 1; });
+      window.CPV_NORM = null;
+    }).catch(function () {});
+  };
+  window.fontesCPV = function (q, inp) {
+    var sa = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+    if (inp && F.cpv && q === F.cpv + ' - ' + cpvName(F.cpv)) q = '';
+    if (!window.CPV_NORM || window.CPV_NORM.length !== CPV.length) window.CPV_NORM = CPV.map(function (c) { return sa(c[0] + ' ' + c[1]); });
+    var t = sa(q).trim().split(/\s+/).filter(Boolean), out = [], usados = {};
+    CT.forEach(function (c) { if (c.cpv) usados[c.cpv] = (usados[c.cpv] || 0) + 1; });
+    var cand = [];
+    for (var k = 0; k < CPV.length; k++) {
+      var n = window.CPV_NORM[k];
+      if (t.every(function (w) { return n.indexOf(w) >= 0; })) cand.push(k);
+    }
+    /* primeiro os CPV já usados pela INCM, depois os restantes por código */
+    var frase = t.join(' '), pc = function (k) { var n = window.CPV_NORM[k]; return (frase && n.indexOf(frase) >= 0 ? 2 : 0) + (frase && n.indexOf(frase) === 0 ? 1 : 0); };
+    cand.sort(function (x, y) { return pc(y) - pc(x) || (usados[CPV[y][0]] || 0) - (usados[CPV[x][0]] || 0) || x - y; });
+    cand.slice(0, 80).forEach(function (k) { var c = CPV[k];
+      out.push({ v: c[0], h: '<span><b class="mono">' + c[0] + '</b> ' + esc(c[1]) + (usados[c[0]] ? ' <span class="muted" style="font-size:11px;white-space:nowrap">(usado pela INCM)</span>' : '') + '</span>' }); });
+    if (cand.length > 80) out.push({ v: '', h: '<span class="muted">Mais ' + (cand.length - 80).toLocaleString('pt-PT') + ' resultados; escreva para filtrar</span>' });
     return out;
   };
   window.escolherFornecedor = function (i, v) {
@@ -475,6 +505,7 @@ BLOCO = r"""
             bg: { n: 0, valor: 0, mat: 0, urg: 0, k: { n: 0, moc: 0, comp: 0, inc: 0, pro: 0, rev: 0, dP: 0, dT: 0 } } };
         }).catch(function () {});
       })).then(function () { fecharEcra(); route();
+        carregarCPV();
         rpc('incm_empresas_lista', { p_token: sessao.token }).then(function (l) {
           window.TODAS = (l || []).map(function (x) { return { id: x[0], nif: x[0], nome: x[1] }; });
         }).catch(function () {});
@@ -574,6 +605,8 @@ for a, b in [
     s = s.replace(a, b)
 
 for a, b in [
+    ("const ci=$('#cpvIn'); if(ci) autocomplete(ci, $('#cpvList'), q=>CPV.filter(c=>(c[0]+' '+c[1]).toLowerCase().includes(q.toLowerCase())).slice(0,10).map(c=>({v:c[0], h:`<span><b class=\"mono\">${c[0]}</b> ${esc(c[1])}</span>`})), v=>{F.cpv=v; drawForm();});",
+     "const ci=$('#cpvIn'); if(ci) autocomplete(ci, $('#cpvList'), q=>fontesCPV(q, ci), v=>{ if(!v) return; F.cpv=v; drawForm(); });"),
     ("autocomplete(inp, inp.nextElementSibling, q=>SUP.filter(s=>(s.nome+' '+s.nif).toLowerCase().includes(q.toLowerCase()) && !F.forn.includes(s.id)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).slice(0,8).map(s=>({v:s.id, h:`<span>${esc(s.nome)}</span><span class=\"muted mono\">${s.nif}</span>`})), v=>{F.forn[i]=v; drawForm();});",
      "autocomplete(inp, inp.nextElementSibling, q=>{ procurarEmpresas(q, ()=>inp.dispatchEvent(new Event('input'))); return fontesFornecedor(q); }, v=>escolherFornecedor(i, v));"),
 ]:
