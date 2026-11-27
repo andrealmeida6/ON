@@ -237,6 +237,7 @@ s = limpar_texto(s)
 s = s.replace("const TODAY = '2026-11-20';", "const TODAY = new Date().toISOString().slice(0, 10);", 1)
 s = s.replace("'Ana Ribeiro'", "USER_NOME()")
 for a, b in [
+    ('\n  <p class="note noprint">Protótipo com dados fictícios guardados localmente no browser. <a href="javascript:resetDemo()">Repor dados de demonstração</a>.</p>', ''),
     ("anos: ()=>['2024','2025','2026'].map(y=>[y,y])", "anos: ()=>ANOS_CT().map(y=>[y,y])"),
     ("AF.anos.length ? [...AF.anos].sort() : ['2024','2025','2026']", "AF.anos.length ? [...AF.anos].sort() : ANOS_CT()"),
     ("BaseGov geral (3 anos)", "BaseGov (2012-2026)"),

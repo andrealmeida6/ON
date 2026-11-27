@@ -2259,8 +2259,7 @@ function viewPedidos(){
       <div class="search" style="min-width:260px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input class="inp" placeholder="Pesquisar objeto, n.º ou fornecedor…" value="${esc(FILT.q)}" oninput="FILT.q=this.value;drawPedTable()"></div>
       ${FILT.e!=='all'?`<button class="btn sm" onclick="FILT.e='all';viewPedidos()">✕ Limpar filtro</button>`:''}</div>
     <div id="pedTable"></div>
-  </div>
-  <p class="note noprint">Protótipo com dados fictícios guardados localmente no browser. <a href="javascript:resetDemo()">Repor dados de demonstração</a>.</p>`;
+  </div>`;
   drawPedTable();
 }
 function drawPedTable(){
