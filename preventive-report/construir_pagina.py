@@ -1,4 +1,4 @@
-"""Gera incm/index.html (GitHub Pages) a partir do mockup 3 - Mockups/portal-analise-preventiva-incm.html.
+"""Gera preventive-report/index.html (GitHub Pages) a partir do mockup 3 - Mockups/portal-analise-preventiva-incm.html.
 
 - texto: separadores " · " passam a " - "; faixa superior simples;
 - data de hoje real em vez da data fixa da demonstração;
@@ -7,7 +7,7 @@
   contratos do Portal BASE e fornecedores BASE + SABI; pedidos e comentários gravados no Supabase
   (incm_estado_ler / incm_estado_gravar). Sem sessão válida as funções não devolvem dados.
 
-Uso: python incm/construir_pagina.py
+Uso: python preventive-report/construir_pagina.py
 """
 import os, re
 
@@ -249,7 +249,7 @@ for a, b in [
 ]:
     assert a in s, a
     s = s.replace(a, b)
-s = s.replace("<title>", '<meta name="robots" content="noindex, nofollow">\n<title>', 1)
+s = re.sub(r"<title>[^<]*</title>", '<meta name="robots" content="noindex, nofollow">\n<title>Preventive Report</title>', s, count=1)
 i = s.find("<script"); s = s[:i] + CABECA + s[i:]
 j = s.rfind("</body>"); s = s[:j] + BLOCO + s[j:]
 open(SAIDA, "w", encoding="utf-8").write(s)
