@@ -49,8 +49,8 @@ RODAPE = """<footer id="footer" role="contentinfo" class="footer kon-footer">
   <div class="footer-bottom">
     <div class="kon-footer-in">
       <div class="kon-footer-links"><button type="button">Legal</button><button type="button">Privacy</button><button type="button">Contact us</button></div>
-      <p>© 2026&nbsp;KPMG &amp; Associados – Sociedade de Revisores Oficiais de Contas, S.A., sociedade anónima portuguesa e membro da rede global KPMG, composta por firmas membro independentes associadas com a KPMG International Limited, uma sociedade inglesa de responsabilidade limitada por garantia. Todos os direitos reservados.</p>
-      <p>© 2026&nbsp;KPMG Advisory – Consultores de Gestão, S.A., sociedade anónima portuguesa e membro da rede global KPMG, composta por firmas membro independentes associadas com a KPMG International Limited, uma sociedade inglesa de responsabilidade limitada por garantia. Todos os direitos reservados.</p>
+      <p>© 2026&nbsp;KPMG &amp; Associados - Sociedade de Revisores Oficiais de Contas, S.A., sociedade anónima portuguesa e membro da rede global KPMG, composta por firmas membro independentes associadas com a KPMG International Limited, uma sociedade inglesa de responsabilidade limitada por garantia. Todos os direitos reservados.</p>
+      <p>© 2026&nbsp;KPMG Advisory - Consultores de Gestão, S.A., sociedade anónima portuguesa e membro da rede global KPMG, composta por firmas membro independentes associadas com a KPMG International Limited, uma sociedade inglesa de responsabilidade limitada por garantia. Todos os direitos reservados.</p>
       <p>Para mais informação relativamente à estrutura da organização global da KPMG por favor consulte: <a href="https://kpmg.com/governance" target="_blank" rel="noopener">https://kpmg.com/governance</a>.</p>
     </div>
   </div>
