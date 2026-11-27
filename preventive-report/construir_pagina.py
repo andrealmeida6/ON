@@ -249,6 +249,12 @@ for a, b in [
 ]:
     assert a in s, a
     s = s.replace(a, b)
+# favicon: quadrado azul liso
+FAVICON = ('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'
+           '%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E'
+           '%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%2300338D%27/%3E%3C/svg%3E">')
+s, n = re.subn(r'<link rel="icon"[^>]*>', FAVICON, s)
+assert n == 1, n
 s = re.sub(r"<title>[^<]*</title>", '<meta name="robots" content="noindex, nofollow">\n<title>Preventive Report</title>', s, count=1)
 i = s.find("<script"); s = s[:i] + CABECA + s[i:]
 j = s.rfind("</body>"); s = s[:j] + BLOCO + s[j:]
