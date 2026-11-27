@@ -273,8 +273,7 @@ BLOCO = r"""
   window.procurarEmpresas = function (q, depois) {
     q = (q || '').trim(); if ((window.TODAS && window.TODAS.length) || q.length < 2 || q === ultimaQ || !sessao) return; ultimaQ = q;
     rpc('incm_empresa_procurar', { p_token: sessao.token, p_q: q }).then(function (r) {
-      var naLista = {}; SUP.forEach(function (x) { naLista[x.id] = 1; });
-      (r || []).forEach(function (e) { if (!naLista[e.id]) EXTRA[e.id] = e; });
+      (r || []).forEach(function (e) { EXTRA[e.id] = e; });
       if (depois) depois();
     }).catch(function () {});
   };
@@ -282,18 +281,18 @@ BLOCO = r"""
     var sa = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
     var t = sa(q).trim(), out = [], vistos = {};
     var inc = {}; SUP.forEach(function (x) { inc[x.id] = 1; });
-    var add = function (id, nome, nif) {
-      if (vistos[id] || F.forn.indexOf(id) >= 0) return; vistos[id] = 1;
-      out.push({ v: id, h: '<span>' + esc(nome) + ' <span class="muted" style="font-size:11px">' + (inc[id] ? 'com procedimentos INCM' : 'sem procedimentos INCM') + '</span></span><span class="muted mono">' + esc(nif || '') + '</span>' });
+    var dt = function (d) { return d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) + '/' + String(d).slice(0, 4) : ''; };
+    var add = function (e) {
+      if (vistos[e.id] || F.forn.indexOf(e.id) >= 0) return; vistos[e.id] = 1;
+      out.push({ v: e.id, h: '<span>' + esc(e.nome) + ' <span class="muted" style="font-size:11px">' + (inc[e.id] ? 'com procedimentos INCM' : 'sem procedimentos INCM') + '</span>' +
+        '<br><span class="muted" style="font-size:11px">Última prestação de contas: ' + (e.contas ? dt(e.contas) : 'sem informação') + '</span></span><span class="muted mono">' + esc(e.nif || '') + '</span>' });
     };
-    var fonte = (window.TODAS && window.TODAS.length) ? window.TODAS : SUP.concat(Object.keys(EXTRA).map(function (k) { return EXTRA[k]; }));
-    /* entidades só com nome (sem NIF) que trabalharam com a INCM também entram */
-    var semNif = SUP.filter(function (x) { return !x.nif; });
-    var todos = fonte.concat(semNif);
+    /* só entidades ativas no SABI (lista completa; enquanto carrega, a pesquisa no servidor, também só ativas) */
+    var todos = (window.TODAS && window.TODAS.length) ? window.TODAS : Object.keys(EXTRA).map(function (k) { return EXTRA[k]; });
     for (var k = 0; k < todos.length && out.length < 60; k++) {
-      var e = todos[k]; if (!t || sa(e.nome + ' ' + (e.nif || '')).indexOf(t) >= 0) add(e.id, e.nome, e.nif);
+      var e = todos[k]; if (!t || sa(e.nome + ' ' + (e.nif || '')).indexOf(t) >= 0) add(e);
     }
-    if (/^\d{9}$/.test(t) && !out.some(function (o) { return o.v === t; }) && !SUPM[t]) out.push({ v: 'NIF:' + t, h: '<span>Usar o NIF ' + t + ' (entidade não encontrada)</span><span class="muted mono">' + t + '</span>' });
+    if (/^\d{9}$/.test(t) && !out.some(function (o) { return o.v === t; }) && !SUPM[t]) out.push({ v: 'NIF:' + t, h: '<span>Usar o NIF ' + t + ' (não está entre as entidades ativas da base)</span><span class="muted mono">' + t + '</span>' });
     return out;
   };
   /* CPV: catálogo completo (cpv.json, todos os contratos do Portal BASE) com pesquisa por código ou descrição, sem acentos */
@@ -335,7 +334,7 @@ BLOCO = r"""
     rpc('incm_empresa_ficha', { p_token: sessao.token, p_nif: v }).then(function (f) {
       var t = (window.TODAS || []).find(function (x) { return x.id === v; });
       var e = f || EXTRA[v] || t || { id: v, nif: v, nome: 'NIF ' + v };
-      SUPM[v] = { id: v, nome: e.nome || v, nif: e.nif || v, criacao: e.criacao || null, cae: (e.cae && e.cae.length) ? e.cae : ['-'], concelho: e.concelho || '',
+      SUPM[v] = { id: v, nome: e.nome || v, nif: e.nif || v, contas: e.contas || (t && t.contas) || null, criacao: e.criacao || null, cae: (e.cae && e.cae.length) ? e.cae : ['-'], concelho: e.concelho || '',
         objeto: e.objeto || '', emp: e.emp || {}, fat: e.fat || {}, socios: e.socios || [], gestao: e.gestao || [], ents: [],
         bg: { n: 0, valor: 0, mat: 0, urg: 0, k: { n: 0, moc: 0, comp: 0, inc: 0, pro: 0, rev: 0, dP: 0, dT: 0 } } };
       if (e.caeTxt && SUPM[v].cae[0] && !CAE_TXT[SUPM[v].cae[0]]) CAE_TXT[SUPM[v].cae[0]] = e.caeTxt;
@@ -507,7 +506,7 @@ BLOCO = r"""
       })).then(function () { fecharEcra(); route();
         carregarCPV();
         rpc('incm_empresas_lista', { p_token: sessao.token }).then(function (l) {
-          window.TODAS = (l || []).map(function (x) { return { id: x[0], nif: x[0], nome: x[1] }; });
+          window.TODAS = (l || []).map(function (x) { return { id: x[0], nif: x[0], nome: x[1], contas: x[2] }; });
         }).catch(function () {});
       });
     }).catch(function (e) {

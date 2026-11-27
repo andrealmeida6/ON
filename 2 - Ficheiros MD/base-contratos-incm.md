@@ -112,3 +112,9 @@ Nenhum cabe numa exportação por formato (15.151) nem na quota observada; não 
   - filtros das Análises: anos, procedimento, unidade, CPV, fornecedores e rotinas;
   - chat: "Enviar como".
 - As listas abertas fecham ao mudar de ecrã.
+
+### Fornecedores no formulário: só ativas e última prestação de contas (27/11/2026)
+
+- `public.incm_empresas_lista` e `public.incm_empresa_procurar` devolvem só entidades com estado "Activa" no SABI: 14 085 das 14 241 da base. Ficam de fora 156 em dissolução, insolvência, fusão, temporariamente inativas, liquidação ou encerradas. Ficam também de fora 39 entidades só do Portal BASE, cujo estado não se conhece.
+- Cada entidade da lista mostra a "Última prestação de contas". É a data de fecho do último exercício com contas no SABI (`sabi.empresas.ultimo_ano_contas`). `incm_empresa_ficha` também passa a devolver o estado e esta data.
+- Continua a ser possível escrever um NIF que não esteja na lista ("Usar o NIF…") para convidar uma entidade nova.
