@@ -117,7 +117,7 @@ BLOCO = r"""
       var k = exe[f.id] || { n: 0, moc: 0, comp: 0, inc: 0, pro: 0, rev: 0, np: 0, nt: 0 };
       var bg = f.bg || {};
       SUP.push({ id: f.id, nome: f.nome || f.nif, nif: f.nif, criacao: f.criacao || null, cae: (f.cae && f.cae.length) ? f.cae : ['—'], concelho: f.concelho || '',
-        objeto: f.objeto || '', emp: f.emp || {}, fat: f.fat || {}, socios: f.socios || [], gestao: f.gestao || [],
+        objeto: f.objeto || '', emp: f.emp || {}, fat: f.fat || {}, socios: f.socios || [], gestao: f.gestao || [], ents: f.ents || [],
         bg: { n: bg.n || 0, valor: bg.valor || 0, mat: bg.mat || 0, urg: bg.urg || 0,
               k: { n: k.n, moc: k.moc, comp: k.comp, inc: k.inc, pro: k.pro, rev: k.rev,
                    dP: k.np ? Math.round(k.sp / k.np * 10) / 10 : 0, dT: k.nt ? Math.round(k.st / k.nt * 10) / 10 : 0 } } });
@@ -158,7 +158,7 @@ BLOCO = r"""
   /* ---------- utilizador ---------- */
   var mostrarUtilizador = function () {
     window.INCM_USER = sessao.nome;
-    if (typeof SENDERS === 'object' && SENDERS.ana) { SENDERS.ana.name = sessao.nome; SENDERS.ana.role = 'INCM - Contratação Pública'; }
+    if (typeof SENDERS === 'object' && SENDERS.ana) { SENDERS.ana.name = sessao.nome; SENDERS.ana.role = 'INCM'; Object.keys(SENDERS).forEach(function (k) { if (k !== 'ana' && k !== 'kpmg') delete SENDERS[k]; }); if (typeof CH === 'object' && !SENDERS[CH.as]) CH.as = 'ana'; }
     var u = document.getElementById('uname'); if (u) u.textContent = sessao.nome;
     var ul = document.getElementById('ulogin'); if (ul) ul.textContent = sessao.login;
     var ini = sessao.nome.split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
@@ -236,6 +236,36 @@ s = open(MOCKUP, encoding="utf-8").read()
 s = limpar_texto(s)
 s = s.replace("const TODAY = '2026-11-20';", "const TODAY = new Date().toISOString().slice(0, 10);", 1)
 s = s.replace("'Ana Ribeiro'", "USER_NOME()")
+
+def tirar_const(s, nome, vazio):
+    """Substitui 'const NOME = <literal>;' por 'const NOME = <vazio>;' (conta parênteses, ignora texto entre aspas)."""
+    i = s.find('const ' + nome + ' = ')
+    if i < 0: return s
+    j = s.find('=', i) + 1
+    while s[j] in ' \n': j += 1
+    abre = s[j]; fecha = {'[': ']', '{': '}'}[abre]; d = 0; k = j; q = None
+    while True:
+        ch = s[k]
+        if q:
+            if ch == '\\': k += 2; continue
+            if ch == q: q = None
+        elif ch in '\'"`': q = ch
+        elif ch == abre: d += 1
+        elif ch == fecha:
+            d -= 1
+            if d == 0: break
+        k += 1
+    return s[:j] + vazio + s[k+1:]
+
+s = tirar_const(s, 'PEDIDOS_SEED', '[]')
+s = tirar_const(s, 'CHAT_SEED', '{}')
+old_bg = s[s.find('function bgTop(s){'):s.find('}))', s.find('function bgTop(s){')) + 3]
+assert old_bg.startswith('function bgTop') and 'BG_ENT' in old_bg, 'bgTop'
+s = s.replace(old_bg, "function bgTop(s){ return (s.ents||[]).map(x=>({ent:x.ent, n:x.n, v:x.v}));")
+s = tirar_const(s, 'BG_ENT', '[]')
+for _n in ('CT_RAW', 'SUP', 'AQS'):
+    s = tirar_const(s, _n, '[]')
+
 for a, b in [
     ('\n  <p class="note noprint">Protótipo com dados fictícios guardados localmente no browser. <a href="javascript:resetDemo()">Repor dados de demonstração</a>.</p>', ''),
     ("anos: ()=>['2024','2025','2026'].map(y=>[y,y])", "anos: ()=>ANOS_CT().map(y=>[y,y])"),

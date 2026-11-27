@@ -1213,7 +1213,6 @@ body.mob footer.kon-footer .footer-bottom{padding-bottom:96px}
     <nav class="konh-nav nav" id="nav" aria-label="Navegação principal">
       <button class="konh-link" data-r="pedidos" onclick="go('#/pedidos')">Pedidos</button>
       <button class="konh-link" data-r="analises" onclick="go('#/analises')">Análises</button>
-      <button class="konh-link" data-r="fornecedores" onclick="go('#/fornecedores')">Fornecedores</button>
       <button class="konh-link" data-r="metodologia" onclick="go('#/metodologia')">Rotinas</button>
     </nav>
     <div class="konh-acts ps-h-acts">
@@ -1403,285 +1402,27 @@ const CAE_TXT = {
 };
 
 /* Operadores económicos (s1–s10 da base do portal de referência; s11–s20 acrescentados) */
-const SUP = [
- {id:'s1', nome:'Bitlume Tecnologia, Lda.', nif:'509812345', criacao:'2011-03-14', cae:['62010','62020'], concelho:'Lisboa',
-  objeto:'Desenvolvimento de software, consultoria informática, integração de sistemas e comercialização de licenças.',
-  emp:{2023:34,2024:37,2025:38}, fat:{2023:3650000,2024:3980000,2025:4210000},
-  socios:['Holding Sinal, SGPS, S.A.|60%','Tiago Bettencourt Lima|40%'], gestao:['Tiago Bettencourt Lima'],
-  bg:{n:46,valor:5120000,mat:6,urg:1,k:{n:38,moc:5,comp:2,inc:6,pro:4,rev:1,dP:9.5,dT:22}}},
- {id:'s2', nome:'Brilhomar Limpezas, S.A.', nif:'508765432', criacao:'2008-05-20', cae:['81210'], concelho:'Almada',
-  objeto:'Prestação de serviços de limpeza, higienização e manutenção de espaços interiores e exteriores.',
-  emp:{2023:386,2024:402,2025:410}, fat:{2023:8900000,2024:9350000,2025:9820000},
-  socios:['Grupo Marfim, SGPS, Lda.|100%'], gestao:['Ana Paula Moreira','Luís Fonseca Reis'],
-  bg:{n:118,valor:21400000,mat:4,urg:3,k:{n:104,moc:22,comp:31,inc:3,pro:12,rev:8,dP:11.8,dT:6}}},
- {id:'s3', nome:'Rodoestrela Transportes, Lda.', nif:'507654321', criacao:'2006-02-08', cae:['49410'], concelho:'Loures',
-  objeto:'Transporte rodoviário nacional e internacional de mercadorias, incluindo transporte de valores e cargas especiais.',
-  emp:{2023:48,2024:50,2025:52}, fat:{2023:2800000,2024:2950000,2025:3100000},
-  socios:['Fernando Estrela Nunes|70%','Sofia Estrela Nunes|30%'], gestao:['Fernando Estrela Nunes'],
-  bg:{n:22,valor:1960000,mat:3,urg:5,k:{n:20,moc:1,comp:0,inc:2,pro:3,rev:2,dP:4,dT:10}}},
- {id:'s4', nome:'Quadrante Norte Consultoria, Lda.', nif:'514233871', criacao:'2016-09-12', cae:['70220','74900'], concelho:'Porto',
-  objeto:'Consultoria de gestão, organização administrativa, gestão documental e apoio à transformação digital.',
-  emp:{2023:10,2024:11,2025:11}, fat:{2023:980000,2024:1080000,2025:1150000},
-  socios:['Rui Almeida Tavares|50%','Marta Sousa Pinto|50%'], gestao:['Rui Almeida Tavares'],
-  bg:{n:31,valor:1240000,mat:2,urg:1,k:{n:27,moc:6,comp:4,inc:5,pro:3,rev:0,dP:12.5,dT:24}}},
- {id:'s5', nome:'Papelaria Rosa dos Ventos, Lda.', nif:'503998120', criacao:'1996-04-30', cae:['47620','46490'], concelho:'Lisboa',
-  objeto:'Comércio de artigos de papelaria, material de escritório, consumíveis informáticos e papel.',
-  emp:{2023:9,2024:9,2025:9}, fat:{2023:790000,2024:820000,2025:850000},
-  socios:['Helena Rosa Marques|100%'], gestao:['Helena Rosa Marques'],
-  bg:{n:64,valor:610000,mat:0,urg:1,k:{n:60,moc:0,comp:0,inc:2,pro:0,rev:1,dP:0,dT:8}}},
- {id:'s6', nome:'Guardião Segurança Privada, S.A.', nif:'510044562', criacao:'2012-01-17', cae:['80100'], concelho:'Oeiras',
-  objeto:'Atividades de segurança privada: vigilância humana, segurança eletrónica e transporte de valores.',
-  emp:{2023:655,2024:672,2025:690}, fat:{2023:13600000,2024:14100000,2025:14500000},
-  socios:['Vigilant Holding, S.A.|100%'], gestao:['Carlos Mendes Rocha'],
-  bg:{n:72,valor:28700000,mat:1,urg:2,k:{n:66,moc:4,comp:3,inc:1,pro:18,rev:14,dP:3.1,dT:12}}},
- {id:'s7', nome:'Movivolt Mobilidade, Lda.', nif:'515620903', criacao:'2019-06-03', cae:['77110'], concelho:'Lisboa',
-  objeto:'Aluguer operacional de veículos ligeiros e de mercadorias, gestão de frotas e mobilidade elétrica.',
-  emp:{2023:11,2024:13,2025:14}, fat:{2023:1900000,2024:2150000,2025:2400000},
-  socios:['Diogo Ventura Alves|100%'], gestao:['Diogo Ventura Alves'],
-  bg:{n:19,valor:2280000,mat:0,urg:0,k:{n:17,moc:1,comp:0,inc:5,pro:2,rev:0,dP:2,dT:18}}},
- {id:'s8', nome:'Imprimax Equipamentos, Lda.', nif:'506187744', criacao:'2003-10-27', cae:['46660','33120'], concelho:'Maia',
-  objeto:'Comércio, instalação, reparação e manutenção de equipamentos de impressão e acabamento gráfico.',
-  emp:{2023:39,2024:40,2025:41}, fat:{2023:5100000,2024:5400000,2025:5600000},
-  socios:['Joaquim Pereira Matos|55%','Inês Matos Couto|45%'], gestao:['Joaquim Pereira Matos'],
-  bg:{n:28,valor:2140000,mat:11,urg:4,k:{n:25,moc:2,comp:7,inc:2,pro:1,rev:0,dP:10.4,dT:9}}},
- {id:'s9', nome:'Aprendiz Academia, Lda.', nif:'513870215', criacao:'2015-02-11', cae:['85591'], concelho:'Lisboa',
-  objeto:'Formação profissional certificada, coaching e desenvolvimento de competências comportamentais.',
-  emp:{2023:5,2024:6,2025:6}, fat:{2023:360000,2024:395000,2025:420000},
-  socios:['Rita Lopes Sampaio|100%'], gestao:['Rita Lopes Sampaio'],
-  bg:{n:24,valor:356000,mat:0,urg:0,k:{n:22,moc:0,comp:1,inc:0,pro:1,rev:0,dP:4,dT:0}}},
- {id:'s10', nome:'Sinalnet Comunicações, S.A.', nif:'502661098', criacao:'1991-11-05', cae:['61100','61900'], concelho:'Lisboa',
-  objeto:'Serviços de telecomunicações, redes de dados, voz e integração de sistemas de comunicações.',
-  emp:{2023:152,2024:156,2025:160}, fat:{2023:20800000,2024:21300000,2025:22000000},
-  socios:['Holding Sinal, SGPS, S.A.|100%'], gestao:['Joana Cardoso Vieira','Tiago Bettencourt Lima'],
-  bg:{n:84,valor:17600000,mat:9,urg:2,k:{n:76,moc:7,comp:3,inc:4,pro:15,rev:6,dP:5.2,dT:9}}},
- {id:'s11', nome:'Vértice Atlântico Consultoria, Unipessoal, Lda.', nif:'517402336', criacao:'2025-12-02', cae:['70220'], concelho:'Porto',
-  objeto:'Consultoria para os negócios e a gestão.',
-  emp:{2025:1}, fat:{2025:38000},
-  socios:['Rui Almeida Tavares|100%'], gestao:['Bruno Tavares Leal'],
-  bg:{n:0,valor:0,mat:0,urg:0,k:{n:0,moc:0,comp:0,inc:0,pro:0,rev:0,dP:0,dT:0}}},
- {id:'s12', nome:'Lusoclean Serviços Integrados, Lda.', nif:'516880417', criacao:'2021-03-09', cae:['81210'], concelho:'Seixal',
-  objeto:'Limpeza de edifícios, desinfeção e serviços auxiliares a edifícios.',
-  emp:{2023:8,2024:9,2025:9}, fat:{2023:270000,2024:290000,2025:310000},
-  socios:['Carla Moreira Dias|100%'], gestao:['Ana Paula Moreira'],
-  bg:{n:3,valor:41000,mat:0,urg:0,k:{n:3,moc:0,comp:0,inc:0,pro:0,rev:0,dP:0,dT:0}}},
- {id:'s13', nome:'Nexo Digital, Unipessoal, Lda.', nif:'518220190', criacao:'2026-07-06', cae:['62010'], concelho:'Lisboa',
-  objeto:'Desenvolvimento de aplicações informáticas e prestação de serviços digitais.',
-  emp:{}, fat:{},
-  socios:['André Lima Faria|100%'], gestao:['André Lima Faria'],
-  bg:{n:1,valor:18900,mat:0,urg:0,k:{n:1,moc:0,comp:0,inc:1,pro:0,rev:0,dP:0,dT:25}}},
- {id:'s14', nome:'Grafitécnica — Artes Gráficas, S.A.', nif:'500814452', criacao:'1979-06-18', cae:['18120'], concelho:'Sintra',
-  objeto:'Impressão offset e digital, impressos de segurança, encadernação e acabamentos gráficos.',
-  emp:{2023:224,2024:228,2025:230}, fat:{2023:17900000,2024:18300000,2025:18700000},
-  socios:['Família Gaspar, SGPS, S.A.|100%'], gestao:['Manuel Gaspar Torres'],
-  bg:{n:55,valor:9800000,mat:5,urg:2,k:{n:50,moc:6,comp:2,inc:3,pro:4,rev:2,dP:6,dT:14}}},
- {id:'s15', nome:'Metalúrgica Lusa de Cunhagem, Lda.', nif:'505331278', criacao:'2000-09-25', cae:['25500','25990','33120'], concelho:'Marinha Grande',
-  objeto:'Fabrico de componentes metálicos estampados, cunhos e ferramentas; manutenção de prensas industriais.',
-  emp:{2023:66,2024:68,2025:70}, fat:{2023:6400000,2024:6700000,2025:6900000},
-  socios:['Alberto Sequeira Lobo|80%','Teresa Lobo Brás|20%'], gestao:['Alberto Sequeira Lobo'],
-  bg:{n:14,valor:1820000,mat:9,urg:3,k:{n:13,moc:2,comp:6,inc:3,pro:0,rev:1,dP:13.6,dT:20}}},
- {id:'s16', nome:'Tinteiro Seguro — Tintas de Segurança, S.A.', nif:'509117730', criacao:'2010-04-12', cae:['20300'], concelho:'Aveiro',
-  objeto:'Fabrico e comercialização de tintas de segurança, tintas especiais e vernizes técnicos.',
-  emp:{2023:52,2024:54,2025:55}, fat:{2023:10600000,2024:10900000,2025:11200000},
-  socios:['Securink International B.V.|100%'], gestao:['Pedro Antunes Veloso'],
-  bg:{n:9,valor:2150000,mat:8,urg:0,k:{n:9,moc:0,comp:0,inc:0,pro:0,rev:4,dP:3,dT:0}}},
- {id:'s17', nome:'Arcoíris Gestão e Serviços, Lda.', nif:'515990642', criacao:'2020-02-21', cae:['68100','82110'], concelho:'Vila Nova de Gaia',
-  objeto:'Compra e venda de imóveis, revenda dos adquiridos para esse fim e serviços administrativos de apoio.',
-  emp:{2023:1,2024:1,2025:1}, fat:{2023:36000,2024:44000,2025:41000},
-  socios:['Marta Sousa Pinto|70%','Paulo Pinto Costa|30%'], gestao:['Paulo Pinto Costa'],
-  bg:{n:2,valor:24800,mat:0,urg:0,k:{n:2,moc:0,comp:0,inc:0,pro:0,rev:0,dP:0,dT:0}}},
- {id:'s18', nome:'Cifra Segura Sistemas de Informação, S.A.', nif:'508004219', criacao:'2007-08-01', cae:['62020','62010'], concelho:'Lisboa',
-  objeto:'Consultoria em sistemas de informação, cibersegurança, licenciamento e manutenção de software.',
-  emp:{2023:60,2024:62,2025:64}, fat:{2023:6900000,2024:7150000,2025:7400000},
-  socios:['Nuno Brito Salgado|50%','Cláudia Reis Amaral|50%'], gestao:['Nuno Brito Salgado'],
-  bg:{n:61,valor:8300000,mat:4,urg:1,k:{n:55,moc:4,comp:2,inc:3,pro:6,rev:5,dP:4.8,dT:11}}},
- {id:'s19', nome:'Paperline Distribuição de Papel, S.A.', nif:'504118990', criacao:'1998-01-14', cae:['46760'], concelho:'Setúbal',
-  objeto:'Comércio por grosso e distribuição de papel, cartão e produtos de papel para indústria gráfica.',
-  emp:{2023:82,2024:84,2025:85}, fat:{2023:29500000,2024:30400000,2025:31000000},
-  socios:['Iberpaper Group, S.L.|100%'], gestao:['Ricardo Lemos Fontes'],
-  bg:{n:96,valor:12600000,mat:2,urg:6,k:{n:90,moc:1,comp:0,inc:4,pro:2,rev:9,dP:2.5,dT:7}}},
- {id:'s20', nome:'Formare Consultores Associados, Lda.', nif:'512770045', criacao:'2013-05-06', cae:['85591','70220'], concelho:'Coimbra',
-  objeto:'Formação profissional, consultoria em recursos humanos e organização.',
-  emp:{2023:11,2024:12,2025:12}, fat:{2023:820000,2024:870000,2025:905000},
-  socios:['Vasco Ribeiro Sousa|60%','Lúcia Gomes Ribeiro|40%'], gestao:['Vasco Ribeiro Sousa'],
-  bg:{n:37,valor:690000,mat:0,urg:0,k:{n:34,moc:1,comp:1,inc:1,pro:2,rev:0,dP:5,dT:7}}},
- {id:'s21', nome:'Norteplan Gestão de Projetos, Lda.', nif:'516402219', criacao:'2020-10-06', cae:['70220'], concelho:'Porto',
-  objeto:'Gestão de projetos, consultoria de organização e apoio à implementação de sistemas de gestão.',
-  emp:{2023:4,2024:5,2025:5}, fat:{2023:210000,2024:260000,2025:295000},
-  socios:['Bruno Tavares Leal|80%','Inês Leal Matos|20%'], gestao:['Bruno Tavares Leal'],
-  bg:{n:12,valor:410000,mat:1,urg:0,k:{n:11,moc:2,comp:1,inc:2,pro:1,rev:0,dP:9,dT:15}}},
- {id:'s22', nome:'Datasinal Serviços Digitais, Lda.', nif:'514887320', criacao:'2018-03-19', cae:['62010','63110'], concelho:'Lisboa',
-  objeto:'Desenvolvimento e manutenção de aplicações, plataformas de comércio eletrónico e alojamento de dados.',
-  emp:{2023:18,2024:21,2025:23}, fat:{2023:1600000,2024:1850000,2025:2050000},
-  socios:['Holding Sinal, SGPS, S.A.|70%','Joana Cardoso Vieira|30%'], gestao:['Joana Cardoso Vieira','André Lima Faria'],
-  bg:{n:29,valor:2100000,mat:3,urg:1,k:{n:26,moc:3,comp:2,inc:4,pro:2,rev:1,dP:7,dT:16}}},
- {id:'s23', nome:'Limpamais Facility Services, Lda.', nif:'517005884', criacao:'2022-07-11', cae:['81210','81100'], concelho:'Amadora',
-  objeto:'Limpeza de edifícios, gestão de instalações e serviços auxiliares.',
-  emp:{2023:35,2024:48,2025:57}, fat:{2023:620000,2024:980000,2025:1310000},
-  socios:['Carla Moreira Dias|50%','Rui Fonseca Reis|50%'], gestao:['Luís Fonseca Reis'],
-  bg:{n:14,valor:1050000,mat:0,urg:1,k:{n:12,moc:2,comp:4,inc:1,pro:1,rev:1,dP:10.5,dT:5}}},
- {id:'s24', nome:'Gaspar & Filhos — Acabamentos Gráficos, Lda.', nif:'503220871', criacao:'1994-02-14', cae:['18140','18130'], concelho:'Sintra',
-  objeto:'Encadernação, acabamentos gráficos, laminagem e preparação de impressão.',
-  emp:{2023:26,2024:27,2025:28}, fat:{2023:2400000,2024:2500000,2025:2620000},
-  socios:['Família Gaspar, SGPS, S.A.|60%','Manuel Gaspar Torres|40%'], gestao:['Teresa Gaspar Lima'],
-  bg:{n:21,valor:1700000,mat:1,urg:0,k:{n:19,moc:2,comp:1,inc:2,pro:1,rev:0,dP:6,dT:10}}},
- {id:'s25', nome:'Printsec Soluções de Segurança, Lda.', nif:'515302447', criacao:'2019-11-25', cae:['18120','46660'], concelho:'Mafra',
-  objeto:'Impressão de segurança, holografia, laminagem e comércio de equipamentos gráficos.',
-  emp:{2023:9,2024:11,2025:12}, fat:{2023:780000,2024:920000,2025:1040000},
-  socios:['Inês Matos Couto|50%','Sérgio Couto Brandão|50%'], gestao:['Manuel Gaspar Torres'],
-  bg:{n:8,valor:460000,mat:2,urg:0,k:{n:7,moc:2,comp:1,inc:1,pro:0,rev:0,dP:12,dT:14}}},
- {id:'s26', nome:'Saber+ Formação e Consultoria, Unipessoal, Lda.', nif:'518105562', criacao:'2026-06-01', cae:['85591'], concelho:'Lisboa',
-  objeto:'Formação profissional e consultoria em desenvolvimento organizacional.',
-  emp:{}, fat:{},
-  socios:['Rita Lopes Sampaio|100%'], gestao:['Marco Sampaio Reis'],
-  bg:{n:0,valor:0,mat:0,urg:0,k:{n:0,moc:0,comp:0,inc:0,pro:0,rev:0,dP:0,dT:0}}},
- {id:'s27', nome:'Estrela Logística Integrada, Lda.', nif:'516640118', criacao:'2021-01-18', cae:['52102','49410'], concelho:'Loures',
-  objeto:'Armazenagem, logística e transporte rodoviário de mercadorias.',
-  emp:{2023:14,2024:19,2025:22}, fat:{2023:900000,2024:1300000,2025:1550000},
-  socios:['Sofia Estrela Nunes|60%','Carlos Mendes Rocha|40%'], gestao:['Sofia Estrela Nunes'],
-  bg:{n:9,valor:720000,mat:1,urg:2,k:{n:8,moc:1,comp:0,inc:3,pro:1,rev:0,dP:4,dT:21}}},
- {id:'s28', nome:'Rosa & Marques Papéis, Lda.', nif:'517770031', criacao:'2023-03-27', cae:['46760'], concelho:'Lisboa',
-  objeto:'Comércio por grosso de papel, cartão e consumíveis de impressão.',
-  emp:{2023:3,2024:4,2025:4}, fat:{2023:140000,2024:390000,2025:460000},
-  socios:['Helena Rosa Marques|50%','Tomás Marques Rosa|50%'], gestao:['Tomás Marques Rosa'],
-  bg:{n:6,valor:210000,mat:0,urg:1,k:{n:6,moc:0,comp:0,inc:1,pro:0,rev:0,dP:0,dT:10}}},
- {id:'s29', nome:'Metalcunho Ferramentas de Precisão, S.A.', nif:'504662310', criacao:'1997-05-05', cae:['25730','33120'], concelho:'Leiria',
-  objeto:'Fabrico de ferramentas e cunhos de precisão; manutenção de prensas e equipamentos industriais.',
-  emp:{2023:88,2024:90,2025:93}, fat:{2023:9100000,2024:9400000,2025:9800000},
-  socios:['Grupo Metalis, SGPS, S.A.|100%'], gestao:['Henrique Lopes Vaz'],
-  bg:{n:18,valor:2600000,mat:2,urg:1,k:{n:17,moc:1,comp:2,inc:1,pro:1,rev:2,dP:5,dT:8}}},
- {id:'s30', nome:'Ecotinta Indústria Química, Lda.', nif:'509880641', criacao:'2009-09-09', cae:['20300'], concelho:'Ovar',
-  objeto:'Fabrico de tintas, vernizes e tintas especiais para a indústria gráfica.',
-  emp:{2023:40,2024:42,2025:44}, fat:{2023:6200000,2024:6600000,2025:7000000},
-  socios:['Ana Lúcia Ferraz|60%','José Ferraz Pinto|40%'], gestao:['Ana Lúcia Ferraz'],
-  bg:{n:15,valor:1400000,mat:1,urg:0,k:{n:14,moc:0,comp:1,inc:1,pro:0,rev:2,dP:3,dT:5}}},
- {id:'s31', nome:'Viaturas do Tejo Rent-a-Car, Lda.', nif:'517890456', criacao:'2023-08-21', cae:['77110'], concelho:'Almada',
-  objeto:'Aluguer de veículos automóveis ligeiros, com e sem condutor.',
-  emp:{2023:3,2024:5,2025:6}, fat:{2023:120000,2024:480000,2025:690000},
-  socios:['Diogo Ventura Alves|51%','Mariana Alves Costa|49%'], gestao:['Mariana Alves Costa'],
-  bg:{n:5,valor:160000,mat:0,urg:0,k:{n:5,moc:0,comp:0,inc:2,pro:0,rev:0,dP:0,dT:12}}},
- {id:'s32', nome:'Cibersafe Consulting, Lda.', nif:'517330982', criacao:'2022-10-10', cae:['62020','74900'], concelho:'Lisboa',
-  objeto:'Consultoria em cibersegurança, testes de intrusão e auditoria de sistemas de informação.',
-  emp:{2023:6,2024:9,2025:11}, fat:{2023:350000,2024:620000,2025:880000},
-  socios:['Cláudia Reis Amaral|60%','Nuno Brito Salgado|40%'], gestao:['Filipe Amaral Gomes'],
-  bg:{n:11,valor:530000,mat:1,urg:0,k:{n:10,moc:1,comp:1,inc:1,pro:0,rev:0,dP:8,dT:12}}}
-];
+const SUP = [];
 const SUPM = Object.fromEntries(SUP.map(s=>[s.id,s]));
 
 /* Top entidades BaseGov (genéricas) */
-const BG_ENT = ['Instituto Público (Administração Central)','Município (Área Metropolitana de Lisboa)','Hospital EPE (Região Centro)',
-  'Município (Região Norte)','Empresa Pública de Transportes','Universidade Pública','Serviços Partilhados do Estado','Autoridade Reguladora'];
+const BG_ENT = [];
 
 /* Acordos-Quadro (designações ilustrativas) */
-const AQS = [
-  {id:'AQ-PAP', nome:'AQ ESPAP — Papel e consumíveis de escritório', cpv:['30197','30192'], coc:['s19','s5'], ref:{pu:858,un:'€/ton'}},
-  {id:'AQ-VEI', nome:'AQ ESPAP — Aquisição e locação de veículos', cpv:['34110'], coc:['s7'], ref:{pu:560,un:'€/viatura·mês'}},
-  {id:'AQ-SW',  nome:'AQ ESPAP — Licenciamento de software', cpv:['48'], coc:['s18','s1'], ref:null},
-  {id:'AQ-VIG', nome:'AQ ESPAP — Serviços de vigilância e segurança', cpv:['79710'], coc:['s6'], ref:null},
-  {id:'AQ-LIMP',nome:'AQ ESPAP — Serviços de limpeza', cpv:['90911'], coc:['s2'], ref:null}
-];
+const AQS = [];
 
 /* Histórico de contratos da INCM (3 anos)
    alt: [tipo, Δvalor €, Δprazo dias] - MOC=modificação objetiva formalizada - PRO=prorrogação prevista no contrato
    INC=incumprimento de prazo - REV=revisão de preços contratual - COMP=trabalhos/serviços complementares */
-const CT_RAW = [
- ['c01','2024-02-12','Assessoria à organização do arquivo intermédio','79411000-8','U8','CP','a20_1_c','serv',68000,66200,'s4',['s4','s17','s20'],['s4'],180,210,[['PRO',0,30]]],
- ['c02','2024-09-03','Diagnóstico de maturidade em gestão documental','79411000-8','U8','CP','a20_1_c','serv',72000,70800,'s4',['s4','s17','s20'],['s4','s20'],120,150,[['MOC',6800,30]]],
- ['c03','2025-06-10','Apoio técnico à classificação documental — fase 1','79411000-8','U8','AD','a20_1_d','serv',19800,19500,'s4',['s4'],['s4'],90,90,[]],
- ['c04','2025-09-22','Apoio técnico à classificação documental — fase 2','79411000-8','U8','AD','a20_1_d','serv',19900,19650,'s4',['s4'],['s4'],90,90,[]],
- ['c05','2026-01-19','Apoio técnico à classificação documental — fase 3','79411000-8','U8','AD','a20_1_d','serv',19900,19800,'s4',['s4'],['s4'],90,95,[]],
- ['c06','2026-04-07','Plano de transição digital do arquivo','79411000-8','U8','CP','a20_1_c','serv',74500,73900,'s4',['s4','s11','s17'],['s4'],150,190,[['COMP',9200,0],['INC',0,40]]],
- ['c07','2024-03-18','Manutenção evolutiva do ERP','72212000-4','U1','CPUB','a20_1_b','serv',190000,176400,'s18',[],['s18','s1','s10'],365,365,[['REV',3500,0]]],
- ['c08','2024-11-05','Licenciamento de software de segurança','48760000-3','U1','AQ','a259','bens',58000,52900,'s18',['s18','s1'],['s18','s1'],30,30,[],'AQ-SW'],
- ['c09','2025-03-11','Desenvolvimento de portal de encomendas','72212000-4','U1','CP','a20_1_c','serv',74000,71200,'s1',['s1','s10','s18'],['s1','s10'],180,240,[['MOC',8400,60]]],
- ['c10','2025-10-14','Integração de sistemas de produção','72212000-4','U1','CP','a20_1_c','serv',73500,72800,'s10',['s1','s10','s18'],['s10','s1'],150,150,[]],
- ['c11','2026-08-24','Prototipagem de aplicação móvel de verificação','72212000-4','U1','AD','a20_1_d','serv',19500,18900,'s13',['s13'],['s13'],60,75,[['INC',0,15]]],
- ['c12','2025-05-06','Serviços de comunicações de dados e voz','64200000-8','U1','CPUB','a20_1_b','serv',205000,188300,'s10',[],['s10'],730,820,[['PRO',0,90]]],
- ['c13','2024-01-15','Limpeza das instalações — Lisboa 2024','90911200-8','U7','CP','a20_1_c','serv',74000,73100,'s2',['s2','s12','s3'],['s2'],365,365,[['COMP',7300,0]]],
- ['c14','2025-01-13','Limpeza das instalações — Lisboa 2025','90911200-8','U7','CP','a20_1_c','serv',74800,74400,'s2',['s2','s12','s17'],['s2'],365,365,[['COMP',8900,0],['MOC',4100,0]]],
- ['c15','2026-01-12','Limpeza das instalações — Lisboa 2026','90911200-8','U7','CP','a20_1_c','serv',74900,74700,'s2',['s2','s12','s6'],['s2'],365,365,[['COMP',6200,0]]],
- ['c16','2024-06-03','Vigilância e segurança das instalações 2024-2026','79710000-4','U7','CPUB','a20_1_a','serv',980000,912000,'s6',[],['s6'],730,820,[['PRO',0,90],['REV',27400,0]]],
- ['c17','2024-04-22','Aluguer operacional de viaturas ligeiras (6 un., 48 meses)','34110000-1','U2','AQ','a258','loc',168000,158400,'s7',['s7'],['s7'],1460,1460,[],'AQ-VEI',288,'viatura·mês'],
- ['c18','2025-07-01','Aluguer de viaturas de mercadorias (2 un., 12 meses)','34110000-1','U2','AD','a20_1_d','loc',19900,19800,'s7',['s7'],['s7'],365,365,[],null,24,'viatura·mês'],
- ['c19','2025-12-03','Aluguer de viaturas de serviço (3 un., 36 meses)','34110000-1','U2','CP','a20_1_c','loc',74900,74200,'s7',['s7','s3','s17'],['s7'],1095,1120,[['INC',0,25]],null,108,'viatura·mês'],
- ['c20','2024-02-26','Papel de impressão — lote anual 2024','30197630-1','U3','AQ','a259','bens',142000,131800,'s19',['s19','s5'],['s19','s5'],30,30,[],'AQ-PAP',160,'ton'],
- ['c21','2025-02-24','Papel de impressão — lote anual 2025','30197630-1','U3','AQ','a259','bens',148000,139200,'s19',['s19','s5'],['s19','s5'],30,34,[],'AQ-PAP',165,'ton'],
- ['c22','2025-08-18','Papel de impressão — reforço urgente','30197630-1','U3','AD','a24_1_c','bens',46000,45600,'s19',['s19'],['s19'],10,12,[],null,42,'ton'],
- ['c23','2026-03-02','Papel de impressão — lote anual 2026','30197630-1','U3','AQ','a259','bens',158000,146900,'s19',['s19','s5'],['s19'],30,30,[],'AQ-PAP',170,'ton'],
- ['c24','2024-05-14','Impressos de segurança — serviços de acabamento','22450000-9','U3','CPUB','a20_1_b','serv',210000,194500,'s14',[],['s14','s8'],240,300,[['MOC',12600,60]]],
- ['c25','2025-04-28','Manutenção de máquinas de impressão offset','50530000-9','U3','AD','a24_1_e_ii','serv',88000,87400,'s8',['s8'],['s8'],365,365,[['COMP',11200,0]]],
- ['c26','2026-02-16','Manutenção de máquinas de impressão offset 2026','50530000-9','U3','AD','a24_1_e_ii','serv',92000,91500,'s8',['s8'],['s8'],365,365,[]],
- ['c27','2025-11-10','Peças para impressoras — reparação urgente','50530000-9','U3','AD','a24_1_c','serv',38000,37600,'s8',['s8'],['s8'],15,22,[['INC',0,7]]],
- ['c28','2024-07-08','Tintas de segurança — fornecimento 2024','44810000-1','U3','AD','a24_1_e_iii','bens',128000,126900,'s16',['s16'],['s16'],60,60,[]],
- ['c29','2025-07-07','Tintas de segurança — fornecimento 2025','44810000-1','U3','AD','a24_1_e_iii','bens',134000,133100,'s16',['s16'],['s16'],60,60,[['REV',4000,0]]],
- ['c30','2026-07-06','Tintas de segurança — fornecimento 2026','44810000-1','U3','AD','a24_1_e_iii','bens',139000,138200,'s16',['s16'],['s16'],60,60,[]],
- ['c31','2024-10-21','Manutenção de prensas de cunhagem','50530000-9','U4','AD','a24_1_e_ii','serv',94000,93100,'s15',['s15'],['s15'],365,400,[['COMP',14800,0],['INC',0,35]]],
- ['c32','2025-10-20','Manutenção de prensas de cunhagem 2025','50530000-9','U4','AD','a24_1_e_ii','serv',96000,95200,'s15',['s15'],['s15'],365,365,[['COMP',9600,0]]],
- ['c33','2026-05-11','Cunhos e ferramentas para cunhagem — reposição urgente','42600000-2','U4','AD','a24_1_c','bens',54000,53600,'s15',['s15'],['s15'],20,20,[]],
- ['c34','2024-03-04','Formação em liderança e gestão de equipas','80500000-9','U5','CP','a20_1_c','serv',32000,29800,'s9',['s9','s20','s17'],['s9','s20'],90,90,[]],
- ['c35','2025-05-19','Formação em Excel avançado e Power BI','80500000-9','U5','AD','a20_1_d','serv',14800,14200,'s20',['s20'],['s20'],60,60,[]],
- ['c36','2026-03-23','Programa de formação comportamental','80500000-9','U5','CP','a20_1_c','serv',41000,38900,'s9',['s9','s20','s11'],['s9','s20'],120,120,[]],
- ['c37','2024-09-16','Material de escritório 2024-2025','30192000-1','U2','AQ','a259','bens',39000,34100,'s5',['s5','s19'],['s5','s19'],365,365,[],'AQ-PAP'],
- ['c38','2026-06-01','Material de escritório — consumíveis','30192000-1','U2','AD','a20_1_d','bens',19400,19100,'s5',['s5'],['s5'],30,30,[]],
- ['c39','2025-03-31','Transporte de valores e mercadorias','60100000-9','U2','CPUB','a20_1_b','serv',196000,181700,'s3',[],['s3','s7'],365,425,[['PRO',0,60]]],
- ['c40','2026-09-14','Transporte especial de mercadorias — urgente','60100000-9','U2','AD','a24_1_c','serv',26000,25800,'s3',['s3'],['s3'],10,10,[]],
- ['c41','2025-02-03','Produção de conteúdos audiovisuais institucionais','79341000-6','U6','CP','a20_1_c','serv',58000,56300,'s20',['s20','s9','s17'],['s20','s9'],120,135,[['INC',0,15]]],
- ['c42','2025-04-14','Consultoria em gestão de recursos humanos','79411000-8','U5','CP','a20_1_c','serv',62000,60400,'s20',['s20','s21','s9'],['s20','s9'],120,120,[]],
- ['c43','2025-10-27','Apoio à implementação do sistema de gestão da qualidade','79411000-8','U2','CP','a20_1_c','serv',71000,69800,'s21',['s21','s4','s17'],['s21','s4'],180,215,[['INC',0,35]]],
- ['c44','2026-06-15','Revisão de procedimentos de controlo interno','79411000-8','U2','CP','a20_1_c','serv',68000,66900,'s4',['s4','s21','s11'],['s4'],120,120,[['MOC',5400,0]]],
- ['c45','2025-01-20','Suporte aplicacional à plataforma de comércio eletrónico','72212000-4','U1','CP','a20_1_c','serv',69000,67500,'s22',['s22','s1','s10'],['s22','s1'],365,365,[]],
- ['c46','2026-02-09','Desenvolvimento de dashboards de produção','72212000-4','U1','CP','a20_1_c','serv',72000,70100,'s1',['s1','s22','s18'],['s1','s22','s18'],120,150,[['MOC',6200,30]]],
- ['c47','2026-05-25','Testes de intrusão e auditoria de segurança','72590000-7','U1','CP','a20_1_c','serv',58000,55900,'s32',['s32','s18','s1'],['s32','s18'],60,60,[]],
- ['c48','2025-06-02','Limpeza das instalações — Porto 2025/26','90911200-8','U7','CP','a20_1_c','serv',61000,60200,'s23',['s23','s2','s12'],['s23'],365,365,[['COMP',5900,0]]],
- ['c49','2026-06-08','Limpeza das instalações — Porto 2026/27','90911200-8','U7','CP','a20_1_c','serv',64000,63800,'s23',['s23','s2','s12'],['s23','s2'],365,365,[]],
- ['c50','2025-09-15','Acabamentos gráficos de publicações oficiais','22450000-9','U3','CP','a20_1_c','serv',73000,71900,'s24',['s24','s14','s25'],['s24','s14'],180,180,[]],
- ['c51','2026-04-20','Serviços de laminagem e holografia','22450000-9','U3','CP','a20_1_c','serv',74000,73500,'s25',['s25','s24','s8'],['s25'],150,175,[['MOC',7900,25]]],
- ['c52','2026-07-13','Formação em segurança e saúde no trabalho','80500000-9','U5','AD','a20_1_d','serv',18000,17600,'s26',['s26'],['s26'],60,60,[]],
- ['c53','2026-09-21','Formação em atendimento ao cliente','80500000-9','U5','CP','a20_1_c','serv',39000,37800,'s9',['s9','s26','s20'],['s9','s26'],90,90,[]],
- ['c54','2025-11-17','Transporte de mercadorias entre instalações','60100000-9','U2','CP','a20_1_c','serv',72000,70900,'s27',['s27','s3','s6'],['s27','s3'],365,395,[['INC',0,30]]],
- ['c55','2026-08-03','Logística e armazenagem temporária','60100000-9','U2','AD','a20_1_d','serv',19800,19700,'s27',['s27'],['s27'],90,90,[]],
- ['c56','2025-05-12','Papel de impressão — lote complementar','30197630-1','U3','CP','a20_1_c','bens',52000,50900,'s28',['s28','s5','s19'],['s28','s5'],20,25,[],null,55,'ton'],
- ['c57','2026-03-16','Ferramentas de corte e cunhos','42600000-2','U4','CP','a20_1_c','bens',61000,59800,'s29',['s29','s15','s8'],['s29','s15'],45,45,[]],
- ['c58','2025-03-03','Manutenção de prensas — linha 2','50530000-9','U4','CP','a20_1_c','serv',64000,62500,'s29',['s29','s15','s8'],['s29','s15'],365,365,[]],
- ['c59','2025-12-15','Tintas especiais para impressão','44810000-1','U3','CP','a20_1_c','bens',70000,68400,'s30',['s30','s16','s14'],['s30','s16'],45,45,[]],
- ['c60','2026-04-27','Aluguer de viaturas para eventos (4 un., 6 meses)','34110000-1','U6','AD','a20_1_d','loc',19500,19300,'s31',['s31'],['s31'],180,180,[],null,24,'viatura·mês'],
- ['c61','2026-07-20','Aluguer de viaturas ligeiras (2 un., 24 meses)','34110000-1','U2','CP','a20_1_c','loc',41000,40300,'s7',['s7','s31','s3'],['s7','s31'],730,730,[],null,48,'viatura·mês'],
- ['c62','2024-09-30','Aluguer operacional de viaturas de serviço (5 un., 60 meses)','34110000-1','U2','CPUB','a20_1_b','loc',205000,189600,'s7',[],['s7','s31','s3'],1825,1825,[],null,300,'viatura·mês'],
- ['c63','2025-09-29','Aluguer operacional de viaturas elétricas (6 un., 48 meses)','34110000-1','U2','CPUB','a20_1_b','loc',198000,184000,'s31',[],['s31','s7'],1460,1460,[['INC',0,40]],null,288,'viatura·mês'],
- ['c64','2026-05-04','Locação de viaturas de mercadorias (4 un., 48 meses)','34110000-1','U2','CPUB','a20_1_b','loc',160000,151000,'s7',[],['s7','s31','s3'],1460,1460,[],null,192,'viatura·mês'],
- ['c65','2025-11-24','Manutenção evolutiva do ERP 2026-2027','72212000-4','U1','CPUB','a20_1_b','serv',210000,196500,'s18',[],['s18','s1','s10'],730,730,[['REV',4100,0]]]
-];
+const CT_RAW = [];
 const CT = CT_RAW.map(r=>({id:r[0],data:r[1],objeto:r[2],cpv:r[3],un:r[4],proc:r[5],fund:r[6],tipo:r[7],pb:r[8],valor:r[9],adj:r[10],
   conv:r[11],prop:r[12],prazo:r[13],prazoReal:r[14],alt:r[15],aq:r[16]||null,qty:r[17]||null,qun:r[18]||null}));
 
 /* Pedidos de análise preventiva */
-const PEDIDOS_SEED = [
- {id:'PAP-2026/045', estado:'prep', data:'2026-11-19', objeto:'Formação em cibersegurança para colaboradores', cpv:'80500000-9', un:'U5', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:45000, pe:null, forn:['s9','s20'], qty:null, qun:'', req:USER_NOME()},
- {id:'PAP-2026/046', estado:'sub', data:'2026-11-19', objeto:'Reparação de equipamento de acabamento gráfico', cpv:'50530000-9', un:'U3', proc:'AD', tipo:'serv', fund:'a20_1_d', pb:42000, pe:41000, forn:['s8'], qty:null, qun:'', req:USER_NOME()},
- {id:'PAP-2026/044', estado:'cur', data:'2026-11-17', objeto:'Aluguer operacional de viaturas ligeiras (8 unidades, 48 meses)', cpv:'34110000-1', un:'U2', proc:'CPUB', tipo:'loc', fund:'a20_1_b', pb:210000, pe:205000, forn:['s3','s7','s31'], qty:null, qun:'', req:USER_NOME()},
- {id:'PAP-2026/043', estado:'dev', data:'2026-11-12',
-  hist:[{t:'criado',ts:'2026-11-11T15:20',by:USER_NOME()},{t:'submetido',ts:'2026-11-12T09:05',by:USER_NOME()},{t:'analise',ts:'2026-11-12T09:06',by:'Sistema'},{t:'revisao',ts:'2026-11-13T17:30',by:'Equipa KPMG',note:'Análise validada e enviada para revisão da INCM.'},
-   {t:'devolvido',ts:'2026-11-16T11:42',by:USER_NOME(),note:'Pedimos que confirmem se a Nexo Digital tem ligação a outros operadores do grupo Sinal, uma vez que a Sinalnet também é convidada, e que a rotina 6 reflita essa análise.'}], objeto:'Desenvolvimento de módulo de rastreabilidade da produção', cpv:'72212000-4', un:'U1', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:74000, pe:72500, forn:['s1','s10','s13','s18'], qty:null, qun:'', req:USER_NOME()},
- {id:'PAP-2026/042', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-11-10'}, data:'2026-11-05', objeto:'Programa de formação em liderança intermédia', cpv:'80500000-9', un:'U5', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:58000, pe:56500, forn:['s9','s20','s26'], qty:null, qun:'', req:USER_NOME()},
- {id:'PAP-2026/041', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-11-06'}, data:'2026-11-03', objeto:'Serviços de consultoria para revisão do modelo de gestão documental', cpv:'79411000-8', un:'U8', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:72000, pe:70500, forn:['s4','s11','s17'], qty:null, qun:'', req:USER_NOME()},
- {id:'PAP-2026/040', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-11-02'}, data:'2026-10-28', objeto:'Serviços de acabamento gráfico, laminagem e holografia 2027', cpv:'22450000-9', un:'U3', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:125000, pe:118000, forn:['s14','s24','s25','s8'], qty:null, qun:'', req:USER_NOME()},
- {id:'PAP-2026/038', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-10-24'}, data:'2026-10-21', objeto:'Aquisição de papel para impressão de documentos de segurança', cpv:'30197630-1', un:'U3', proc:'AD', tipo:'bens', fund:'a24_1_e_ii', pb:185000, pe:182000, forn:['s19'], qty:null, qun:'', req:USER_NOME()},
- {id:'PAP-2026/036', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-10-17'}, data:'2026-10-14', objeto:'Serviços de limpeza das instalações — Lisboa 2027', cpv:'90911200-8', un:'U7', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:74900, pe:74800, forn:['s2','s12','s6'], qty:null, qun:'', req:USER_NOME()},
- {id:'PAP-2026/033', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-10-02'}, data:'2026-09-29', objeto:'Manutenção de prensas de cunhagem 2027', cpv:'50530000-9', un:'U4', proc:'AD', tipo:'serv', fund:'a24_1_e_ii', pb:98000, pe:97000, forn:['s15'], qty:null, qun:'', req:USER_NOME()},
- {id:'PAP-2026/029', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-09-11'}, data:'2026-09-08', objeto:'Transporte especial de equipamentos entre instalações', cpv:'60100000-9', un:'U2', proc:'AD', tipo:'serv', fund:'a24_1_c', pb:24000, pe:23800, forn:['s3'], qty:null, qun:'', req:USER_NOME()}
-];
+const PEDIDOS_SEED = [];
 
 /* Mensagens de exemplo do chat INCM ⇄ KPMG */
-const CHAT_SEED = {
- 'PAP-2026/045':[
-  {who:'INCM', name:'Rui Costa', role:'INCM - Unidade requisitante', text:'Ana, para a formação em cibersegurança sugerimos convidar também a Cibersafe Consulting.', ts:'2026-11-19T10:15'},
-  {who:'INCM', name:USER_NOME(), role:'INCM - Contratação Pública', text:'Obrigada, Rui. Vou acrescentar e confirmar o CPV antes de submeter.', ts:'2026-11-19T10:32'}],
- 'PAP-2026/041':[
-  {who:'INCM', name:USER_NOME(), text:'A Arcoíris foi indicada pela unidade requisitante. Podem detalhar o alerta da rotina 6?', ts:'2026-11-04T11:20'},
-  {who:'KPMG', name:'Equipa KPMG', text:'A Arcoíris tem como sócia Marta Sousa Pinto, que é também sócia da Quadrante Norte. Os dois convites não são independentes; sugerimos substituir um dos convidados.', ts:'2026-11-04T14:02'}],
- 'PAP-2026/044':[
-  {who:'KPMG', name:'Equipa KPMG', text:'Neste concurso as rotinas sobre concorrentes são informativas. Chamamos a atenção para a rotina 9: Movivolt e Viaturas do Tejo têm o mesmo sócio e concorrem juntas desde 2024.', ts:'2026-11-18T16:40', unread:true},
-  {who:'KPMG', name:'Equipa KPMG', text:'A rotina 12 indica ainda que existe Acordo-Quadro aplicável; convém documentar a justificação para não o utilizar.', ts:'2026-11-18T16:42', unread:true}]
-};
+const CHAT_SEED = {};
 /* ════════════════════════════════════════════════════════════════
    MOTOR DAS ROTINAS (B–L) — cada rotina devolve estado por fornecedor
    e/ou ao nível do procedimento: ok | y (amarelo) | o (laranja) | na
@@ -2908,9 +2649,7 @@ function drawFornTable(){
     const fl=[r.length?`<span class="chip warn" data-tip="${esc(r.map(x=>SUPM[x.id].nome+' — via '+x.who.join(', ')).join('<br>'))}">Entidades relacionadas</span>`:'', ant<12?`<span class="chip ${ant<6?'warn':'cur'}">Criada há ${Math.floor(ant)} m</span>`:'', np?'<span class="chip warn">Nunca apresenta proposta</span>':'', !lf?'<span class="chip prep">Sem contas</span>':''].filter(Boolean).join(' ');
     return `<tr class="clk" onclick="openFicha('${s.id}')"><td><b style="font-weight:600">${esc(s.nome)}</b><div class="muted" style="font-size:11.5px">${esc(s.concelho)}</div></td><td class="mono">${s.nif}</td><td>${fdate(s.criacao)}</td><td><span class="mono">${s.cae[0]}</span> <span class="muted" style="font-size:12px">${esc(CAE_TXT[s.cae[0]]||'')}</span></td><td class="r num">${lf?keur(lf.v):'—'}</td><td class="r">${m.length} - ${keur(m.reduce((a,c)=>a+c.valor,0))}</td><td class="r">${bgTotal(s)} - ${keur(s.bg.valor+m.reduce((a,c)=>a+c.valor,0))}</td><td>${fl||'<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
-function bgTop(s){ if(!s.bg.n) return []; const seed=+s.nif.slice(-3); const k=Math.min(5,Math.max(1,Math.ceil(s.bg.n/10)));
-  const w=Array.from({length:k},(_,i)=>1/(i+1+((seed+i)%3)*.4)); const sw=w.reduce((a,b)=>a+b,0);
-  return w.map((x,i)=>({ent:BG_ENT[(seed+i*3)%BG_ENT.length], n:Math.max(1,Math.round(s.bg.n*x/sw)), v:s.bg.valor*x/sw})); }
+function bgTop(s){ return (s.ents||[]).map(x=>({ent:x.ent, n:x.n, v:x.v}));; }
 function openFicha(id){
   const s=SUPM[id]; if(!s) return; const lf=lastFat(s); const rel=relatedOf(id); const ys=Object.keys(s.fat).sort();
   const mine=CT.filter(c=>c.adj===id); const ant=months(s.criacao,TODAY);
@@ -3241,7 +2980,7 @@ function toggleMobile(){ document.body.classList.toggle('mob'); document.documen
       var k = exe[f.id] || { n: 0, moc: 0, comp: 0, inc: 0, pro: 0, rev: 0, np: 0, nt: 0 };
       var bg = f.bg || {};
       SUP.push({ id: f.id, nome: f.nome || f.nif, nif: f.nif, criacao: f.criacao || null, cae: (f.cae && f.cae.length) ? f.cae : ['—'], concelho: f.concelho || '',
-        objeto: f.objeto || '', emp: f.emp || {}, fat: f.fat || {}, socios: f.socios || [], gestao: f.gestao || [],
+        objeto: f.objeto || '', emp: f.emp || {}, fat: f.fat || {}, socios: f.socios || [], gestao: f.gestao || [], ents: f.ents || [],
         bg: { n: bg.n || 0, valor: bg.valor || 0, mat: bg.mat || 0, urg: bg.urg || 0,
               k: { n: k.n, moc: k.moc, comp: k.comp, inc: k.inc, pro: k.pro, rev: k.rev,
                    dP: k.np ? Math.round(k.sp / k.np * 10) / 10 : 0, dT: k.nt ? Math.round(k.st / k.nt * 10) / 10 : 0 } } });
@@ -3282,7 +3021,7 @@ function toggleMobile(){ document.body.classList.toggle('mob'); document.documen
   /* ---------- utilizador ---------- */
   var mostrarUtilizador = function () {
     window.INCM_USER = sessao.nome;
-    if (typeof SENDERS === 'object' && SENDERS.ana) { SENDERS.ana.name = sessao.nome; SENDERS.ana.role = 'INCM - Contratação Pública'; }
+    if (typeof SENDERS === 'object' && SENDERS.ana) { SENDERS.ana.name = sessao.nome; SENDERS.ana.role = 'INCM'; Object.keys(SENDERS).forEach(function (k) { if (k !== 'ana' && k !== 'kpmg') delete SENDERS[k]; }); if (typeof CH === 'object' && !SENDERS[CH.as]) CH.as = 'ana'; }
     var u = document.getElementById('uname'); if (u) u.textContent = sessao.nome;
     var ul = document.getElementById('ulogin'); if (ul) ul.textContent = sessao.login;
     var ini = sessao.nome.split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();

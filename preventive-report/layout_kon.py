@@ -10,7 +10,7 @@ import json, os, re
 AQUI = os.path.dirname(os.path.abspath(__file__))
 P = json.load(open(os.path.join(AQUI, "kon-pecas.json"), encoding="utf-8"))
 
-NAV = [("pedidos", "Pedidos"), ("analises", "Análises"), ("fornecedores", "Fornecedores"), ("metodologia", "Rotinas")]
+NAV = [("pedidos", "Pedidos"), ("analises", "Análises"), ("metodologia", "Rotinas")]
 
 CABECALHO = """<header class="konh hdr" id="konHeader" role="banner">
   <a class="konh-skip" href="#app">Saltar para o conteúdo</a>
