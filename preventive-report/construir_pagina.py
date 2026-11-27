@@ -271,7 +271,8 @@ BLOCO = r"""
   window.procurarEmpresas = function (q, depois) {
     q = (q || '').trim(); if (q.length < 2 || q === ultimaQ || !sessao) return; ultimaQ = q;
     rpc('incm_empresa_procurar', { p_token: sessao.token, p_q: q }).then(function (r) {
-      (r || []).forEach(function (e) { if (!SUPM[e.id]) EXTRA[e.id] = e; });
+      var naLista = {}; SUP.forEach(function (x) { naLista[x.id] = 1; });
+      (r || []).forEach(function (e) { if (!naLista[e.id]) EXTRA[e.id] = e; });
       if (depois) depois();
     }).catch(function () {});
   };
@@ -293,7 +294,7 @@ BLOCO = r"""
       if (!SUPM[nif]) SUPM[nif] = { id: nif, nome: 'NIF ' + nif, nif: nif, criacao: null, cae: ['-'], concelho: '', objeto: '', emp: {}, fat: {}, socios: [], gestao: [], ents: [], bg: { n: 0, valor: 0, mat: 0, urg: 0, k: { n: 0, moc: 0, comp: 0, inc: 0, pro: 0, rev: 0, dP: 0, dT: 0 } } };
       return fim(nif);
     }
-    if (SUPM[v]) return fim(v);
+    if (SUPM[v] && SUP.some(function (x) { return x.id === v; })) return fim(v);
     rpc('incm_empresa_ficha', { p_token: sessao.token, p_nif: v }).then(function (f) {
       var e = f || EXTRA[v] || { id: v, nif: v, nome: v };
       SUPM[v] = { id: v, nome: e.nome || v, nif: e.nif || v, criacao: e.criacao || null, cae: (e.cae && e.cae.length) ? e.cae : ['-'], concelho: e.concelho || '',
@@ -456,7 +457,8 @@ BLOCO = r"""
     Promise.all([rpc('incm_dados', { p_token: sessao.token }), rpc('incm_estado_ler', { p_token: sessao.token })]).then(function (r) {
       aplicar(r[0], r[1]);
       mostrarUtilizador();
-      var falta = []; PEDIDOS.forEach(function (pd) { (pd.forn || []).forEach(function (id) { if (id && !SUPM[id] && falta.indexOf(id) < 0) falta.push(id); }); });
+      var falta = []; var naLista = {}; SUP.forEach(function (x) { naLista[x.id] = 1; });
+      PEDIDOS.forEach(function (pd) { (pd.forn || []).forEach(function (id) { if (id && !naLista[id] && falta.indexOf(id) < 0) falta.push(id); }); });
       return Promise.all(falta.map(function (id) {
         return rpc('incm_empresa_ficha', { p_token: sessao.token, p_nif: id }).then(function (e) {
           e = e || { id: id, nif: id, nome: 'NIF ' + id };
