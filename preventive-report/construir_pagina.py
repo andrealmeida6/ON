@@ -269,7 +269,7 @@ BLOCO = r"""
   /* ---------- formulário: escolher qualquer empresa (base SABI) ou um NIF novo ---------- */
   var EXTRA = {}, ultimaQ = '';
   window.procurarEmpresas = function (q, depois) {
-    q = (q || '').trim(); if (q.length < 2 || q === ultimaQ || !sessao) return; ultimaQ = q;
+    q = (q || '').trim(); if ((window.TODAS && window.TODAS.length) || q.length < 2 || q === ultimaQ || !sessao) return; ultimaQ = q;
     rpc('incm_empresa_procurar', { p_token: sessao.token, p_q: q }).then(function (r) {
       var naLista = {}; SUP.forEach(function (x) { naLista[x.id] = 1; });
       (r || []).forEach(function (e) { if (!naLista[e.id]) EXTRA[e.id] = e; });
@@ -277,15 +277,22 @@ BLOCO = r"""
     }).catch(function () {});
   };
   window.fontesFornecedor = function (q) {
-    var sa = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    var sa = function (x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
     var t = sa(q).trim(), out = [], vistos = {};
-    var add = function (id, nome, nif, extra) { if (vistos[id] || F.forn.indexOf(id) >= 0) return; vistos[id] = 1; out.push({ v: id, h: '<span>' + esc(nome) + (extra ? ' <span class="muted" style="font-size:11px">' + extra + '</span>' : '') + '</span><span class="muted mono">' + esc(nif || '') + '</span>' }); };
-    SUP.filter(function (s) { return sa(s.nome + ' ' + s.nif).indexOf(t) >= 0; }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt'); })
-      .slice(0, 6).forEach(function (s) { add(s.id, s.nome, s.nif, 'com procedimentos INCM'); });
-    Object.keys(EXTRA).map(function (k) { return EXTRA[k]; }).filter(function (e) { return sa(e.nome + ' ' + e.nif).indexOf(t) >= 0; })
-      .slice(0, 8).forEach(function (e) { add(e.id, e.nome, e.nif, 'sem procedimentos INCM'); });
-    if (/^\d{9}$/.test(t) && !SUPM[t] && !EXTRA[t]) out.push({ v: 'NIF:' + t, h: '<span>Usar o NIF ' + t + ' (empresa não encontrada na base)</span><span class="muted mono">' + t + '</span>' });
-    return out.slice(0, 12);
+    var inc = {}; SUP.forEach(function (x) { inc[x.id] = 1; });
+    var add = function (id, nome, nif) {
+      if (vistos[id] || F.forn.indexOf(id) >= 0) return; vistos[id] = 1;
+      out.push({ v: id, h: '<span>' + esc(nome) + ' <span class="muted" style="font-size:11px">' + (inc[id] ? 'com procedimentos INCM' : 'sem procedimentos INCM') + '</span></span><span class="muted mono">' + esc(nif || '') + '</span>' });
+    };
+    var fonte = (window.TODAS && window.TODAS.length) ? window.TODAS : SUP.concat(Object.keys(EXTRA).map(function (k) { return EXTRA[k]; }));
+    /* entidades só com nome (sem NIF) que trabalharam com a INCM também entram */
+    var semNif = SUP.filter(function (x) { return !x.nif; });
+    var todos = fonte.concat(semNif);
+    for (var k = 0; k < todos.length && out.length < 60; k++) {
+      var e = todos[k]; if (!t || sa(e.nome + ' ' + (e.nif || '')).indexOf(t) >= 0) add(e.id, e.nome, e.nif);
+    }
+    if (/^\d{9}$/.test(t) && !out.some(function (o) { return o.v === t; }) && !SUPM[t]) out.push({ v: 'NIF:' + t, h: '<span>Usar o NIF ' + t + ' (entidade não encontrada)</span><span class="muted mono">' + t + '</span>' });
+    return out;
   };
   window.escolherFornecedor = function (i, v) {
     var fim = function (id) { F.forn[i] = id; drawForm(); };
@@ -296,7 +303,8 @@ BLOCO = r"""
     }
     if (SUPM[v] && SUP.some(function (x) { return x.id === v; })) return fim(v);
     rpc('incm_empresa_ficha', { p_token: sessao.token, p_nif: v }).then(function (f) {
-      var e = f || EXTRA[v] || { id: v, nif: v, nome: v };
+      var t = (window.TODAS || []).find(function (x) { return x.id === v; });
+      var e = f || EXTRA[v] || t || { id: v, nif: v, nome: 'NIF ' + v };
       SUPM[v] = { id: v, nome: e.nome || v, nif: e.nif || v, criacao: e.criacao || null, cae: (e.cae && e.cae.length) ? e.cae : ['-'], concelho: e.concelho || '',
         objeto: e.objeto || '', emp: e.emp || {}, fat: e.fat || {}, socios: e.socios || [], gestao: e.gestao || [], ents: [],
         bg: { n: 0, valor: 0, mat: 0, urg: 0, k: { n: 0, moc: 0, comp: 0, inc: 0, pro: 0, rev: 0, dP: 0, dT: 0 } } };
@@ -466,7 +474,11 @@ BLOCO = r"""
             objeto: e.objeto || '', emp: e.emp || {}, fat: e.fat || {}, socios: e.socios || [], gestao: e.gestao || [], ents: [],
             bg: { n: 0, valor: 0, mat: 0, urg: 0, k: { n: 0, moc: 0, comp: 0, inc: 0, pro: 0, rev: 0, dP: 0, dT: 0 } } };
         }).catch(function () {});
-      })).then(function () { fecharEcra(); route(); });
+      })).then(function () { fecharEcra(); route();
+        rpc('incm_empresas_lista', { p_token: sessao.token }).then(function (l) {
+          window.TODAS = (l || []).map(function (x) { return { id: x[0], nif: x[0], nome: x[1] }; });
+        }).catch(function () {});
+      });
     }).catch(function (e) {
       if (e.sessao) { esquecer(); sessao = null; c.hidden = true; b.hidden = false; f.hidden = false; b.disabled = false; b.textContent = 'Continuar';
         var er = ecra.querySelector('.ps-aviso'); er.textContent = 'A sessão terminou. Entre de novo.'; er.hidden = false; return; }
