@@ -160,14 +160,12 @@ BLOCO = r"""
     window.INCM_USER = sessao.nome;
     if (typeof SENDERS === 'object' && SENDERS.ana) { SENDERS.ana.name = sessao.nome; SENDERS.ana.role = 'INCM - Contratação Pública'; }
     var u = document.getElementById('uname'); if (u) u.textContent = sessao.nome;
-    var av = document.querySelector('.user .avatar');
-    if (av) av.textContent = sessao.nome.split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
-    var acts = document.querySelector('.ps-h-acts');
-    if (acts && !acts.querySelector('.incm-sair')) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'incm-sair'; b.textContent = 'Sair';
-      b.addEventListener('click', function () { esquecer(); location.reload(); });
-      acts.appendChild(b);
-    }
+    var ul = document.getElementById('ulogin'); if (ul) ul.textContent = sessao.login;
+    var ini = sessao.nome.split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+    document.querySelectorAll('.konh-avatar').forEach(function (a) { a.textContent = ini; a.title = sessao.nome; });
+    var sair = document.getElementById('konhSair');
+    if (sair && !sair.dataset.ligado) { sair.dataset.ligado = '1'; sair.addEventListener('click', function (e) { e.preventDefault(); esquecer(); location.reload(); }); }
+    if (window.konhAtualizar) window.konhAtualizar();
   };
 
   /* ---------- ecrã de entrada ---------- */
@@ -258,5 +256,6 @@ assert n == 1, n
 s = re.sub(r"<title>[^<]*</title>", '<meta name="robots" content="noindex, nofollow">\n<title>Preventive Report</title>', s, count=1)
 i = s.find("<script"); s = s[:i] + CABECA + s[i:]
 j = s.rfind("</body>"); s = s[:j] + BLOCO + s[j:]
+import sys; sys.path.insert(0, AQUI); import layout_kon; s = layout_kon.aplicar(s)
 open(SAIDA, "w", encoding="utf-8").write(s)
 print("gerado", SAIDA, len(s), "| ' · ' restantes:", s.count(" · "))
