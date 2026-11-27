@@ -10,12 +10,12 @@ import json, os, re
 AQUI = os.path.dirname(os.path.abspath(__file__))
 P = json.load(open(os.path.join(AQUI, "kon-pecas.json"), encoding="utf-8"))
 
-NAV = [("pedidos", "Pedidos"), ("analises", "Análises"), ("metodologia", "Rotinas")]
+NAV = [("inicio", "Início"), ("pedidos", "Pedidos"), ("analises", "Análises"), ("metodologia", "Rotinas")]
 
 CABECALHO = """<header class="konh hdr" id="konHeader" role="banner">
   <a class="konh-skip" href="#app">Saltar para o conteúdo</a>
   <div class="konh-row">
-    <div class="konh-brand"><a onclick="go('#/pedidos')" aria-label="Preventive Report"><img src="{logo}" alt="KPMG"><span class="konh-app">Preventive Report</span></a></div>
+    <div class="konh-brand"><a onclick="go('#/inicio')" aria-label="KPMG On"><img src="{logo}" alt="KPMG"><span class="konh-app">On</span></a></div>
     <nav class="konh-nav nav" id="nav" aria-label="Navegação principal">
       {nav}
     </nav>

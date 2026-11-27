@@ -288,5 +288,6 @@ s = re.sub(r"<title>[^<]*</title>", '<meta name="robots" content="noindex, nofol
 i = s.find("<script"); s = s[:i] + CABECA + s[i:]
 j = s.rfind("</body>"); s = s[:j] + BLOCO + s[j:]
 import sys; sys.path.insert(0, AQUI); import layout_kon; s = layout_kon.aplicar(s)
+import home_kon; s = home_kon.aplicar(s)
 open(SAIDA, "w", encoding="utf-8").write(s)
 print("gerado", SAIDA, len(s), "| ' · ' restantes:", s.count(" · "))

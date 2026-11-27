@@ -573,30 +573,6 @@ footer .in{padding-right:96px}
 </style>
 <style>
 /* KPMG On: tokens + header (kon-global.css) */
-/* ============================================================================
-   kon-global.css - estilo comum do KPMG On (PLANO-KPMGOn-v2.md)
-   ----------------------------------------------------------------------------
-   Web File (URL: /WebFiles/kon-global.css). O estilo comum vai passando para
-   aqui aos poucos, como o ff-global.css da FastFiber.
-
-   Secções:
-     1. Tokens                       --kon-*
-     2. Aprovações à minha espera    .kon-pa-*   (snippet 'Pending Approvals')
-     3. Header do portal             .konh-*     (web template 'Header', kon-header.js)
-     4. Home do KPMG On              .kon-home   (página Home, ramo sem marca)
-     5. Backoffice                   .kbo-*      (página Backoffice, kon-backoffice.js)
-     6. Loader de ecrã inteiro       .kon-loader (KonLoader, kon-header.js secção 6)
-     7. Fotografias das pessoas      [data-kon-foto] (KonFoto, kon-header.js secção 7)
-     8. Paginação de listas          .kon-pag (KonPaginar, kon-header.js secção 8)
-
-   Regras:
-     · Só se declaram tokens novos --kon-*; não se redefine nada do theme.css,
-       do brand.tokens.css nem dos CSS de componentes.
-     · Tudo com prefixo .kon- (o header, no passo 3, .konh-), para não colidir
-       com o Bootstrap nem com os componentes antigos.
-     · Sobe-se o ?v= em quem carrega o ficheiro sempre que ele muda.
-   ============================================================================ */
-
 /* ============================================================
    1. TOKENS
    Os valores são os do KPMG On (milestones.detail.style.css).
@@ -616,23 +592,6 @@ footer .in{padding-right:96px}
   --kon-font:"Univers for KPMG",Arial,Helvetica,sans-serif;
 }
 
-
-/* O theme.css força a:not(.btn):hover com sublinhado e !important (0,2,1).
-   Só se anula com !important e mais especificidade; tem de ser no próprio <a>,
-   porque o sublinhado de um link não se tira nos filhos. */
-.kon-pa a.kon-pa-row,.kon-pa a.kon-pa-row:hover,.kon-pa a.kon-pa-row:focus{text-decoration:none !important}
-.kon-pa-row-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--kon-blue-50);color:var(--kon-blue)}
-.kon-pa-txt{min-width:0;flex:1}
-.kon-pa-txt b{display:block;font-size:13.5px;font-weight:700;color:var(--kon-gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kon-pa-txt span{display:block;font-size:12px;color:var(--kon-gray-500);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kon-pa-chip{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;background:var(--kon-blue-50);color:var(--kon-blue-medium)}
-.kon-pa-chip.velha{background:var(--kon-amber-50);color:var(--kon-amber-700)}
-.kon-pa-cta{font-size:12px;font-weight:800;color:#fff;background:var(--kon-blue);padding:7px 12px;border-radius:9px;white-space:nowrap}
-.kon-pa-row:hover .kon-pa-cta{background:var(--kon-blue-medium)}
-@media(max-width:640px){
-  .kon-pa-chip{display:none}
-  .kon-pa-txt span{white-space:normal}
-}
 
 /* ============================================================
    3. HEADER DO PORTAL                  .konh-*
@@ -1202,6 +1161,240 @@ body.mob .konh .konh-nav.nav{position:static!important;transform:none!important;
 body.mob .konh .konh-nav button.konh-link{padding:8px 10px;font-size:13px}
 body.mob footer.kon-footer .footer-bottom{padding-bottom:96px}
 </style>
+<style>
+/* KPMG On: Home (kon-global.css, secção 4) */
+/* ============================================================
+   4. HOME DO KPMG ON                   .kon-home / .kon-hero-*
+   Ramo sem marca da página Home (PLANO-KPMGOn-v2.md, passo 5;
+   desenho em Mockup-KPMGOn-Home.html, v2).
+   Na Home a navbar fica por cima do hero, transparente, e passa a
+   sólida ao fazer scroll (classe .solida, posta pelo kon-header.js).
+   Feito por :has() porque o header vem em cache e não sabe em que
+   página está.
+   ============================================================ */
+body:has(.kon-home) .konh{position:fixed;left:0;right:0;transition:background .25s,border-color .25s,box-shadow .25s}
+body:has(.kon-home) .konh:not(.solida){background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body:has(.kon-home) .konh:not(.solida) .konh-app{color:#BFD6F6;border-color:rgba(255,255,255,.3)}
+body:has(.kon-home) .konh:not(.solida) .konh-brand img{filter:brightness(0) invert(1)}
+body:has(.kon-home) .konh:not(.solida) .konh-link{color:#C9DBF4}
+body:has(.kon-home) .konh:not(.solida) .konh-link:hover{background:rgba(255,255,255,.1);color:#fff}
+body:has(.kon-home) .konh:not(.solida) .konh-link.on{background:rgba(255,255,255,.16);color:#fff}
+body:has(.kon-home) .konh:not(.solida) .konh-link.admin{color:#D6CCFF}
+body:has(.kon-home) .konh:not(.solida) .konh-pill,
+body:has(.kon-home) .konh:not(.solida) .konh-lang,
+body:has(.kon-home) .konh:not(.solida) .nv2-trigger{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
+body:has(.kon-home) .konh:not(.solida) .konh-pill-sep{background:rgba(255,255,255,.3)}
+body:has(.kon-home) .konh:not(.solida) .konh-meteo-t .min{color:#A9C4EA}
+body:has(.kon-home) .konh:not(.solida) .konh-meteo-t .max,
+body:has(.kon-home) .konh:not(.solida) .konh-hora{color:#fff}
+body:has(.kon-home) .konh:not(.solida) .konh-meteo-ico{color:#8FD3F7}
+body:has(.kon-home) .konh:not(.solida) .konh-toggle{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
+body:has(.kon-home) .konh.solida{box-shadow:0 6px 20px rgba(15,23,42,.06)}
+
+.kon-home{font-family:var(--kon-font);color:var(--kon-gray-900);background:var(--kon-off-white);padding-bottom:56px}
+.kon-home *,.kon-home *::before,.kon-home *::after{box-sizing:border-box}
+.kon-home a,.kon-home a:hover,.kon-home a:focus{text-decoration:none !important;color:inherit}
+
+/* --- hero --- */
+.kon-home .kon-hero{position:relative;min-height:600px;padding:150px 28px 170px;color:#fff;overflow:hidden;
+  background:
+    radial-gradient(900px 480px at 82% 10%,rgba(0,145,218,.55),transparent 62%),
+    radial-gradient(700px 420px at 8% 100%,rgba(72,54,152,.45),transparent 60%),
+    linear-gradient(160deg,#00338D 0%,#062A73 45%,#061C4D 100%)}
+.kon-hero-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.kon-hero-fx .grelha rect{fill:none;stroke:rgba(255,255,255,.07)}
+.kon-hero-fx .cheios rect{fill:rgba(255,255,255,.06);animation:kon-pisca 6s ease-in-out infinite}
+.kon-hero-fx .cheios rect:nth-child(2n){animation-delay:-2s}
+.kon-hero-fx .cheios rect:nth-child(3n){animation-delay:-4s;fill:rgba(0,145,218,.22)}
+@keyframes kon-pisca{0%,100%{opacity:.25}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.kon-hero-fx .cheios rect{animation:none}}
+.kon-hero-in{position:relative;z-index:1;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:center}
+.kon-home .kon-hero h1{margin:0;font-family:var(--kon-font);font-size:64px;line-height:.98;letter-spacing:-2.4px;font-weight:800;color:#fff}
+.kon-home .kon-hero h1 em{font-style:normal;background:linear-gradient(90deg,#7FD0F7,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* marca no hero: o logo KPMG em vetor (kpmg-logo-white.svg) | On, à escala do ecrã */
+.kon-home .kon-hero h1.kon-hero-lock{display:flex;align-items:center;gap:clamp(16px,2vw,28px);font-size:inherit;letter-spacing:0;line-height:1}
+.kon-hero-lock img{display:block;height:clamp(56px,7.2vw,108px);width:auto}
+.kon-hero-lock span{padding-left:clamp(16px,2vw,28px);border-left:2px solid rgba(255,255,255,.4);
+  font-size:clamp(46px,6.2vw,94px);font-weight:700;letter-spacing:-2px;line-height:.9;
+  background:linear-gradient(90deg,#7FD0F7,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}.kon-hero-ola{margin-top:22px;font-size:20px;font-weight:700;letter-spacing:-.3px;color:#fff}
+.kon-hero-ola small{display:block;font-size:13px;font-weight:600;color:#A9C4EA;margin-bottom:6px;letter-spacing:.2px}
+
+/* KPIs em vidro */
+.kon-glass{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.kon-home .kon-gk{position:relative;display:block;padding:20px 20px 18px;border-radius:18px;border:1px solid rgba(255,255,255,.18);color:#fff;
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:.2s;overflow:hidden}
+.kon-home .kon-gk:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.35);color:#fff}
+.kon-gk::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--glow,rgba(0,145,218,.35));filter:blur(18px)}
+.kon-gk-l{font-size:12.5px;font-weight:700;color:#C9DBF4;display:flex;align-items:center;gap:8px}
+.kon-gk-l i{width:8px;height:8px;border-radius:50%;background:var(--dot,#7FD0F7)}
+.kon-gk-v{font-size:44px;font-weight:800;letter-spacing:-1.6px;margin-top:10px;line-height:1}
+.kon-gk-s{font-size:12px;color:#A9C4EA;font-weight:600;margin-top:6px;min-height:15px}
+.kon-home .kon-gk.destaque{grid-column:span 2;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.kon-gk.destaque .kon-gk-v{font-size:52px}
+.kon-gk.largo{grid-column:span 2}
+.kon-gk-cta{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--kon-blue);font-weight:800;font-size:13px;padding:11px 16px;border-radius:11px;white-space:nowrap}
+
+/* --- conteúdo por baixo do hero --- */
+.kon-wrap{max-width:1400px;margin:0 auto;padding:0 28px}
+.kon-dock{position:relative;z-index:2;margin-top:-118px;background:var(--kon-white);border-radius:22px;padding:22px 24px 24px;
+  box-shadow:0 24px 60px rgba(6,28,77,.18),0 4px 12px rgba(6,28,77,.08)}
+.kon-dock-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.kon-home .kon-dock-head h2{margin:0;font-family:var(--kon-font);font-size:17px;font-weight:800;letter-spacing:-.3px;color:var(--kon-gray-900)}
+.kon-dock-head h2 span{font-size:12.5px;color:var(--kon-gray-400);font-weight:700;margin-left:8px}
+.kon-dock-acts{display:flex;align-items:center;gap:14px}
+.kon-home .kon-more{font-size:13px;font-weight:700;color:var(--kon-blue-medium);background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
+.kon-home .kon-more:hover{color:var(--kon-blue)}
+.kon-round{width:34px;height:34px;border-radius:50%;border:1px solid var(--kon-gray-200);background:var(--kon-white);color:var(--kon-blue);cursor:pointer;display:grid;place-items:center;padding:0}
+.kon-round:hover{border-color:var(--kon-blue-light)}
+.kon-cos{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;scrollbar-width:none}
+.kon-cos::-webkit-scrollbar{display:none}
+.kon-home .kon-co{flex:0 0 200px;scroll-snap-align:start;border:1px solid var(--kon-gray-200);border-radius:16px;padding:14px;transition:.18s;background:var(--kon-white);display:flex;flex-direction:column;gap:12px}
+.kon-home .kon-co:hover{border-color:var(--kon-blue-light);box-shadow:var(--kon-sh-md);transform:translateY(-3px)}
+.kon-co-logo{height:84px;border-radius:12px;background-color:var(--kon-off-white);background-repeat:no-repeat;background-position:center;background-size:cover}
+.kon-co b{display:block;font-size:14px;letter-spacing:-.2px;color:var(--kon-gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kon-co-meta{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--kon-gray-500);font-weight:600;margin-top:4px}
+.kon-co-meta .warn{color:var(--kon-overdue);font-weight:800}
+.kon-vazio{padding:18px 12px;text-align:center;font-size:13px;font-weight:600;color:var(--kon-gray-400)}
+
+.kon-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;margin-top:24px}
+.kon-card{background:var(--kon-white);border:1px solid var(--kon-gray-200);border-radius:20px;box-shadow:var(--kon-sh-sm);overflow:hidden}
+.kon-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px;border-bottom:1px solid var(--kon-gray-100)}
+.kon-home .kon-card-head h3{margin:0;font-family:var(--kon-font);font-size:16px;font-weight:800;letter-spacing:-.3px;color:var(--kon-gray-900);display:flex;align-items:center;gap:10px}
+.kon-card-head h3 .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--kon-blue-50);color:var(--kon-blue)}
+.kon-tabs{display:flex;gap:4px;background:var(--kon-gray-100);padding:4px;border-radius:999px}
+.kon-tab{border:0;background:none;padding:6px 12px;border-radius:999px;font-family:inherit;font-size:12px;font-weight:700;color:var(--kon-gray-500);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.kon-tab.on{background:var(--kon-white);color:var(--kon-blue);box-shadow:var(--kon-sh-sm)}
+.kon-tab .n{background:var(--kon-blue);color:#fff;border-radius:999px;font-size:10px;padding:1px 6px}
+.kon-tab:not(.on) .n{background:var(--kon-gray-300)}
+.kon-list{list-style:none;margin:0;padding:8px}
+.kon-list li{margin:0;padding:0}
+.kon-home .kon-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px}
+.kon-home .kon-row:hover{background:var(--kon-off-white)}
+.kon-row-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--kon-blue-50);color:var(--kon-blue)}
+.kon-row-ico.amber{background:var(--kon-amber-50);color:var(--kon-amber-700)}
+.kon-row-ico.red{background:var(--kon-red-50);color:var(--kon-red)}
+.kon-row-txt{min-width:0;flex:1}
+.kon-row-txt b{display:block;font-size:13.5px;color:var(--kon-gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kon-row-txt span{display:block;font-size:12px;color:var(--kon-gray-500);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kon-chip{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;background:var(--kon-blue-50);color:var(--kon-blue-medium)}
+.kon-chip.amber{background:var(--kon-amber-50);color:var(--kon-amber-700)}
+.kon-chip.red{background:var(--kon-red-50);color:var(--kon-red)}
+.kon-row-cta{font-size:12px;font-weight:800;color:#fff;background:var(--kon-blue);padding:7px 12px;border-radius:9px;white-space:nowrap}
+.kon-hidden{display:none !important}
+.kon-home .kon-notif{display:flex;gap:12px;padding:13px 20px;border-bottom:1px solid var(--kon-gray-100)}
+.kon-home .kon-notif:last-child{border-bottom:0}
+.kon-home .kon-notif:hover{background:var(--kon-off-white)}
+.kon-notif .ponto{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none;background:var(--kon-blue-light)}
+.kon-notif .ponto.lida{background:var(--kon-gray-300)}
+.kon-notif span{font-size:13px;font-weight:600;color:var(--kon-gray-700);line-height:1.45;display:block}
+.kon-notif small{font-size:11.5px;color:var(--kon-gray-400);font-weight:600}
+
+.kon-sec-head{display:flex;align-items:center;justify-content:space-between;margin:40px 0 16px}
+.kon-home .kon-sec-head h2{margin:0;font-family:var(--kon-font);font-size:22px;font-weight:800;letter-spacing:-.5px;color:var(--kon-blue)}
+/* carrossel horizontal, como o das empresas */
+.kon-news{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none}
+.kon-news::-webkit-scrollbar{display:none}
+.kon-home .kon-new{flex:0 0 320px;scroll-snap-align:start;background:var(--kon-white);border:1px solid var(--kon-gray-200);border-radius:20px;overflow:hidden;box-shadow:var(--kon-sh-sm);transition:.18s;display:flex;flex-direction:column}
+.kon-home .kon-new:hover{transform:translateY(-3px);box-shadow:var(--kon-sh-md)}
+.kon-new-img{height:150px;position:relative;background-size:cover;background-position:center;background-color:#0b1f5c}
+.kon-new-img .tag{position:absolute;left:14px;top:14px;background:rgba(255,255,255,.92);color:var(--kon-blue);font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;max-width:calc(100% - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kon-new-body{padding:16px 18px 18px}
+.kon-new-body small{font-size:11.5px;color:var(--kon-gray-400);font-weight:700}
+.kon-new-body b{display:block;font-size:16px;line-height:1.35;margin-top:6px;letter-spacing:-.2px;color:var(--kon-gray-900)}
+.kon-new-body p{font-size:12.5px;color:var(--kon-gray-500);line-height:1.55;margin:8px 0 0}
+
+@media(max-width:1200px){ .kon-home .kon-hero h1{font-size:52px} }
+@media(max-width:1000px){
+  .kon-hero-in{grid-template-columns:1fr}
+  .kon-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .kon-home .kon-new{flex-basis:82vw}
+  .kon-home .kon-hero{padding:120px 18px 150px}
+  .kon-home .kon-hero h1{font-size:40px;letter-spacing:-1.4px}
+  .kon-glass{grid-template-columns:1fr}
+  .kon-home .kon-gk.destaque{grid-column:auto;flex-direction:column;align-items:flex-start}
+  .kon-gk.largo{grid-column:auto}
+  .kon-wrap{padding:0 16px}
+}
+
+/* --- Home: acessos rápidos às features (kpmg_feature) ---
+   Dentro da barra flutuante, por baixo das empresas ou dos serviços.
+   Cor e ícone por tipo, como no snippet Brand Features. */
+.kon-fx{margin-top:20px;padding-top:18px;border-top:1px solid var(--kon-gray-100)}
+.kon-fts{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;scrollbar-width:none}
+.kon-fts::-webkit-scrollbar{display:none}
+.kon-home .kon-ft{flex:0 0 250px;scroll-snap-align:start;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--kon-gray-200);
+  border-radius:14px;background:var(--kon-white);transition:.18s}
+.kon-home .kon-ft:hover{border-color:var(--ft-c,var(--kon-blue-light));box-shadow:var(--kon-sh-md);transform:translateY(-2px)}
+.kon-ft-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--ft-bg,var(--kon-blue-50));color:var(--ft-c,var(--kon-blue))}
+.kon-ft-txt{min-width:0}
+.kon-ft-txt b{display:block;font-size:13.5px;font-weight:700;color:var(--kon-gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kon-ft-txt span{display:block;font-size:11.5px;font-weight:600;color:var(--kon-gray-500);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kon-ft--powerbi{--ft-c:#9A7400;--ft-bg:#FEF6D8}
+.kon-ft--app{--ft-c:var(--kon-purple);--ft-bg:#F1EEFA}
+.kon-ft--link{--ft-c:#00807E;--ft-bg:#E3F6F5}
+.kon-ft--doc{--ft-c:var(--kon-red);--ft-bg:var(--kon-red-50)}
+@media(max-width:560px){ .kon-home .kon-ft{flex-basis:78vw} }
+
+
+/* --- Home: acessos rápidos às features (kpmg_feature) ---
+   Dentro da barra flutuante, por baixo das empresas ou dos serviços.
+   Cor e ícone por tipo, como no snippet Brand Features. */
+.kon-fx{margin-top:20px;padding-top:18px;border-top:1px solid var(--kon-gray-100)}
+.kon-fts{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;scrollbar-width:none}
+.kon-fts::-webkit-scrollbar{display:none}
+.kon-home .kon-ft{flex:0 0 250px;scroll-snap-align:start;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--kon-gray-200);
+  border-radius:14px;background:var(--kon-white);transition:.18s}
+.kon-home .kon-ft:hover{border-color:var(--ft-c,var(--kon-blue-light));box-shadow:var(--kon-sh-md);transform:translateY(-2px)}
+.kon-ft-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--ft-bg,var(--kon-blue-50));color:var(--ft-c,var(--kon-blue))}
+.kon-ft-txt{min-width:0}
+.kon-ft-txt b{display:block;font-size:13.5px;font-weight:700;color:var(--kon-gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kon-ft-txt span{display:block;font-size:11.5px;font-weight:600;color:var(--kon-gray-500);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kon-ft--powerbi{--ft-c:#9A7400;--ft-bg:#FEF6D8}
+.kon-ft--app{--ft-c:var(--kon-purple);--ft-bg:#F1EEFA}
+.kon-ft--link{--ft-c:#00807E;--ft-bg:#E3F6F5}
+.kon-ft--doc{--ft-c:var(--kon-red);--ft-bg:var(--kon-red-50)}
+@media(max-width:560px){ .kon-home .kon-ft{flex-basis:78vw} }
+/* ---- Home KPMG On dentro do portal ---- */
+body{overflow-x:hidden}
+#app .kon-home{margin:-28px calc(50% - 50vw) 0;font-family:var(--font,var(--kon-font))}
+/* desktop: faixa de teste e cabeçalho fixos no topo; na Home o cabeçalho fica por cima do destaque (transparente até ao scroll) */
+@media screen and (min-width:761px){
+  body:not(.mob) .demo-flag{position:fixed;top:0;left:0;right:0;z-index:70}
+  body:not(.mob) .konh{position:fixed!important;top:29px;left:0;right:0;z-index:60}
+  body:not(.mob){padding-top:100px}
+  body:not(.mob):has(.kon-home){padding-top:29px}
+  body:not(.mob):has(.kon-home) #app{padding-top:0}
+  body:not(.mob):has(.kon-home) #app .kon-home{margin-top:0}
+}
+#app .kon-home .kon-hero{border-radius:0}
+.kon-home .kon-co{cursor:pointer}
+.kon-home .kon-co-logo{display:grid;place-items:center;padding:10px;background:linear-gradient(135deg,#0C233C,#00338D)}
+.kon-home .kon-co-logo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.kon-home .kon-ft{cursor:pointer}
+.kon-emp{max-width:1400px;margin:0 auto;padding:8px 0 40px;font-family:var(--font,var(--kon-font))}
+.kon-emp-top{display:flex;align-items:center;gap:22px;background:#fff;border:1px solid var(--kon-gray-200);border-radius:var(--kon-r);box-shadow:var(--kon-sh-sm);padding:22px 24px;margin-bottom:22px}
+.kon-emp-logo{width:150px;height:64px;border-radius:14px;background:linear-gradient(135deg,#0C233C,#00338D);display:grid;place-items:center;padding:12px;flex:none}
+.kon-emp-logo img{max-width:100%;max-height:100%;object-fit:contain}
+.kon-emp-top h1{margin:0;font-size:24px;color:var(--kon-blue);line-height:1.2}
+.kon-emp-top p{margin:4px 0 0;color:var(--kon-gray-500);font-size:14px}
+.kon-emp-kpis{display:flex;gap:28px;margin-left:auto;flex-wrap:wrap}
+.kon-emp-kpis div{text-align:right}
+.kon-emp-kpis b{display:block;font-size:20px;color:var(--kon-gray-900)}
+.kon-emp-kpis span{font-size:12px;color:var(--kon-gray-500)}
+.kon-emp h2{font-size:18px;color:var(--kon-gray-900);margin:6px 0 12px}
+.kon-svcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.kon-svc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--kon-gray-200);border-radius:var(--kon-r);padding:20px;box-shadow:var(--kon-sh-sm);transition:box-shadow .15s,transform .15s,border-color .15s}
+.kon-svc:hover{border-color:var(--kon-blue-light);box-shadow:var(--kon-sh-md);transform:translateY(-2px)}
+.kon-svc-ico{width:48px;height:48px;border-radius:14px;background:var(--kon-blue-50);color:var(--kon-blue);display:grid;place-items:center;flex:none}
+.kon-svc-ico svg{width:22px;height:22px}
+.kon-svc b{display:block;font-size:16px;color:var(--kon-gray-900)}
+.kon-svc span{display:block;font-size:13.5px;color:var(--kon-gray-500);margin-top:4px;line-height:1.45}
+.kon-svc em{display:inline-block;font-style:normal;margin-top:12px;font-size:13px;font-weight:700;color:var(--kon-blue)}
+@media screen and (max-width:760px){#app .kon-home{margin:-28px -16px 0}.kon-emp-top{flex-wrap:wrap}.kon-emp-kpis{margin-left:0}}
+</style>
 </head>
 <body>
 <div class="demo-flag">Ambiente de testes</div>
@@ -1209,8 +1402,9 @@ body.mob footer.kon-footer .footer-bottom{padding-bottom:96px}
 <header class="konh hdr" id="konHeader" role="banner">
   <a class="konh-skip" href="#app">Saltar para o conteúdo</a>
   <div class="konh-row">
-    <div class="konh-brand"><a onclick="go('#/pedidos')" aria-label="Preventive Report"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTkuNSAyMDAuNyIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJLUE1HIj48dGl0bGU+S1BNRzwvdGl0bGU+PHBhdGggZmlsbD0iIzAwMzM4RCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjguMCAwLjdMMjguNiAwLjBMMTM4LjYgMC4yTDEzOS4xIDkwLjdMMTQ3LjYgOTEuMkwxNDguMSA5MC43TDE0OC4xIDAuN0wxNDguNiAwLjBMMjU4LjYgMC4xTDI1OS4xIDAuN0wyNTkuMiA5MC43TDI2Ny42IDkxLjJMMjY4LjMgODkuN0wyNjguNiAwLjJMMzc4LjYgMC4wTDM3OS4yIDAuN0wzNzkuNiAxMDguMkwzODguNCA5OS43TDM4OC41IDk4LjdMMzg4LjYgMC41TDM4OS42IDAuMEw0OTguNiAwLjBMNDk5LjUgMC43TDQ5OS41IDE1NS43TDQ5OC42IDE1Ni43TDQ2OC42IDE1Ny4xTDQ1OS40IDE5My43TDQ1OC42IDE5NC42TDQ1My42IDE5NS42TDQ0Ny42IDE5Ny4wTDQyNS42IDIwMC4xTDQxMi42IDIwMC43TDM5Ni42IDIwMC4xTDM4My42IDE5Ny4wTDM3Ni42IDE5My43TDM3Mi42IDE5MS4wTDM2OC4xIDE4Ni43TDM2NC41IDE4MS43TDM2Mi40IDE3Ny43TDM2MC4zIDE3MC43TDM1OS4zIDE1Ny43TDM1OC42IDE1Ni43TDM0NC42IDE1Ni43TDM0My41IDE1Ny43TDMzNS4yIDE5Ny43TDMzNC42IDE5OC4zTDMwOC42IDE5OC4zTDMwOC4xIDE5Ny43TDMwOC41IDE5NS43TDMxNi42IDE1Ny43TDMxNS42IDE1Ni43TDMwMC42IDE1Ni43TDI5OS42IDE1Ny4wTDI5Ni4zIDE2MS43TDI3My42IDE5Ny43TDI3Mi42IDE5OC4zTDI1MC42IDE5OC4yTDI1MC4xIDE5Ni43TDI1MC4wIDE1Ny43TDI0OC42IDE1Ni43TDIzOC42IDE1Ni43TDIzNy4yIDE1Ny43TDIyNi4xIDE5Ny43TDIyNC42IDE5OC4zTDE5OS42IDE5OC4zTDE5OC42IDE5Ny43TDIwOS45IDE1OC43TDIwOS42IDE1Ni43TDE1MS42IDE1Ni43TDE0NC42IDE1Ni45TDE0My44IDE1Ny43TDEzMS42IDE5Ny45TDEwNS42IDE5OC4zTDEwNC4zIDE5Ny43TDExNi4wIDE1OS43TDExNi4zIDE1Ny43TDExNS42IDE1Ni43TDcyLjYgMTU2LjdMNzIuMSAxNTcuN0w3Mi40IDE1OC43TDkxLjIgMTk3LjdMODkuNiAxOTguM0w2MS42IDE5OC4zTDQxLjggMTU4LjdMNDAuNiAxNTYuOUwzOC42IDE1Ni43TDM3LjAgMTU3LjdMMzUuMyAxNjIuN0wyNC42IDE5OC4xTDAuNiAxOTguM0wwLjAgMTk3LjdMMC40IDE5NS43TDI4LjAgMTAzLjdaTTMyLjYgNC4wTDMyLjEgNC43TDMyLjEgOTAuN0wzMi42IDkxLjJMNTUuNiA5MS4yTDU2LjggOTEuN0w0Ni40IDEyNS43TDQ0LjQgMTMyLjdMNDQuNiAxMzQuMEw4NC42IDkxLjNMMTE2LjYgOTEuMkwxMTcuOCA5MS43TDgxLjUgMTI4LjdMNjYuMSAxNDQuN0w2OS42IDE1Mi4zTDExNy42IDE1Mi43TDExOC43IDE1MC43TDEzNC45IDk2LjdMMTM0LjkgNC43TDEzMy42IDQuMFpNMTUyLjYgNC4xTDE1Mi4zIDkwLjdMMTg2LjYgOTEuMkwxOTUuNiA5Mi40TDIwMi42IDk1LjZMMjA1LjYgOTguM0wyMDguMCAxMDEuN0wyMTAuMSAxMDcuN0wyMTAuMiAxMTcuN0wyMDguOSAxMjUuN0wyMDUuOCAxMzQuN0wxOTkuMSAxNDMuN0wxOTIuNiAxNDguOEwxODYuNyAxNTEuN0wxODYuNiAxNTIuN0wyMTAuNiAxNTIuN0wyMTEuOSAxNTEuN0wyMTIuOSAxNDguN0wyMTUuNiAxMzguM0wyMjkuMSA5MS43TDIzMC42IDkxLjJMMjU1LjAgOTAuN0wyNTUuMSA0LjdMMjUzLjYgNC4wWk0yNzIuNiA0LjFMMjcyLjYgMTUyLjZMMjc0LjYgMTUyLjdMMjc2LjkgMTQ5LjdMMzEzLjYgOTEuN0wzNTYuNiA5MS4yTDM1Ny41IDkxLjdMMzUyLjYgMTE1LjdMMzQ1LjEgMTUxLjdMMzQ1LjYgMTUyLjdMMzU4LjYgMTUyLjdMMzYwLjAgMTUxLjdMMzYyLjMgMTM5LjdMMzY1LjIgMTMxLjdMMzY5LjUgMTIyLjdMMzc1LjEgMTEzLjdMMzc1LjIgNC43TDM3My42IDQuMFpNMzkyLjYgNC41TDM5Mi42IDk2LjJMMzkzLjYgOTYuM0wzOTguNiA5My40TDQwOC42IDg5LjNMNDE1LjYgODcuNUw0MjguNiA4NS40TDQ0OC42IDg1LjVMNDYxLjYgODguNEw0NjkuNiA5Mi4zTDQ3My42IDk2LjBMNDc2LjYgMTAwLjFMNDc5LjAgMTA3LjdMNDc4LjkgMTE1LjdMNDc3LjggMTIwLjdMNDc2LjYgMTIxLjFMNDQ3LjYgMTIxLjFMNDQ3LjAgMTIwLjdMNDQ2LjAgMTEzLjdMNDQ0LjIgMTEwLjdMNDM5LjYgMTA3LjZMNDM0LjYgMTA2LjRMNDI3LjYgMTA2LjRMNDIyLjYgMTA3LjNMNDEzLjYgMTExLjNMNDA2LjMgMTE3LjdMNDAyLjMgMTIyLjdMMzk4LjMgMTI5LjdMMzk1LjQgMTM2LjdMMzkzLjUgMTQzLjdMMzkyLjYgMTUyLjFMMzkzLjYgMTUyLjdMNDAzLjYgMTUyLjdMNDE2LjYgMTUyLjdMNDE4LjEgMTUwLjdMNDIxLjQgMTM2LjdMNDIyLjYgMTM1LjRMNDcyLjYgMTM1LjRMNDczLjYgMTM1LjdMNDczLjcgMTM2LjdMNDcwLjMgMTQ5LjdMNDcwLjAgMTUxLjdMNDcwLjYgMTUyLjdMNDk0LjYgMTUyLjdMNDk1LjUgMTUxLjdMNDk1LjUgNC43TDQ5NC42IDQuMEwzOTMuNiA0LjBaTTE1OC42IDEwOC4yTDE1Ni4zIDExNC43TDE1MC4zIDEzNy43TDE1MS42IDEzOC4yTDE2NC42IDEzOC4xTDE3My42IDEzNS43TDE3OC45IDEzMS43TDE4MS45IDEyNi43TDE4NC44IDExNi43TDE4NC4xIDExMS43TDE4MC42IDEwOS4zTDE3Ni42IDEwOC42Wk0yNDguNiAxMTcuMkwyMzkuMiAxNTAuN0wyMzkuNiAxNTIuN0wyNDAuNiAxNTIuN0wyNDguNiAxNTIuN0wyNDkuOSAxNTEuN0wyNDkuNyAxMjIuN0wyNDkuNCAxMTguN1pNMzI0LjYgMTE3LjdMMzAzLjQgMTUwLjdMMzAyLjkgMTUxLjdMMzAzLjYgMTUyLjdMMzE2LjYgMTUyLjdMMzE3LjYgMTUyLjFMMzI0LjAgMTIzLjdMMzI1LjAgMTE4LjdaTTM5My42IDE1Ni43TDM5Mi42IDE1Ni44TDM5Mi4wIDE1Ny43TDM5Mi40IDE2MS43TDM5NC4yIDE2Ny43TDM5Ny42IDE3Mi42TDQwMS42IDE3Ni4wTDQwOS42IDE3OS4wTDQxNi42IDE3OS41TDQzMy42IDE3OC4xTDQzNC45IDE3Ni43TDQzOS4xIDE1OS43TDQzOS40IDE1Ny43TDQzOC42IDE1Ni43WiIvPjwvc3ZnPg0K" alt="KPMG"><span class="konh-app">Preventive Report</span></a></div>
+    <div class="konh-brand"><a onclick="go('#/inicio')" aria-label="KPMG On"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTkuNSAyMDAuNyIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJLUE1HIj48dGl0bGU+S1BNRzwvdGl0bGU+PHBhdGggZmlsbD0iIzAwMzM4RCIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjguMCAwLjdMMjguNiAwLjBMMTM4LjYgMC4yTDEzOS4xIDkwLjdMMTQ3LjYgOTEuMkwxNDguMSA5MC43TDE0OC4xIDAuN0wxNDguNiAwLjBMMjU4LjYgMC4xTDI1OS4xIDAuN0wyNTkuMiA5MC43TDI2Ny42IDkxLjJMMjY4LjMgODkuN0wyNjguNiAwLjJMMzc4LjYgMC4wTDM3OS4yIDAuN0wzNzkuNiAxMDguMkwzODguNCA5OS43TDM4OC41IDk4LjdMMzg4LjYgMC41TDM4OS42IDAuMEw0OTguNiAwLjBMNDk5LjUgMC43TDQ5OS41IDE1NS43TDQ5OC42IDE1Ni43TDQ2OC42IDE1Ny4xTDQ1OS40IDE5My43TDQ1OC42IDE5NC42TDQ1My42IDE5NS42TDQ0Ny42IDE5Ny4wTDQyNS42IDIwMC4xTDQxMi42IDIwMC43TDM5Ni42IDIwMC4xTDM4My42IDE5Ny4wTDM3Ni42IDE5My43TDM3Mi42IDE5MS4wTDM2OC4xIDE4Ni43TDM2NC41IDE4MS43TDM2Mi40IDE3Ny43TDM2MC4zIDE3MC43TDM1OS4zIDE1Ny43TDM1OC42IDE1Ni43TDM0NC42IDE1Ni43TDM0My41IDE1Ny43TDMzNS4yIDE5Ny43TDMzNC42IDE5OC4zTDMwOC42IDE5OC4zTDMwOC4xIDE5Ny43TDMwOC41IDE5NS43TDMxNi42IDE1Ny43TDMxNS42IDE1Ni43TDMwMC42IDE1Ni43TDI5OS42IDE1Ny4wTDI5Ni4zIDE2MS43TDI3My42IDE5Ny43TDI3Mi42IDE5OC4zTDI1MC42IDE5OC4yTDI1MC4xIDE5Ni43TDI1MC4wIDE1Ny43TDI0OC42IDE1Ni43TDIzOC42IDE1Ni43TDIzNy4yIDE1Ny43TDIyNi4xIDE5Ny43TDIyNC42IDE5OC4zTDE5OS42IDE5OC4zTDE5OC42IDE5Ny43TDIwOS45IDE1OC43TDIwOS42IDE1Ni43TDE1MS42IDE1Ni43TDE0NC42IDE1Ni45TDE0My44IDE1Ny43TDEzMS42IDE5Ny45TDEwNS42IDE5OC4zTDEwNC4zIDE5Ny43TDExNi4wIDE1OS43TDExNi4zIDE1Ny43TDExNS42IDE1Ni43TDcyLjYgMTU2LjdMNzIuMSAxNTcuN0w3Mi40IDE1OC43TDkxLjIgMTk3LjdMODkuNiAxOTguM0w2MS42IDE5OC4zTDQxLjggMTU4LjdMNDAuNiAxNTYuOUwzOC42IDE1Ni43TDM3LjAgMTU3LjdMMzUuMyAxNjIuN0wyNC42IDE5OC4xTDAuNiAxOTguM0wwLjAgMTk3LjdMMC40IDE5NS43TDI4LjAgMTAzLjdaTTMyLjYgNC4wTDMyLjEgNC43TDMyLjEgOTAuN0wzMi42IDkxLjJMNTUuNiA5MS4yTDU2LjggOTEuN0w0Ni40IDEyNS43TDQ0LjQgMTMyLjdMNDQuNiAxMzQuMEw4NC42IDkxLjNMMTE2LjYgOTEuMkwxMTcuOCA5MS43TDgxLjUgMTI4LjdMNjYuMSAxNDQuN0w2OS42IDE1Mi4zTDExNy42IDE1Mi43TDExOC43IDE1MC43TDEzNC45IDk2LjdMMTM0LjkgNC43TDEzMy42IDQuMFpNMTUyLjYgNC4xTDE1Mi4zIDkwLjdMMTg2LjYgOTEuMkwxOTUuNiA5Mi40TDIwMi42IDk1LjZMMjA1LjYgOTguM0wyMDguMCAxMDEuN0wyMTAuMSAxMDcuN0wyMTAuMiAxMTcuN0wyMDguOSAxMjUuN0wyMDUuOCAxMzQuN0wxOTkuMSAxNDMuN0wxOTIuNiAxNDguOEwxODYuNyAxNTEuN0wxODYuNiAxNTIuN0wyMTAuNiAxNTIuN0wyMTEuOSAxNTEuN0wyMTIuOSAxNDguN0wyMTUuNiAxMzguM0wyMjkuMSA5MS43TDIzMC42IDkxLjJMMjU1LjAgOTAuN0wyNTUuMSA0LjdMMjUzLjYgNC4wWk0yNzIuNiA0LjFMMjcyLjYgMTUyLjZMMjc0LjYgMTUyLjdMMjc2LjkgMTQ5LjdMMzEzLjYgOTEuN0wzNTYuNiA5MS4yTDM1Ny41IDkxLjdMMzUyLjYgMTE1LjdMMzQ1LjEgMTUxLjdMMzQ1LjYgMTUyLjdMMzU4LjYgMTUyLjdMMzYwLjAgMTUxLjdMMzYyLjMgMTM5LjdMMzY1LjIgMTMxLjdMMzY5LjUgMTIyLjdMMzc1LjEgMTEzLjdMMzc1LjIgNC43TDM3My42IDQuMFpNMzkyLjYgNC41TDM5Mi42IDk2LjJMMzkzLjYgOTYuM0wzOTguNiA5My40TDQwOC42IDg5LjNMNDE1LjYgODcuNUw0MjguNiA4NS40TDQ0OC42IDg1LjVMNDYxLjYgODguNEw0NjkuNiA5Mi4zTDQ3My42IDk2LjBMNDc2LjYgMTAwLjFMNDc5LjAgMTA3LjdMNDc4LjkgMTE1LjdMNDc3LjggMTIwLjdMNDc2LjYgMTIxLjFMNDQ3LjYgMTIxLjFMNDQ3LjAgMTIwLjdMNDQ2LjAgMTEzLjdMNDQ0LjIgMTEwLjdMNDM5LjYgMTA3LjZMNDM0LjYgMTA2LjRMNDI3LjYgMTA2LjRMNDIyLjYgMTA3LjNMNDEzLjYgMTExLjNMNDA2LjMgMTE3LjdMNDAyLjMgMTIyLjdMMzk4LjMgMTI5LjdMMzk1LjQgMTM2LjdMMzkzLjUgMTQzLjdMMzkyLjYgMTUyLjFMMzkzLjYgMTUyLjdMNDAzLjYgMTUyLjdMNDE2LjYgMTUyLjdMNDE4LjEgMTUwLjdMNDIxLjQgMTM2LjdMNDIyLjYgMTM1LjRMNDcyLjYgMTM1LjRMNDczLjYgMTM1LjdMNDczLjcgMTM2LjdMNDcwLjMgMTQ5LjdMNDcwLjAgMTUxLjdMNDcwLjYgMTUyLjdMNDk0LjYgMTUyLjdMNDk1LjUgMTUxLjdMNDk1LjUgNC43TDQ5NC42IDQuMEwzOTMuNiA0LjBaTTE1OC42IDEwOC4yTDE1Ni4zIDExNC43TDE1MC4zIDEzNy43TDE1MS42IDEzOC4yTDE2NC42IDEzOC4xTDE3My42IDEzNS43TDE3OC45IDEzMS43TDE4MS45IDEyNi43TDE4NC44IDExNi43TDE4NC4xIDExMS43TDE4MC42IDEwOS4zTDE3Ni42IDEwOC42Wk0yNDguNiAxMTcuMkwyMzkuMiAxNTAuN0wyMzkuNiAxNTIuN0wyNDAuNiAxNTIuN0wyNDguNiAxNTIuN0wyNDkuOSAxNTEuN0wyNDkuNyAxMjIuN0wyNDkuNCAxMTguN1pNMzI0LjYgMTE3LjdMMzAzLjQgMTUwLjdMMzAyLjkgMTUxLjdMMzAzLjYgMTUyLjdMMzE2LjYgMTUyLjdMMzE3LjYgMTUyLjFMMzI0LjAgMTIzLjdMMzI1LjAgMTE4LjdaTTM5My42IDE1Ni43TDM5Mi42IDE1Ni44TDM5Mi4wIDE1Ny43TDM5Mi40IDE2MS43TDM5NC4yIDE2Ny43TDM5Ny42IDE3Mi42TDQwMS42IDE3Ni4wTDQwOS42IDE3OS4wTDQxNi42IDE3OS41TDQzMy42IDE3OC4xTDQzNC45IDE3Ni43TDQzOS4xIDE1OS43TDQzOS40IDE1Ny43TDQzOC42IDE1Ni43WiIvPjwvc3ZnPg0K" alt="KPMG"><span class="konh-app">On</span></a></div>
     <nav class="konh-nav nav" id="nav" aria-label="Navegação principal">
+      <button class="konh-link" data-r="inicio" onclick="go('#/inicio')">Início</button>
       <button class="konh-link" data-r="pedidos" onclick="go('#/pedidos')">Pedidos</button>
       <button class="konh-link" data-r="analises" onclick="go('#/analises')">Análises</button>
       <button class="konh-link" data-r="metodologia" onclick="go('#/metodologia')">Rotinas</button>
@@ -3147,6 +3341,84 @@ function toggleMobile(){ document.body.classList.toggle('mob'); document.documen
   document.addEventListener('click', function () { perfil.classList.remove('open'); pbtn.setAttribute('aria-expanded', 'false'); fecharNv(); });
   window.konhAtualizar = desenhar;
   setInterval(desenhar, 15000);
+})();
+</script>
+
+<script>
+/* Home do KPMG On e página da empresa INCM (rotas #/inicio e #/empresa/incm) */
+(function () {
+  'use strict';
+  var LOGO_KPMG = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OTkuNSAyMDAuNyIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJLUE1HIj48dGl0bGU+S1BNRzwvdGl0bGU+PHBhdGggZmlsbD0iI0ZGRkZGRiIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNMjguMCAwLjdMMjguNiAwLjBMMTM4LjYgMC4yTDEzOS4xIDkwLjdMMTQ3LjYgOTEuMkwxNDguMSA5MC43TDE0OC4xIDAuN0wxNDguNiAwLjBMMjU4LjYgMC4xTDI1OS4xIDAuN0wyNTkuMiA5MC43TDI2Ny42IDkxLjJMMjY4LjMgODkuN0wyNjguNiAwLjJMMzc4LjYgMC4wTDM3OS4yIDAuN0wzNzkuNiAxMDguMkwzODguNCA5OS43TDM4OC41IDk4LjdMMzg4LjYgMC41TDM4OS42IDAuMEw0OTguNiAwLjBMNDk5LjUgMC43TDQ5OS41IDE1NS43TDQ5OC42IDE1Ni43TDQ2OC42IDE1Ny4xTDQ1OS40IDE5My43TDQ1OC42IDE5NC42TDQ1My42IDE5NS42TDQ0Ny42IDE5Ny4wTDQyNS42IDIwMC4xTDQxMi42IDIwMC43TDM5Ni42IDIwMC4xTDM4My42IDE5Ny4wTDM3Ni42IDE5My43TDM3Mi42IDE5MS4wTDM2OC4xIDE4Ni43TDM2NC41IDE4MS43TDM2Mi40IDE3Ny43TDM2MC4zIDE3MC43TDM1OS4zIDE1Ny43TDM1OC42IDE1Ni43TDM0NC42IDE1Ni43TDM0My41IDE1Ny43TDMzNS4yIDE5Ny43TDMzNC42IDE5OC4zTDMwOC42IDE5OC4zTDMwOC4xIDE5Ny43TDMwOC41IDE5NS43TDMxNi42IDE1Ny43TDMxNS42IDE1Ni43TDMwMC42IDE1Ni43TDI5OS42IDE1Ny4wTDI5Ni4zIDE2MS43TDI3My42IDE5Ny43TDI3Mi42IDE5OC4zTDI1MC42IDE5OC4yTDI1MC4xIDE5Ni43TDI1MC4wIDE1Ny43TDI0OC42IDE1Ni43TDIzOC42IDE1Ni43TDIzNy4yIDE1Ny43TDIyNi4xIDE5Ny43TDIyNC42IDE5OC4zTDE5OS42IDE5OC4zTDE5OC42IDE5Ny43TDIwOS45IDE1OC43TDIwOS42IDE1Ni43TDE1MS42IDE1Ni43TDE0NC42IDE1Ni45TDE0My44IDE1Ny43TDEzMS42IDE5Ny45TDEwNS42IDE5OC4zTDEwNC4zIDE5Ny43TDExNi4wIDE1OS43TDExNi4zIDE1Ny43TDExNS42IDE1Ni43TDcyLjYgMTU2LjdMNzIuMSAxNTcuN0w3Mi40IDE1OC43TDkxLjIgMTk3LjdMODkuNiAxOTguM0w2MS42IDE5OC4zTDQxLjggMTU4LjdMNDAuNiAxNTYuOUwzOC42IDE1Ni43TDM3LjAgMTU3LjdMMzUuMyAxNjIuN0wyNC42IDE5OC4xTDAuNiAxOTguM0wwLjAgMTk3LjdMMC40IDE5NS43TDI4LjAgMTAzLjdaTTMyLjYgNC4wTDMyLjEgNC43TDMyLjEgOTAuN0wzMi42IDkxLjJMNTUuNiA5MS4yTDU2LjggOTEuN0w0Ni40IDEyNS43TDQ0LjQgMTMyLjdMNDQuNiAxMzQuMEw4NC42IDkxLjNMMTE2LjYgOTEuMkwxMTcuOCA5MS43TDgxLjUgMTI4LjdMNjYuMSAxNDQuN0w2OS42IDE1Mi4zTDExNy42IDE1Mi43TDExOC43IDE1MC43TDEzNC45IDk2LjdMMTM0LjkgNC43TDEzMy42IDQuMFpNMTUyLjYgNC4xTDE1Mi4zIDkwLjdMMTg2LjYgOTEuMkwxOTUuNiA5Mi40TDIwMi42IDk1LjZMMjA1LjYgOTguM0wyMDguMCAxMDEuN0wyMTAuMSAxMDcuN0wyMTAuMiAxMTcuN0wyMDguOSAxMjUuN0wyMDUuOCAxMzQuN0wxOTkuMSAxNDMuN0wxOTIuNiAxNDguOEwxODYuNyAxNTEuN0wxODYuNiAxNTIuN0wyMTAuNiAxNTIuN0wyMTEuOSAxNTEuN0wyMTIuOSAxNDguN0wyMTUuNiAxMzguM0wyMjkuMSA5MS43TDIzMC42IDkxLjJMMjU1LjAgOTAuN0wyNTUuMSA0LjdMMjUzLjYgNC4wWk0yNzIuNiA0LjFMMjcyLjYgMTUyLjZMMjc0LjYgMTUyLjdMMjc2LjkgMTQ5LjdMMzEzLjYgOTEuN0wzNTYuNiA5MS4yTDM1Ny41IDkxLjdMMzUyLjYgMTE1LjdMMzQ1LjEgMTUxLjdMMzQ1LjYgMTUyLjdMMzU4LjYgMTUyLjdMMzYwLjAgMTUxLjdMMzYyLjMgMTM5LjdMMzY1LjIgMTMxLjdMMzY5LjUgMTIyLjdMMzc1LjEgMTEzLjdMMzc1LjIgNC43TDM3My42IDQuMFpNMzkyLjYgNC41TDM5Mi42IDk2LjJMMzkzLjYgOTYuM0wzOTguNiA5My40TDQwOC42IDg5LjNMNDE1LjYgODcuNUw0MjguNiA4NS40TDQ0OC42IDg1LjVMNDYxLjYgODguNEw0NjkuNiA5Mi4zTDQ3My42IDk2LjBMNDc2LjYgMTAwLjFMNDc5LjAgMTA3LjdMNDc4LjkgMTE1LjdMNDc3LjggMTIwLjdMNDc2LjYgMTIxLjFMNDQ3LjYgMTIxLjFMNDQ3LjAgMTIwLjdMNDQ2LjAgMTEzLjdMNDQ0LjIgMTEwLjdMNDM5LjYgMTA3LjZMNDM0LjYgMTA2LjRMNDI3LjYgMTA2LjRMNDIyLjYgMTA3LjNMNDEzLjYgMTExLjNMNDA2LjMgMTE3LjdMNDAyLjMgMTIyLjdMMzk4LjMgMTI5LjdMMzk1LjQgMTM2LjdMMzkzLjUgMTQzLjdMMzkyLjYgMTUyLjFMMzkzLjYgMTUyLjdMNDAzLjYgMTUyLjdMNDE2LjYgMTUyLjdMNDE4LjEgMTUwLjdMNDIxLjQgMTM2LjdMNDIyLjYgMTM1LjRMNDcyLjYgMTM1LjRMNDczLjYgMTM1LjdMNDczLjcgMTM2LjdMNDcwLjMgMTQ5LjdMNDcwLjAgMTUxLjdMNDcwLjYgMTUyLjdMNDk0LjYgMTUyLjdMNDk1LjUgMTUxLjdMNDk1LjUgNC43TDQ5NC42IDQuMEwzOTMuNiA0LjBaTTE1OC42IDEwOC4yTDE1Ni4zIDExNC43TDE1MC4zIDEzNy43TDE1MS42IDEzOC4yTDE2NC42IDEzOC4xTDE3My42IDEzNS43TDE3OC45IDEzMS43TDE4MS45IDEyNi43TDE4NC44IDExNi43TDE4NC4xIDExMS43TDE4MC42IDEwOS4zTDE3Ni42IDEwOC42Wk0yNDguNiAxMTcuMkwyMzkuMiAxNTAuN0wyMzkuNiAxNTIuN0wyNDAuNiAxNTIuN0wyNDguNiAxNTIuN0wyNDkuOSAxNTEuN0wyNDkuNyAxMjIuN0wyNDkuNCAxMTguN1pNMzI0LjYgMTE3LjdMMzAzLjQgMTUwLjdMMzAyLjkgMTUxLjdMMzAzLjYgMTUyLjdMMzE2LjYgMTUyLjdMMzE3LjYgMTUyLjFMMzI0LjAgMTIzLjdMMzI1LjAgMTE4LjdaTTM5My42IDE1Ni43TDM5Mi42IDE1Ni44TDM5Mi4wIDE1Ny43TDM5Mi40IDE2MS43TDM5NC4yIDE2Ny43TDM5Ny42IDE3Mi42TDQwMS42IDE3Ni4wTDQwOS42IDE3OS4wTDQxNi42IDE3OS41TDQzMy42IDE3OC4xTDQzNC45IDE3Ni43TDQzOS4xIDE1OS43TDQzOS40IDE1Ny43TDQzOC42IDE1Ni43WiIvPjwvc3ZnPg0K', LOGO_INCM = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAACICAMAAAAI2sgkAAAC31BMVEVHcEz///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+Bl4H0AAAA9HRSTlMArfg60xZEqxnD6P31bQRZ2CLt7zBcfC8gOf4B/AID+QwI+/T68gUO6fYH9+AG0OwTFyXwEhAu3xENJE0JFOaAC/EdSakKKQ+wdRyxqpAy49vq1+RQLOeFFWM1c+UrzHnau/M+W0tp0X5/QFInerXZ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', HERO = '<svg class="kon-hero-fx" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">       <g class="grelha" id="konGrelha"></g>       <g class="cheios" id="konCheios"></g>     </svg>';
+  var ICO_APP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>', ICO_ROW = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>', ICO_CARD = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>';
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var lista = function () { return (typeof PEDIDOS !== 'undefined' && Array.isArray(PEDIDOS)) ? PEDIDOS : []; };
+  var conta = function (e) { return lista().filter(function (p) { return p.estado === e; }).length; };
+  var marcar = function () { document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.r === 'inicio'); }); };
+  var dataHoje = function () { return new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
+  var saud = function () { var h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite'; };
+  var EST = { prep: 'Em preparação', sub: 'Submetido', cur: 'Aguarda aprovação', dev: 'Devolvido', done: 'Concluído' };
+
+  var home = function () {
+    var nome = (window.INCM_USER || '').split(/\s+/)[0] || '';
+    var cur = conta('cur'), dev = conta('dev'), sub = conta('sub'), prep = conta('prep');
+    var dep = lista().filter(function (p) { return p.estado === 'cur' || p.estado === 'dev'; });
+    var linhas = dep.length ? dep.map(function (p) {
+      var dt = p.data ? p.data.split('-').reverse().join('/') : '';
+      return '<li><a class="kon-row" href="#/pedido/' + encodeURIComponent(p.id) + '"><span class="kon-row-ico">' + ICO_ROW + '</span>' +
+        '<span class="kon-row-txt"><b>' + esc(p.objeto || p.id) + '</b><span>INCM - Preventive Report - ' + esc(p.id) + '</span></span>' +
+        '<span class="kon-chip">' + esc(EST[p.estado] || '') + (dt ? ' ' + dt : '') + '</span><span class="kon-row-cta">Abrir</span></a></li>';
+    }).join('') : '<li class="kon-vazio">Sem pedidos a aguardar aprovação ou devolvidos.</li>';
+    app().innerHTML =
+      '<div class="kon-home"><section class="kon-hero">' + HERO + '<div class="kon-hero-in"><div>' +
+        '<h1 class="kon-hero-lock"><img src="' + LOGO_KPMG + '" alt="KPMG"><span>On</span></h1>' +
+        '<div class="kon-hero-ola"><small>' + esc(dataHoje()) + '</small>' + saud() + (nome ? ', ' + esc(nome) : '') + '</div></div>' +
+        '<div class="kon-glass">' +
+          '<a class="kon-gk destaque" href="#/pedidos" style="--glow:rgba(255,255,255,.35);--dot:#fff"><div><div class="kon-gk-l"><i></i>Aguardam aprovação</div><div class="kon-gk-v">' + cur + '</div><div class="kon-gk-s">pedidos de análise</div></div><span class="kon-gk-cta">Rever agora →</span></a>' +
+          '<a class="kon-gk" href="#/pedidos"><div class="kon-gk-l"><i></i>Submetidos</div><div class="kon-gk-v">' + sub + '</div><div class="kon-gk-s">a aguardar execução</div></a>' +
+          '<a class="kon-gk" href="#/pedidos" style="--glow:rgba(239,68,68,.45);--dot:#FF8A8A"><div class="kon-gk-l"><i></i>Devolvidos</div><div class="kon-gk-v">' + dev + '</div><div class="kon-gk-s">com pedido de revisão</div></a>' +
+          '<a class="kon-gk largo" href="#/pedidos" style="--glow:rgba(245,158,11,.4);--dot:#FFC861"><div class="kon-gk-l"><i></i>Em preparação</div><div class="kon-gk-v">' + prep + '</div><div class="kon-gk-s">rascunhos</div></a>' +
+        '</div></div></section>' +
+        '<div class="kon-wrap"><section class="kon-dock">' +
+          '<div class="kon-dock-head"><h2>Acesso rápido às empresas<span>1</span></h2></div>' +
+          '<div class="kon-cos"><a class="kon-co" href="#/empresa/incm"><div class="kon-co-logo"><img src="' + LOGO_INCM + '" alt="INCM"></div>' +
+            '<div><b title="Imprensa Nacional-Casa da Moeda">INCM</b><div class="kon-co-meta"><span>1 serviço</span></div></div></a></div>' +
+          '<div class="kon-fx"><div class="kon-dock-head"><h2>Acessos rápidos<span>1</span></h2></div>' +
+            '<div class="kon-fts"><a class="kon-ft kon-ft--app" href="#/pedidos"><span class="kon-ft-ico" aria-hidden="true">' + ICO_APP + '</span>' +
+            '<span class="kon-ft-txt"><b>Preventive Report</b><span>INCM</span></span></a></div></div>' +
+        '</section>' +
+        '<section class="kon-grid"><div class="kon-card"><div class="kon-card-head"><h3><span class="ic">' + ICO_CARD + '</span>Depende de mim</h3></div>' +
+          '<ul class="kon-list">' + linhas + '</ul></div></section></div></div>';
+  };
+
+  var empresa = function () {
+    var n = (typeof CT !== 'undefined') ? CT.length : 0;
+    var v = (typeof CT !== 'undefined') ? CT.reduce(function (a, c) { return a + (+c.valor || 0); }, 0) : 0;
+    var anos = (typeof ANOS_CT === 'function') ? ANOS_CT() : [];
+    app().innerHTML = '<div class="kon-emp">' +
+      '<div class="kon-emp-top"><div class="kon-emp-logo"><img src="' + LOGO_INCM + '" alt="INCM"></div>' +
+        '<div><h1>Imprensa Nacional-Casa da Moeda, S.A.</h1><p>NIF 500792887</p></div>' +
+        '<div class="kon-emp-kpis"><div><b>' + n.toLocaleString('pt-PT') + '</b><span>contratos no Portal BASE' + (anos.length ? ' (' + anos[0] + '-' + anos[anos.length - 1] + ')' : '') + '</span></div>' +
+        '<div><b>' + (typeof keur === 'function' ? keur(v) : v.toLocaleString('pt-PT') + ' €') + '</b><span>valor contratual</span></div>' +
+        '<div><b>' + lista().length.toLocaleString('pt-PT') + '</b><span>pedidos de análise</span></div></div></div>' +
+      '<h2>Serviços</h2><div class="kon-svcs">' +
+        '<a class="kon-svc" href="#/pedidos"><span class="kon-svc-ico">' + ICO_APP + '</span><span><b>Preventive Report</b>' +
+        '<span>Análise preventiva dos procedimentos de contratação: fornecedores, concorrência e rotinas de controlo.</span><em>Entrar →</em></span></a>' +
+      '</div></div>';
+  };
+
+  var meu = function () {
+    var h = location.hash || '';
+    if (h === '' || h === '#' || h === '#/' || h.indexOf('#/inicio') === 0) { marcar(); window.scrollTo(0, 0); home(); return true; }
+    if (h.indexOf('#/empresa') === 0) { marcar(); window.scrollTo(0, 0); empresa(); return true; }
+    return false;
+  };
+  var orig = route;
+  route = function () { if (!meu()) orig(); };
+  window.addEventListener('hashchange', meu);
+  /* cabeçalho sólido ao fazer scroll (como no kon-header.js) */
+  var hdr = document.getElementById('konHeader');
+  var solida = function () { if (hdr) hdr.classList.toggle('solida', window.scrollY > 10); };
+  window.addEventListener('scroll', solida, { passive: true }); solida();
 })();
 </script>
 </body></html>
