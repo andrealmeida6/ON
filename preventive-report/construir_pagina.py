@@ -669,6 +669,7 @@ i = s.find("<script"); s = s[:i] + CABECA + s[i:]
 j = s.rfind("</body>"); s = s[:j] + BLOCO + s[j:]
 import sys; sys.path.insert(0, AQUI); import layout_kon; s = layout_kon.aplicar(s)
 import home_kon; s = home_kon.aplicar(s)
+import rede_kon; s = rede_kon.aplicar(s)
 # sem travessões em lado nenhum da página: passam a hífen
 for _a, _b in ((" \u2014 ", " - "), ("\u2014", "-"), (" \u2013 ", " - "), ("\u2013", "-")):
     s = s.replace(_a, _b)

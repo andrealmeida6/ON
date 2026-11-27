@@ -118,3 +118,19 @@ Nenhum cabe numa exportação por formato (15.151) nem na quota observada; não 
 - `public.incm_empresas_lista` e `public.incm_empresa_procurar` devolvem só entidades com estado "Activa" no SABI: 14 085 das 14 241 da base. Ficam de fora 156 em dissolução, insolvência, fusão, temporariamente inativas, liquidação ou encerradas. Ficam também de fora 39 entidades só do Portal BASE, cujo estado não se conhece.
 - Cada entidade da lista mostra a "Última prestação de contas". É a data de fecho do último exercício com contas no SABI (`sabi.empresas.ultimo_ano_contas`). `incm_empresa_ficha` também passa a devolver o estado e esta data.
 - Continua a ser possível escrever um NIF que não esteja na lista ("Usar o NIF…") para convidar uma entidade nova.
+
+### Resultado, barra das rotinas e rede de relações (27/11/2026)
+
+Aplicado por `preventive-report/rede_kon.py` dentro de `construir_pagina.py`.
+
+- **Lista de pedidos, coluna Resultado:** uma barra com um segmento por rotina (11), colorido pelo resultado, e por baixo a contagem "N prioritário(s)" (laranja) e "N a analisar" (amarelo), ou "Sem alertas". Ao passar o cursor, mostra o resultado de cada rotina.
+- **Barra das rotinas no resultado do pedido:** fica fixa logo abaixo do cabeçalho, que também é fixo. A posição é calculada pela altura real do cabeçalho em desktop e mobile.
+- **Análises, Rotina 6 (rede de entidades relacionadas):** grafo de forças em D3 v7, carregado do CDN só quando é preciso; sem rede, mostra a vista anterior.
+  - Um grupo de cada vez, com a lista dos 59 grupos ao lado e o botão "Todos os grupos" para a visão geral.
+  - Empresas em círculo, com o tamanho a refletir o valor adjudicado pela INCM: azul escuro para adjudicatárias, azul claro para as que só foram convidadas.
+  - Pessoas em comum a laranja; entidades sócias em comum como quadrado roxo.
+  - Ligação de sócio a cheio, mais grossa quanto maior a percentagem; gerência ou administração a tracejado.
+  - Ao passar o cursor, destaca as ligações dessa entidade e esbate as restantes. Permite arrastar nós, usar zoom (roda do rato e botões) e "Ajustar". Um clique numa empresa abre a ficha.
+  - Pesquisa por entidade, NIF ou pessoa: filtra os grupos e marca o nó.
+  - Por baixo do grafo, tabela das pessoas ou entidades em comum, com o tipo de ligação a cada empresa.
+  - Referências: práticas de grafos de propriedade (Open Ownership, yFiles Company Ownership) e exemplos D3 de destaque da vizinhança, zoom e arrastar.
