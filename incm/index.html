@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>INCM · Análise Preventiva da Contratação</title>
+<title>INCM - Análise Preventiva da Contratação</title>
 <!-- Pele ON: mesma folha global do mockup-final.html, por caminho relativo -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -573,7 +573,7 @@ footer .in{padding-right:96px}
 </style>
 </head>
 <body>
-<div class="demo-flag">Protótipo funcional · Dados fictícios e ilustrativos para demonstração · Rotina 1 executada internamente pela INCM</div>
+<div class="demo-flag">Ambiente de testes</div>
 <!-- template: cabecalho (ON .ps-h) -->
 <header class="hdr ps-h">
   <div class="hdr-in ps-h-row">
@@ -592,10 +592,16 @@ footer .in{padding-right:96px}
 </header>
 <svg class="guil" id="guil1"></svg><svg class="guil2" id="guil2"></svg>
 <main id="app"></main>
-<footer><div class="in"><span>© 2026 INCM — Imprensa Nacional-Casa da Moeda · Portal de Monitorização Preventiva (protótipo)</span><span>Desenvolvido com KPMG</span></div></footer>
+<footer><div class="in"><span>© 2026 INCM — Imprensa Nacional-Casa da Moeda - Portal de Monitorização Preventiva (protótipo)</span><span>Desenvolvido com KPMG</span></div></footer>
 <div id="tip"></div>
 <div class="toast" id="toast"></div>
 <div id="print-root"></div>
+<script>
+/* Utilizador da sessão (definido após a entrada) */
+window.USER_NOME = function () { return window.INCM_USER || 'Utilizador'; };
+/* Anos com contratos (Portal BASE) */
+window.ANOS_CT = function () { var a = {}; CT.forEach(function (c) { var y = (c.data || '').slice(0, 4); if (/^20\d\d$/.test(y)) a[y] = 1; }); return Object.keys(a).sort(); };
+</script>
 <script>
 /* Números em pt-PT com separador de milhares sempre presente e igual a um espaço (inclui 1 000 a 9 999) */
 (function(){ var o = Number.prototype.toLocaleString;
@@ -608,9 +614,9 @@ footer .in{padding-right:96px}
 <script>
 /* ════════════════════════════════════════════════════════════════
    DADOS ILUSTRATIVOS (fictícios) — em produção vêm de:
-   · Base de compras da INCM (contratos, convites, propostas, execução)
-   · BaseGov (contratos públicos dos operadores económicos)
-   · Fontes empresariais (RCBE/Registo Comercial/IES: sócios, CAE, faturação)
+   - Base de compras da INCM (contratos, convites, propostas, execução)
+   - BaseGov (contratos públicos dos operadores económicos)
+   - Fontes empresariais (RCBE/Registo Comercial/IES: sócios, CAE, faturação)
    ════════════════════════════════════════════════════════════════ */
 
 /* Limiares de alerta configuráveis (amarelo / laranja) */
@@ -643,7 +649,7 @@ const TIPOS_PROC = {
 };
 
 /* Fundamentações do CCP por tipo de procedimento.
-   lim = limite de valor (preço base) aplicável · tipos = tipos de contrato admissíveis · mat/urg = critério material/urgência */
+   lim = limite de valor (preço base) aplicável - tipos = tipos de contrato admissíveis - mat/urg = critério material/urgência */
 const FUND = {
   a20_1_d:{proc:'AD', art:'Art. 20.º, n.º 1, al. d)', txt:'Ajuste direto — valor inferior a 75 000 € (20 000 € antes de 01/10/2026)', tipos:['bens','serv','loc']},
   a19_d:{proc:'AD', art:'Art. 19.º, al. d)', txt:'Ajuste direto — empreitadas de valor inferior a 150 000 € (30 000 € antes de 01/10/2026)', tipos:['obras']},
@@ -909,8 +915,8 @@ const AQS = [
 ];
 
 /* Histórico de contratos da INCM (3 anos)
-   alt: [tipo, Δvalor €, Δprazo dias] · MOC=modificação objetiva formalizada · PRO=prorrogação prevista no contrato
-   INC=incumprimento de prazo · REV=revisão de preços contratual · COMP=trabalhos/serviços complementares */
+   alt: [tipo, Δvalor €, Δprazo dias] - MOC=modificação objetiva formalizada - PRO=prorrogação prevista no contrato
+   INC=incumprimento de prazo - REV=revisão de preços contratual - COMP=trabalhos/serviços complementares */
 const CT_RAW = [
  ['c01','2024-02-12','Assessoria à organização do arquivo intermédio','79411000-8','U8','CP','a20_1_c','serv',68000,66200,'s4',['s4','s17','s20'],['s4'],180,210,[['PRO',0,30]]],
  ['c02','2024-09-03','Diagnóstico de maturidade em gestão documental','79411000-8','U8','CP','a20_1_c','serv',72000,70800,'s4',['s4','s17','s20'],['s4','s20'],120,150,[['MOC',6800,30]]],
@@ -983,28 +989,28 @@ const CT = CT_RAW.map(r=>({id:r[0],data:r[1],objeto:r[2],cpv:r[3],un:r[4],proc:r
 
 /* Pedidos de análise preventiva */
 const PEDIDOS_SEED = [
- {id:'PAP-2026/045', estado:'prep', data:'2026-11-19', objeto:'Formação em cibersegurança para colaboradores', cpv:'80500000-9', un:'U5', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:45000, pe:null, forn:['s9','s20'], qty:null, qun:'', req:'Ana Ribeiro'},
- {id:'PAP-2026/046', estado:'sub', data:'2026-11-19', objeto:'Reparação de equipamento de acabamento gráfico', cpv:'50530000-9', un:'U3', proc:'AD', tipo:'serv', fund:'a20_1_d', pb:42000, pe:41000, forn:['s8'], qty:null, qun:'', req:'Ana Ribeiro'},
- {id:'PAP-2026/044', estado:'cur', data:'2026-11-17', objeto:'Aluguer operacional de viaturas ligeiras (8 unidades, 48 meses)', cpv:'34110000-1', un:'U2', proc:'CPUB', tipo:'loc', fund:'a20_1_b', pb:210000, pe:205000, forn:['s3','s7','s31'], qty:null, qun:'', req:'Ana Ribeiro'},
+ {id:'PAP-2026/045', estado:'prep', data:'2026-11-19', objeto:'Formação em cibersegurança para colaboradores', cpv:'80500000-9', un:'U5', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:45000, pe:null, forn:['s9','s20'], qty:null, qun:'', req:USER_NOME()},
+ {id:'PAP-2026/046', estado:'sub', data:'2026-11-19', objeto:'Reparação de equipamento de acabamento gráfico', cpv:'50530000-9', un:'U3', proc:'AD', tipo:'serv', fund:'a20_1_d', pb:42000, pe:41000, forn:['s8'], qty:null, qun:'', req:USER_NOME()},
+ {id:'PAP-2026/044', estado:'cur', data:'2026-11-17', objeto:'Aluguer operacional de viaturas ligeiras (8 unidades, 48 meses)', cpv:'34110000-1', un:'U2', proc:'CPUB', tipo:'loc', fund:'a20_1_b', pb:210000, pe:205000, forn:['s3','s7','s31'], qty:null, qun:'', req:USER_NOME()},
  {id:'PAP-2026/043', estado:'dev', data:'2026-11-12',
-  hist:[{t:'criado',ts:'2026-11-11T15:20',by:'Ana Ribeiro'},{t:'submetido',ts:'2026-11-12T09:05',by:'Ana Ribeiro'},{t:'analise',ts:'2026-11-12T09:06',by:'Sistema'},{t:'revisao',ts:'2026-11-13T17:30',by:'Equipa KPMG',note:'Análise validada e enviada para revisão da INCM.'},
-   {t:'devolvido',ts:'2026-11-16T11:42',by:'Ana Ribeiro',note:'Pedimos que confirmem se a Nexo Digital tem ligação a outros operadores do grupo Sinal, uma vez que a Sinalnet também é convidada, e que a rotina 6 reflita essa análise.'}], objeto:'Desenvolvimento de módulo de rastreabilidade da produção', cpv:'72212000-4', un:'U1', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:74000, pe:72500, forn:['s1','s10','s13','s18'], qty:null, qun:'', req:'Ana Ribeiro'},
- {id:'PAP-2026/042', estado:'done', aprov:{por:'Ana Ribeiro', funcao:'Contratação Pública', data:'2026-11-10'}, data:'2026-11-05', objeto:'Programa de formação em liderança intermédia', cpv:'80500000-9', un:'U5', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:58000, pe:56500, forn:['s9','s20','s26'], qty:null, qun:'', req:'Ana Ribeiro'},
- {id:'PAP-2026/041', estado:'done', aprov:{por:'Ana Ribeiro', funcao:'Contratação Pública', data:'2026-11-06'}, data:'2026-11-03', objeto:'Serviços de consultoria para revisão do modelo de gestão documental', cpv:'79411000-8', un:'U8', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:72000, pe:70500, forn:['s4','s11','s17'], qty:null, qun:'', req:'Ana Ribeiro'},
- {id:'PAP-2026/040', estado:'done', aprov:{por:'Ana Ribeiro', funcao:'Contratação Pública', data:'2026-11-02'}, data:'2026-10-28', objeto:'Serviços de acabamento gráfico, laminagem e holografia 2027', cpv:'22450000-9', un:'U3', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:125000, pe:118000, forn:['s14','s24','s25','s8'], qty:null, qun:'', req:'Ana Ribeiro'},
- {id:'PAP-2026/038', estado:'done', aprov:{por:'Ana Ribeiro', funcao:'Contratação Pública', data:'2026-10-24'}, data:'2026-10-21', objeto:'Aquisição de papel para impressão de documentos de segurança', cpv:'30197630-1', un:'U3', proc:'AD', tipo:'bens', fund:'a24_1_e_ii', pb:185000, pe:182000, forn:['s19'], qty:null, qun:'', req:'Ana Ribeiro'},
- {id:'PAP-2026/036', estado:'done', aprov:{por:'Ana Ribeiro', funcao:'Contratação Pública', data:'2026-10-17'}, data:'2026-10-14', objeto:'Serviços de limpeza das instalações — Lisboa 2027', cpv:'90911200-8', un:'U7', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:74900, pe:74800, forn:['s2','s12','s6'], qty:null, qun:'', req:'Ana Ribeiro'},
- {id:'PAP-2026/033', estado:'done', aprov:{por:'Ana Ribeiro', funcao:'Contratação Pública', data:'2026-10-02'}, data:'2026-09-29', objeto:'Manutenção de prensas de cunhagem 2027', cpv:'50530000-9', un:'U4', proc:'AD', tipo:'serv', fund:'a24_1_e_ii', pb:98000, pe:97000, forn:['s15'], qty:null, qun:'', req:'Ana Ribeiro'},
- {id:'PAP-2026/029', estado:'done', aprov:{por:'Ana Ribeiro', funcao:'Contratação Pública', data:'2026-09-11'}, data:'2026-09-08', objeto:'Transporte especial de equipamentos entre instalações', cpv:'60100000-9', un:'U2', proc:'AD', tipo:'serv', fund:'a24_1_c', pb:24000, pe:23800, forn:['s3'], qty:null, qun:'', req:'Ana Ribeiro'}
+  hist:[{t:'criado',ts:'2026-11-11T15:20',by:USER_NOME()},{t:'submetido',ts:'2026-11-12T09:05',by:USER_NOME()},{t:'analise',ts:'2026-11-12T09:06',by:'Sistema'},{t:'revisao',ts:'2026-11-13T17:30',by:'Equipa KPMG',note:'Análise validada e enviada para revisão da INCM.'},
+   {t:'devolvido',ts:'2026-11-16T11:42',by:USER_NOME(),note:'Pedimos que confirmem se a Nexo Digital tem ligação a outros operadores do grupo Sinal, uma vez que a Sinalnet também é convidada, e que a rotina 6 reflita essa análise.'}], objeto:'Desenvolvimento de módulo de rastreabilidade da produção', cpv:'72212000-4', un:'U1', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:74000, pe:72500, forn:['s1','s10','s13','s18'], qty:null, qun:'', req:USER_NOME()},
+ {id:'PAP-2026/042', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-11-10'}, data:'2026-11-05', objeto:'Programa de formação em liderança intermédia', cpv:'80500000-9', un:'U5', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:58000, pe:56500, forn:['s9','s20','s26'], qty:null, qun:'', req:USER_NOME()},
+ {id:'PAP-2026/041', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-11-06'}, data:'2026-11-03', objeto:'Serviços de consultoria para revisão do modelo de gestão documental', cpv:'79411000-8', un:'U8', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:72000, pe:70500, forn:['s4','s11','s17'], qty:null, qun:'', req:USER_NOME()},
+ {id:'PAP-2026/040', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-11-02'}, data:'2026-10-28', objeto:'Serviços de acabamento gráfico, laminagem e holografia 2027', cpv:'22450000-9', un:'U3', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:125000, pe:118000, forn:['s14','s24','s25','s8'], qty:null, qun:'', req:USER_NOME()},
+ {id:'PAP-2026/038', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-10-24'}, data:'2026-10-21', objeto:'Aquisição de papel para impressão de documentos de segurança', cpv:'30197630-1', un:'U3', proc:'AD', tipo:'bens', fund:'a24_1_e_ii', pb:185000, pe:182000, forn:['s19'], qty:null, qun:'', req:USER_NOME()},
+ {id:'PAP-2026/036', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-10-17'}, data:'2026-10-14', objeto:'Serviços de limpeza das instalações — Lisboa 2027', cpv:'90911200-8', un:'U7', proc:'CP', tipo:'serv', fund:'a20_1_c', pb:74900, pe:74800, forn:['s2','s12','s6'], qty:null, qun:'', req:USER_NOME()},
+ {id:'PAP-2026/033', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-10-02'}, data:'2026-09-29', objeto:'Manutenção de prensas de cunhagem 2027', cpv:'50530000-9', un:'U4', proc:'AD', tipo:'serv', fund:'a24_1_e_ii', pb:98000, pe:97000, forn:['s15'], qty:null, qun:'', req:USER_NOME()},
+ {id:'PAP-2026/029', estado:'done', aprov:{por:USER_NOME(), funcao:'Contratação Pública', data:'2026-09-11'}, data:'2026-09-08', objeto:'Transporte especial de equipamentos entre instalações', cpv:'60100000-9', un:'U2', proc:'AD', tipo:'serv', fund:'a24_1_c', pb:24000, pe:23800, forn:['s3'], qty:null, qun:'', req:USER_NOME()}
 ];
 
 /* Mensagens de exemplo do chat INCM ⇄ KPMG */
 const CHAT_SEED = {
  'PAP-2026/045':[
-  {who:'INCM', name:'Rui Costa', role:'INCM · Unidade requisitante', text:'Ana, para a formação em cibersegurança sugerimos convidar também a Cibersafe Consulting.', ts:'2026-11-19T10:15'},
-  {who:'INCM', name:'Ana Ribeiro', role:'INCM · Contratação Pública', text:'Obrigada, Rui. Vou acrescentar e confirmar o CPV antes de submeter.', ts:'2026-11-19T10:32'}],
+  {who:'INCM', name:'Rui Costa', role:'INCM - Unidade requisitante', text:'Ana, para a formação em cibersegurança sugerimos convidar também a Cibersafe Consulting.', ts:'2026-11-19T10:15'},
+  {who:'INCM', name:USER_NOME(), role:'INCM - Contratação Pública', text:'Obrigada, Rui. Vou acrescentar e confirmar o CPV antes de submeter.', ts:'2026-11-19T10:32'}],
  'PAP-2026/041':[
-  {who:'INCM', name:'Ana Ribeiro', text:'A Arcoíris foi indicada pela unidade requisitante. Podem detalhar o alerta da rotina 6?', ts:'2026-11-04T11:20'},
+  {who:'INCM', name:USER_NOME(), text:'A Arcoíris foi indicada pela unidade requisitante. Podem detalhar o alerta da rotina 6?', ts:'2026-11-04T11:20'},
   {who:'KPMG', name:'Equipa KPMG', text:'A Arcoíris tem como sócia Marta Sousa Pinto, que é também sócia da Quadrante Norte. Os dois convites não são independentes; sugerimos substituir um dos convidados.', ts:'2026-11-04T14:02'}],
  'PAP-2026/044':[
   {who:'KPMG', name:'Equipa KPMG', text:'Neste concurso as rotinas sobre concorrentes são informativas. Chamamos a atenção para a rotina 9: Movivolt e Viaturas do Tejo têm o mesmo sócio e concorrem juntas desde 2024.', ts:'2026-11-18T16:40', unread:true},
@@ -1036,7 +1042,7 @@ const STOP = new Set(['de','da','do','das','dos','e','a','o','para','em','com','
 const words = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>3&&!STOP.has(w));
 
 const ROT = {
- B:{src:'BaseGov; base de compras INCM', n:2, s:'Fundamentação', t:'Uso recorrente de fundamentação material ou urgente', lvl:'forn', crit:'Proporção de contratos (BaseGov + INCM, 3 anos) com critério material ou urgência', y:'> 25%', o:'> 50%',
+ B:{src:'BaseGov; base de compras INCM', n:2, s:'Fundamentação', t:'Uso recorrente de fundamentação material ou urgente', lvl:'forn', crit:'Proporção de contratos (BaseGov + INCM, 2012-2026) com critério material ou urgência', y:'> 25%', o:'> 50%',
     how:'Mede a proporção de contratos do fornecedor adjudicados com critério material (art. 24.º/27.º) ou por urgência. Uma proporção elevada sugere dependência de procedimentos sem concorrência. Mostra também o uso destes critérios pela INCM nos últimos 12 meses.'},
  C:{src:'Registo comercial (data de constituição)', n:3, s:'Antiguidade', t:'Empresas criadas próximo da publicação do procedimento', lvl:'forn', crit:'Antiguidade do operador à data do pedido', y:'< 12 meses', o:'< 6 meses',
     how:'Compara a data de constituição do operador com a data do pedido. Empresas muito recentes podem não ter capacidade instalada ou ter sido criadas para o procedimento.'},
@@ -1310,12 +1316,12 @@ function cellMsg(k, s, r, res){
     case 'C': m = `Constituída a ${fdate(s.criacao)} — ${r.m<12? Math.max(0,Math.floor(r.m))+' meses' : (r.m/12).toLocaleString('pt-PT',{maximumFractionDigits:1})+' anos'} antes do pedido.`; break;
     case 'D': m = r.fat ? `INCM nos últimos 12 meses: ${eur0(r.inc12)} = ${pctf(r.pc)} da faturação de ${r.fat.ano} (${eur0(r.fat.v)}). Se adjudicado: ${pctf(r.sim)}.${r.pot?' Risco potencial: a adjudicação tornaria a INCM o principal cliente.':''}` : 'Sem faturação reportada (empresa sem contas publicadas). Qualquer adjudicação representaria a totalidade da receita conhecida.'; break;
     case 'F': m = r.st==='na' ? 'Aplicável a procedimentos com vários convidados ou concorrentes indicados.' : r.links?.length ? r.links.map(l=>`Partilha ${l.who.join(', ')} com ${SUPM[l.a===s.id?l.b:l.a].nome}.`).join(' ') : 'Sem pessoas em comum com os restantes convidados.'; break;
-    case 'G': m = r.st==='na' ? 'Aplicável apenas a procedimentos com convite a várias entidades.' : `Empregados: ${fmtR(r.emp)} · Faturação: ${fmtR(r.fat)} · Antiguidade: ${fmtR(r.ant)} (face à mediana dos restantes convidados).`; break;
+    case 'G': m = r.st==='na' ? 'Aplicável apenas a procedimentos com convite a várias entidades.' : `Empregados: ${fmtR(r.emp)} - Faturação: ${fmtR(r.fat)} - Antiguidade: ${fmtR(r.ant)} (face à mediana dos restantes convidados).`; break;
     case 'H': m = r.st==='na' ? (res.p.cpv?'Aplicável apenas a procedimentos com convite a várias entidades.':'CPV não indicado.') : `CAE ${s.cae.join(', ')} vs. atividades esperadas para o CPV (${res.R.H.rule?.[2]||'—'}): ${r.prim?'CAE principal compatível':r.sec?'apenas CAE secundário compatível':'nenhum CAE compatível'}.`; break;
     case 'I': m = res.R.I.mode==='conc' ? `Participou em ${r.part} concurso(s) da INCM nos últimos 36 meses (${r.wins} adjudicado(s)).${r.top.length?` Co-concorrente mais frequente: ${SUPM[r.top[0][0]].nome} (${r.top[0][1]}×).`:''} Convites em consultas prévias: ${r.cpInv}${r.cpLink?`, ${r.cpLink} em conjunto com esse co-concorrente`:''}.` : r.st==='na' ? 'Sem histórico de convites na INCM.' : `${r.conv} convite(s) nos últimos 36 meses, ${r.prop} proposta(s), ${r.adj} adjudicação(ões). Taxa de resposta: ${pctf(r.tx)}.`; break;
-    case 'K': m = r.st==='na' ? 'Sem contratos com dados de execução.' : `${r.n} contratos analisados · MOC ${r.tot.moc} · Complementares ${r.tot.comp} · Incumprimento ${r.tot.inc} · Índice ${pctf(r.idx)} (preço ${pctf(r.idxP)}, prazo ${pctf(r.idxT)}).`; break;
+    case 'K': m = r.st==='na' ? 'Sem contratos com dados de execução.' : `${r.n} contratos analisados - MOC ${r.tot.moc} - Complementares ${r.tot.comp} - Incumprimento ${r.tot.inc} - Índice ${pctf(r.idx)} (preço ${pctf(r.idxP)}, prazo ${pctf(r.idxT)}).`; break;
   }
-  return `<div class="tt">Rotina ${ROT[k].n} · ${ROT[k].t}</div><b>${n}</b><br>${L}<hr>${m}<hr><span style="opacity:.8">Critério: ${ROT[k].crit}. Amarelo: ${ROT[k].y} · Laranja: ${ROT[k].o}</span>`;
+  return `<div class="tt">Rotina ${ROT[k].n} - ${ROT[k].t}</div><b>${n}</b><br>${L}<hr>${m}<hr><span style="opacity:.8">Critério: ${ROT[k].crit}. Amarelo: ${ROT[k].y} - Laranja: ${ROT[k].o}</span>`;
 }
 function fmtR(x){ if(!x) return '—'; const r = x.r===Infinity?'∞':x.r.toLocaleString('pt-PT',{maximumFractionDigits:1}); return `${r}× ${x.dir}`; }
 /* ════════════════════════════════════════════════════════════════
@@ -1465,7 +1471,7 @@ function relComponents(ids){
 function networkGroups(ids){
   const C = relComponents(ids); if(!C.length) return '<div class="muted">Sem entidades relacionadas para os filtros.</div>';
   return `<div class="grid g3">${C.map((comp,i)=>{ const shared=[...new Set(comp.flatMap(id=>persons(SUPM[id])).filter(n=>comp.filter(id=>persons(SUPM[id]).includes(n)).length>1))];
-    return `<div style="border:1px solid var(--c-divider);border-radius:12px;padding:12px 12px 4px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">Grupo ${i+1}</b><span class="chip tag">${comp.length} entidades · ${shared.length} ligação(ões)</span></div>${network(comp,{w:460,h:comp.length>2?290:250})}<div class="hint" style="margin:0 0 8px">Via: ${esc(shared.join(', '))}</div></div>`; }).join('')}</div>`;
+    return `<div style="border:1px solid var(--c-divider);border-radius:12px;padding:12px 12px 4px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">Grupo ${i+1}</b><span class="chip tag">${comp.length} entidades - ${shared.length} ligação(ões)</span></div>${network(comp,{w:460,h:comp.length>2?290:250})}<div class="hint" style="margin:0 0 8px">Via: ${esc(shared.join(', '))}</div></div>`; }).join('')}</div>`;
 }
 function initials(n){ return n.replace(/[—,.\-]/g,' ').split(/\s+/).filter(w=>w.length>2&&!/^(Lda|S\.?A|Unipessoal|de|do|da|dos|das|e)$/i.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
 
@@ -1485,7 +1491,7 @@ function fracTimeline(E, p, o={}){
   path+=` H${W-R}`;
   g+=`<path d="${path}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
   acc=0; pts.forEach(pt=>{ acc+=pt.v; const x=sx(pt.d), y=sy(acc);
-    g+=`<circle cx="${x}" cy="${y}" r="${pt.cur?7:5}" fill="${pt.cur?'var(--c-accent)':'var(--s1)'}" stroke="#fff" stroke-width="2" data-tip="${esc(`<b>${pt.lbl}</b><br>${fdate(pt.d)} · ${eur(pt.v)}<br>Adjudicatário: ${pt.adj}<br>Acumulado: ${eur(acc)}`)}"/>`; });
+    g+=`<circle cx="${x}" cy="${y}" r="${pt.cur?7:5}" fill="${pt.cur?'var(--c-accent)':'var(--s1)'}" stroke="#fff" stroke-width="2" data-tip="${esc(`<b>${pt.lbl}</b><br>${fdate(pt.d)} - ${eur(pt.v)}<br>Adjudicatário: ${pt.adj}<br>Acumulado: ${eur(acc)}`)}"/>`; });
   return `<svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
 }
 
@@ -1500,7 +1506,7 @@ function guilloche(el, color, n){
 /* ════════════════════════════════════════════════════════════════
    APLICAÇÃO — estado, rotas e vistas
    ════════════════════════════════════════════════════════════════ */
-const TODAY = '2026-11-20';
+const TODAY = new Date().toISOString().slice(0, 10);
 const LS = 'incm-pap-v4';
 
 const EST = {prep:['Em preparação','prep'], sub:['Submetido','sub'], cur:['Aguarda aprovação INCM','cur'], dev:['Devolvido','dev'], done:['Concluído','done']};
@@ -1540,8 +1546,8 @@ const lt = (st, tip) => `<span class="lt ${st}" ${tip?`data-tip="${esc(tip)}"`:'
 const pill = st => `<span class="pill ${st}">${STL[st]}</span>`;
 const chipE = e => `<span class="chip ${EST[e][1]}"><span class="dot"></span>${EST[e][0]}</span>`;
 const legendSt = () => `<div class="legend"><span>${lt('ok')} Sem alerta</span><span>${lt('y')} Amarelo — analisar</span><span>${lt('o')} Laranja — atenção prioritária</span><span>${lt('inf')} Informativo — risco do mercado, fora do controlo da entidade</span><span>${lt('na')} Não aplicável</span><span>${lt('int')} Controlo interno INCM</span></div>`;
-const rotName = k => k==='A' ? `Rotina 1 · ${ROT1.t}` : `Rotina ${ROT[k].n} · ${ROT[k].t}`;
-const rotTip = k => { const r = k==='A'?ROT1:ROT[k]; return `<div class='tt'>Rotina ${r.n} · ${r.t}</div>${r.how}<hr>Critério: ${r.crit}<br>Amarelo: ${r.y} · Laranja: ${r.o}`; };
+const rotName = k => k==='A' ? `Rotina 1 - ${ROT1.t}` : `Rotina ${ROT[k].n} - ${ROT[k].t}`;
+const rotTip = k => { const r = k==='A'?ROT1:ROT[k]; return `<div class='tt'>Rotina ${r.n} - ${r.t}</div>${r.how}<hr>Critério: ${r.crit}<br>Amarelo: ${r.y} - Laranja: ${r.o}`; };
 
 /* ── Tooltip global (rato e toque) ── */
 (function(){
@@ -1600,11 +1606,11 @@ function drawPedTable(){
   const obj = p => p.objeto ? esc(p.objeto) : '<span class="muted">(objeto não indicado)</span>';
   $('#pedTable').innerHTML = !rows.length ? '<div class="empty">Sem pedidos para os filtros selecionados.</div>' : `
   <div class="tbl-wrap desk"><table class="t"><thead><tr><th>N.º pedido</th><th>Objeto do contrato</th><th>Procedimento</th><th class="r">Preço base</th><th>Fornecedores</th><th>Data do pedido</th><th>Estado</th><th>Resultado</th></tr></thead><tbody>
-  ${rows.map(p=>`<tr class="clk" onclick="go('#/${p.estado==='prep'?'novo':'pedido'}/${encodeURIComponent(p.id)}')"><td class="mono">${p.id}</td><td style="max-width:360px"><b style="font-weight:600">${obj(p)}</b><div class="muted" style="font-size:12px">${p.cpv?p.cpv+' · '+esc(cpvName(p.cpv)):'CPV não indicado'}</div></td>
+  ${rows.map(p=>`<tr class="clk" onclick="go('#/${p.estado==='prep'?'novo':'pedido'}/${encodeURIComponent(p.id)}')"><td class="mono">${p.id}</td><td style="max-width:360px"><b style="font-weight:600">${obj(p)}</b><div class="muted" style="font-size:12px">${p.cpv?p.cpv+' - '+esc(cpvName(p.cpv)):'CPV não indicado'}</div></td>
     <td>${TIPOS_PROC[p.proc]||'—'}</td><td class="r num">${eur(p.pb)}</td><td>${p.forn.length?`<span class="chip tag" data-tip="${esc(p.forn.map(f=>SUPM[f]?.nome).sort((a,b)=>a.localeCompare(b,'pt')).join('<br>'))}">${p.forn.length} ${p.forn.length>1?'entidades':'entidade'}</span>`:'<span class="muted">—</span>'}</td>
     <td>${p.data?fdate(p.data):'<span class="muted">na submissão</span>'}</td><td>${chipE(p.estado)}</td><td>${resCell(p)}</td></tr>`).join('')}
   </tbody></table></div>
-  <div class="mcards">${rows.map(p=>`<div class="mcard" onclick="go('#/${p.estado==='prep'?'novo':'pedido'}/${encodeURIComponent(p.id)}')"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="mono">${p.id}</span>${chipE(p.estado)}</div><b>${obj(p)}</b><div class="muted" style="font-size:12px">${TIPOS_PROC[p.proc]||'—'} · ${eur(p.pb)} · ${p.data?fdate(p.data):'—'}</div><div style="margin-top:6px">${resCell(p)}</div></div>`).join('')}</div>`;
+  <div class="mcards">${rows.map(p=>`<div class="mcard" onclick="go('#/${p.estado==='prep'?'novo':'pedido'}/${encodeURIComponent(p.id)}')"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="mono">${p.id}</span>${chipE(p.estado)}</div><b>${obj(p)}</b><div class="muted" style="font-size:12px">${TIPOS_PROC[p.proc]||'—'} - ${eur(p.pb)} - ${p.data?fdate(p.data):'—'}</div><div style="margin-top:6px">${resCell(p)}</div></div>`).join('')}</div>`;
 }
 
 /* ════════════════ FORMULÁRIO ════════════════ */
@@ -1613,7 +1619,7 @@ const STEPS = ['Objeto','Procedimento','Valores','Fornecedores','Revisão'];
 const isOpen = proc => proc==='CPUB'||proc==='CPUBU'||proc==='CLPQ';
 function viewForm(id){
   const ex = id ? PEDIDOS.find(p=>p.id===id) : null;
-  F = ex ? JSON.parse(JSON.stringify(ex)) : {id:nextId(), novo:true, estado:'prep', data:null, objeto:'', cpv:'', un:'', proc:'', tipo:'', fund:'', pb:null, pe:null, forn:[], req:'Ana Ribeiro'};
+  F = ex ? JSON.parse(JSON.stringify(ex)) : {id:nextId(), novo:true, estado:'prep', data:null, objeto:'', cpv:'', un:'', proc:'', tipo:'', fund:'', pb:null, pe:null, forn:[], req:USER_NOME()};
   if(F.estado==='prep') F.data = null;
   if(!F.forn.length) F.forn=[''];
   FSTEP = 0; drawForm();
@@ -1652,7 +1658,7 @@ function stepProc(){
 function stepValores(){
   const lim = limOf(F.fund || defaultFund(F.proc,F.tipo), F.tipo, TODAY);
   return `<h2 style="margin-bottom:16px">Preço base e preço estimado</h2><div class="fgrid">
-  <div><label class="f">Preço base (s/ IVA) <span class="req">*</span> <span class="info" data-tip="Montante máximo que a entidade adjudicante se dispõe a pagar (art. 47.º do CCP).">i</span></label><input type="number" min="0" step="0.01" class="inp" data-k="pb" data-num="1" value="${F.pb??''}" placeholder="0,00">${lim?`<div class="hint">Limite do regime (CCP, DL 177/2026): ${eur0(lim)}${F.pb?` · utilização ${pctf(F.pb/lim*100)}`:''}</div>`:''}</div>
+  <div><label class="f">Preço base (s/ IVA) <span class="req">*</span> <span class="info" data-tip="Montante máximo que a entidade adjudicante se dispõe a pagar (art. 47.º do CCP).">i</span></label><input type="number" min="0" step="0.01" class="inp" data-k="pb" data-num="1" value="${F.pb??''}" placeholder="0,00">${lim?`<div class="hint">Limite do regime (CCP, DL 177/2026): ${eur0(lim)}${F.pb?` - utilização ${pctf(F.pb/lim*100)}`:''}</div>`:''}</div>
   <div><label class="f">Preço estimado (s/ IVA) <span class="info" data-tip="Valor que se estima vir a ser contratado, com base na consulta preliminar ao mercado ou em contratos anteriores.">i</span></label><input type="number" min="0" step="0.01" class="inp" data-k="pe" data-num="1" value="${F.pe??''}" placeholder="0,00">${F.pe&&F.pb&&F.pe>F.pb?'<div class="rp" style="margin-top:6px">O preço estimado é superior ao preço base.</div>':''}</div></div>`;
 }
 function stepForn(){
@@ -1678,7 +1684,7 @@ function relatedOf(id){ const s=SUPM[id], mine=new Set(persons(s)); return SUP.f
 function stepRev(){
   const m = missing(); const f=FUND[F.fund];
   return `<h2 style="margin-bottom:16px">Revisão do pedido</h2>
-  ${m.length?`<div class="rp" style="margin-bottom:14px"><b>Campos obrigatórios em falta</b>${m.join(' · ')}</div>`:''}
+  ${m.length?`<div class="rp" style="margin-bottom:14px"><b>Campos obrigatórios em falta</b>${m.join(' - ')}</div>`:''}
   <div class="grid g2"><dl class="kv" style="grid-template-columns:170px 1fr">${kvRows([
     ['Objeto do contrato',F.objeto?esc(F.objeto):'—'],['CPV',F.cpv?F.cpv+' — '+cpvName(F.cpv):'—'],['Unidade orgânica',UNIDADES[F.un]||'—'],['Data do pedido','Data de submissão']])}</dl>
   <dl class="kv" style="grid-template-columns:170px 1fr">${kvRows([['Tipo de procedimento',TIPOS_PROC[F.proc]||'—'],['Tipo de contrato',TIPOS_CONTRATO[F.tipo]||'—'],['Fundamentação',f?f.art:'—'],['Preço base / estimado',`${eur(F.pb)} / ${eur(F.pe)}`],
@@ -1718,7 +1724,7 @@ function runRoutines(id){
   setTimeout(()=>{
     const list = [['A',ROT1.n,ROT1.t,1], ...ROT_ORDER.map(k=>[k,ROT[k].n,ROT[k].t])];
     app().innerHTML = `<div class="page-head"><div><div class="eyebrow">${p.id}</div><h1>A executar rotinas de controlo</h1><p class="sub">${esc(p.objeto||'')}</p></div></div>
-    <div class="card"><div class="runner">${list.map(x=>`<div class="run-it" id="run-${x[0]}"><span class="sp"></span><span><b>Rotina ${x[1]}</b> · ${esc(x[2])}${x[3]?' <span class="muted">· controlo interno INCM</span>':''}</span></div>`).join('')}</div></div>`;
+    <div class="card"><div class="runner">${list.map(x=>`<div class="run-it" id="run-${x[0]}"><span class="sp"></span><span><b>Rotina ${x[1]}</b> - ${esc(x[2])}${x[3]?' <span class="muted">· controlo interno INCM</span>':''}</span></div>`).join('')}</div></div>`;
     let k=0; const step=()=>{ if(k>0) $('#run-'+list[k-1][0]).className='run-it fin'; if(k<list.length){ $('#run-'+list[k][0]).className='run-it go'; k++; setTimeout(step, 220); } else { p.hist=histOf(p); const wasDone = p.hist.some(h=>h.t==='analise'); p.hist.push({t:wasDone?'reexecutado':'analise',ts:nowISO(),by:wasDone?'Equipa KPMG':'Sistema'}); p.hist.push({t:'revisao',ts:nowISO(),by:'Equipa KPMG',note:'Relatório enviado para revisão e aprovação da INCM.'}); p.estado='cur'; delete p.aprov; persist(); setTimeout(()=>{ toast('Rotinas executadas — análise em validação'); go('#/pedido/'+encodeURIComponent(id)); }, 350); } };
     step();
   }, 30);
@@ -1731,12 +1737,12 @@ function viewPedido(id){
   const p = PEDIDOS.find(x=>x.id===id); if(!p){ app().innerHTML='<div class="empty">Pedido não encontrado.</div>'; return; }
   if(p.estado==='prep') return viewForm(id);
   const head = `<div style="margin-bottom:6px"><a class="btn ghost sm" onclick="go('#/pedidos')">${IC.back} Voltar aos pedidos</a></div>
-   <div class="page-head"><div><div class="eyebrow">${p.id} · Relatório de análise preventiva</div><h1 style="max-width:900px">${p.objeto?esc(p.objeto):'(objeto não indicado)'}</h1><p class="sub">${chipE(p.estado)} &nbsp;Pedido de ${fdate(p.data)} · ${esc(p.req)}</p></div>
+   <div class="page-head"><div><div class="eyebrow">${p.id} - Relatório de análise preventiva</div><h1 style="max-width:900px">${p.objeto?esc(p.objeto):'(objeto não indicado)'}</h1><p class="sub">${chipE(p.estado)} &nbsp;Pedido de ${fdate(p.data)} - ${esc(p.req)}</p></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" class="noprint"><button class="btn" onclick="openActivity('${p.id}')">${IC.clock}Atividade</button>${p.estado==='sub'?`<button class="btn pri" onclick="runRoutines('${p.id}')">${IC.play}Executar rotinas</button>`:`${p.estado==='cur'?`<button class="btn" onclick="runRoutines('${p.id}')">${IC.play}Reexecutar</button><button class="btn" onclick="openReturn('${p.id}')">${IC.back}Devolver</button><button class="btn gold" onclick="openApproval('${p.id}')">${IC.check}Aprovar INCM</button>`:''}${p.estado==='dev'?`<button class="btn" onclick="runRoutines('${p.id}')">${IC.play}Reexecutar</button><button class="btn gold" onclick="resendINCM('${p.id}')">${IC.send}Reenviar para aprovação</button>`:''}<button class="btn pri" onclick="openDashboardPDF('${p.id}')">${IC.pdf}Dashboard PDF</button>`}</div></div>
-   ${p.aprov?`<div class="apr noprint">${IC.check}<span><b>Relatório aprovado pela INCM</b> em ${fdate(p.aprov.data)} · ${esc(p.aprov.por)} (${esc(p.aprov.funcao)}). A INCM declarou ter tomado conhecimento do âmbito e das limitações do relatório.</span></div>`:''}`;
+   ${p.aprov?`<div class="apr noprint">${IC.check}<span><b>Relatório aprovado pela INCM</b> em ${fdate(p.aprov.data)} - ${esc(p.aprov.por)} (${esc(p.aprov.funcao)}). A INCM declarou ter tomado conhecimento do âmbito e das limitações do relatório.</span></div>`:''}`;
   if(p.estado==='sub'){ app().innerHTML = head + `<div class="card">${infoBlock(p)}</div><div class="card empty">${IC.clock.replace('<svg','<svg style="width:40px;height:40px;color:var(--c-accent)"')}<h2 style="margin-top:10px">A aguardar execução das rotinas</h2><p>O pedido foi submetido. Em produção as rotinas correm automaticamente após a submissão; neste protótipo pode executá-las agora.</p></div>`; return; }
   const res = resultOf(p);
-  app().innerHTML = head + (p.estado==='cur'?`<div class="rp y noprint" style="margin-bottom:18px"><b>Relatório preliminar — aguarda aprovação da INCM</b>As rotinas foram executadas. O relatório só é dado como concluído depois de a INCM o aprovar através do botão "Aprovar INCM"; pode também devolvê-lo à equipa KPMG com comentários.</div>`:'') + (p.estado==='dev'?`<div class="rp noprint" style="margin-bottom:18px"><b>Relatório devolvido pela INCM${lastDev(p)?' em '+fdate(lastDev(p).ts.slice(0,10))+' · '+esc(lastDev(p).by):''}</b>${lastDev(p)?esc(lastDev(p).note):''}<br><span style="opacity:.85">A equipa KPMG deve rever a análise (reexecutar, se necessário) e reenviar o relatório para aprovação.</span></div>`:'') +
+  app().innerHTML = head + (p.estado==='cur'?`<div class="rp y noprint" style="margin-bottom:18px"><b>Relatório preliminar — aguarda aprovação da INCM</b>As rotinas foram executadas. O relatório só é dado como concluído depois de a INCM o aprovar através do botão "Aprovar INCM"; pode também devolvê-lo à equipa KPMG com comentários.</div>`:'') + (p.estado==='dev'?`<div class="rp noprint" style="margin-bottom:18px"><b>Relatório devolvido pela INCM${lastDev(p)?' em '+fdate(lastDev(p).ts.slice(0,10))+' - '+esc(lastDev(p).by):''}</b>${lastDev(p)?esc(lastDev(p).note):''}<br><span style="opacity:.85">A equipa KPMG deve rever a análise (reexecutar, se necessário) e reenviar o relatório para aprovação.</span></div>`:'') +
     discBox(false) + `<div class="card">${infoBlock(p)}</div>` + rotNav(res, false) + matrixCard(res, false) + ROT_ORDER.map(k=>routineCard(k,res,false)).join('') +
     `<h2 style="margin:28px 0 12px">Anexo — Entidades</h2><div class="grid g2">${res.sup.map(s=>entityCard(s)).join('')}</div>`;
 }
@@ -1753,7 +1759,7 @@ const discBox = (compact) => `<div class="disc ${compact?'c':''}"><b>Âmbito e l
 /* Barra de navegação entre matriz e rotinas */
 function rotNav(res, print){
   const a = (k, inner, cls='') => print ? `<a class="${cls}" href="#${k==='M'?'matriz':'rt-'+k}">${inner}</a>` : `<a class="${cls}" onclick="goRot('${k}')">${inner}</a>`;
-  return `<div class="rnav ${print?'pnav':''}">${a('M','Matriz de resultados','mx')}${ROT_ORDER.map(k=>a(k,`${lt(res.st[k])}${ROT[k].n} · ${ROT[k].s}`)).join('')}</div>`;
+  return `<div class="rnav ${print?'pnav':''}">${a('M','Matriz de resultados','mx')}${ROT_ORDER.map(k=>a(k,`${lt(res.st[k])}${ROT[k].n} - ${ROT[k].s}`)).join('')}</div>`;
 }
 function cellLink(k, st, tip, print){ return print ? `<a class="lt-a" href="#rt-${k}">${lt(st)}</a>` : `<a class="lt-a" onclick="goRot('${k}')">${lt(st, tip)}</a>`; }
 function matrixCard(res, print){
@@ -1767,9 +1773,9 @@ function matrixCard(res, print){
     const r=R[k].forn[s.id]; return `<td class="c">${cellLink(k, r.st, cellMsg(k,s,r,res), print)}</td>`; }).join('')}</tr>`).join('');
   const procRow = `<tr><td><b>Procedimento</b><div class="muted">análise global</div></td>${cols.map(k=>{
     if(k==='A') return `<td class="c">${lt('int', print?'':'Controlo executado internamente pela INCM')}</td>`;
-    if(k==='B') return `<td class="c">${cellLink('B', R.B.extra.st, `<div class='tt'>Rotina 2 · Uso pela INCM</div>${R.B.extra.mu} de ${R.B.extra.n} contratos da INCM nos últimos 12 meses (${pctf(R.B.extra.pc)}) com critério material/urgência. O presente pedido ${R.B.extra.cur?'invoca':'não invoca'} esse critério.`, print)}</td>`;
+    if(k==='B') return `<td class="c">${cellLink('B', R.B.extra.st, `<div class='tt'>Rotina 2 - Uso pela INCM</div>${R.B.extra.mu} de ${R.B.extra.n} contratos da INCM nos últimos 12 meses (${pctf(R.B.extra.pc)}) com critério material/urgência. O presente pedido ${R.B.extra.cur?'invoca':'não invoca'} esse critério.`, print)}</td>`;
     if(ROT[k].lvl!=='proc') return '<td class="c muted">·</td>';
-    return `<td class="c">${cellLink(k, res.st[k], `<div class='tt'>Rotina ${ROT[k].n} · ${ROT[k].t}</div>${procMsg(k,res)}<hr><span style='opacity:.8'>Critério: ${ROT[k].crit}</span>`, print)}</td>`; }).join('')}</tr>`;
+    return `<td class="c">${cellLink(k, res.st[k], `<div class='tt'>Rotina ${ROT[k].n} - ${ROT[k].t}</div>${procMsg(k,res)}<hr><span style='opacity:.8'>Critério: ${ROT[k].crit}</span>`, print)}</td>`; }).join('')}</tr>`;
   return `<div class="card" id="matriz"><div class="card-h"><div class="ic">${IC.list}</div><div class="grow"><h2>Matriz de resultados</h2><p>Fornecedores por ordem alfabética. ${print?'Clique numa cor ou no número da rotina para abrir o detalhe.':'Passe o cursor para ver a interpretação; clique para abrir a rotina.'}</p></div>${legendSt()}</div>
    <div class="tbl-wrap"><table class="t matrix"><thead><tr><th>Fornecedor</th>${cols.map(hd).join('')}</tr></thead><tbody>${rows}${procRow}</tbody></table></div>
    <div class="hint" style="margin-top:8px">${res.nO} rotina(s) com alerta laranja e ${res.nY} com alerta amarelo.${res.open?' Procedimento aberto (concurso): as rotinas 3, 4, 6, 8, 9 e 11 são informativas — a entidade não escolhe os concorrentes — e não contam como alertas; a rotina 7 não é aplicável.':res.aq259?' Contrato ao abrigo de Acordo-Quadro com convite: as rotinas 6 e 8 são informativas e a 7 não é aplicável.':''}</div></div>`;
@@ -1790,7 +1796,7 @@ const thrTh = '<th>Limiares</th>';
 function routineCard(k, res, print){
   const body = routineBody(k, res, print);
   const tip = esc(rotTip(k));
-  return `<div class="rt" id="rt-${k}"><div class="rt-h"><div class="num">Rotina ${ROT[k].n}</div><div style="flex:1"><h3>${ROT[k].t}${k==='I'&&res.R.I.mode==='conc'?' — participação recorrente em concursos':''}</h3><p>${ROT[k].lvl==='proc'?'Análise do procedimento':'Análise dos fornecedores'}${res.infKeys.includes(k)?' · informativo (fora do controlo da entidade)':ROT[k].cp?' · aplicável a consultas com vários convidados':''}</p></div>
+  return `<div class="rt" id="rt-${k}"><div class="rt-h"><div class="num">Rotina ${ROT[k].n}</div><div style="flex:1"><h3>${ROT[k].t}${k==='I'&&res.R.I.mode==='conc'?' — participação recorrente em concursos':''}</h3><p>${ROT[k].lvl==='proc'?'Análise do procedimento':'Análise dos fornecedores'}${res.infKeys.includes(k)?' - informativo (fora do controlo da entidade)':ROT[k].cp?' - aplicável a consultas com vários convidados':''}</p></div>
      <span ${print?'':`data-tip="${tip}"`}>${pill(res.st[k])}</span>${print?`<a href="#matriz" class="btn sm">${IC.up} Voltar à matriz</a>`:`<span class="info" data-tip="${tip}">i</span><button class="btn sm noprint" onclick="goRot('M')">${IC.up} Matriz</button><button class="btn ghost sm tog noprint" onclick="this.closest('.rt').classList.toggle('collapsed')">▾</button>`}</div>
      <div class="rt-b">${critBar(k,res)}${res.infKeys.includes(k)?`<div class="infnote"><b>Informativo.</b> ${res.open?'Em concurso a entidade não escolhe os concorrentes':'Num contrato ao abrigo de Acordo-Quadro as cocontratantes foram selecionadas no próprio acordo'}: os indícios desta rotina não resultam de uma decisão da entidade e não contam como alertas. ${k==='I'&&res.open?'A análise mostra se concorrem sempre os mesmos operadores e se essas combinações se repetem nas consultas prévias.':'Devem ser ponderados na fase de apreciação das propostas.'}</div>`:''}${body}${print?`<div class="why"><b>Como interpretar:</b> ${ROT[k].how}</div>`:''}</div></div>`;
 }
@@ -1814,14 +1820,14 @@ function routineBody(k, res, print){
   case 'E': { const E=R.E; if(E.nocpv) return '<div class="muted">CPV não indicado no pedido: não é possível identificar contratos semelhantes.</div>';
      return `<div class="grid g4" style="margin-bottom:14px">${miniK('Contratos semelhantes (12 m)',E.cand.length)}${miniK('Acumulado anterior',eur0(E.acum))}${miniK('Acumulado + pedido',eur0(E.tot))}${miniK('Limite do regime',E.lim?eur0(E.lim):'—')}</div>
      ${E.cand.length?`<div class="grid g2"><div>${fracTimeline(E,p)}<div class="legend" style="margin-top:4px"><span><i style="background:var(--s1)"></i>Valor acumulado</span><span><i style="background:var(--c-accent)"></i>Presente pedido</span><span><i style="background:var(--st-o)"></i>Limite</span></div></div>
-      <div class="tbl-wrap"><table class="t"><thead><tr><th>Score</th><th>Contrato semelhante</th><th>Data</th><th class="r">Valor</th></tr></thead><tbody>${E.cand.map(x=>`<tr><td><span class="chip tag" ${print?'':`data-tip="${esc(x.why.join('<br>'))}"`}>${x.sc}</span></td><td>${esc(x.c.objeto)}<div class="muted" style="font-size:11.5px">${TIPOS_PROC[x.c.proc]} · ${esc(SUPM[x.c.adj].nome)} · ${UNIDADES[x.c.un]}</div></td><td>${fdate(x.c.data)}</td><td class="r num">${eur(x.c.valor)}</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>Score</th><th>Contrato semelhante</th><th>Data</th><th class="r">Valor</th></tr></thead><tbody>${E.cand.map(x=>`<tr><td><span class="chip tag" ${print?'':`data-tip="${esc(x.why.join('<br>'))}"`}>${x.sc}</span></td><td>${esc(x.c.objeto)}<div class="muted" style="font-size:11.5px">${TIPOS_PROC[x.c.proc]} - ${esc(SUPM[x.c.adj].nome)} - ${UNIDADES[x.c.un]}</div></td><td>${fdate(x.c.data)}</td><td class="r num">${eur(x.c.valor)}</td></tr>`).join('')}</tbody></table></div></div>
       <div class="why">${E.st==='o'?`<b>Indício de fracionamento.</b> Somando os ${E.cand.length} contratos semelhantes dos últimos 12 meses ao preço base, o valor (${eur0(E.tot)}) ultrapassa o limite de ${eur0(E.lim)} do procedimento escolhido${(p.data||'')>=CFG.novoCCP?' (limiares do DL 177/2026)':''}. ${E.adjs.length===1?`Todos foram adjudicados a ${SUPM[E.adjs[0]].nome.replace(/\.$/,'')}.`:''} Deve ser demonstrado que se trata de necessidades distintas e não previsíveis no seu conjunto (art. 22.º do CCP).`:E.st==='y'?'O acumulado aproxima-se do limite do regime: confirmar que as necessidades não podiam ter sido agregadas.':'Os contratos semelhantes não indiciam fracionamento face ao limite do regime.'}</div>`
      :'<div class="muted">Não foram encontrados contratos semelhantes nos 12 meses anteriores (CPV, unidade orgânica e objeto).</div>'}`; }
   case 'F': if(!res.multi) return naMsg; return `<div class="grid g2"><div>${network(sup.map(s=>s.id))}<div class="legend"><span><i style="background:var(--c-primary);border-radius:50%"></i>Convidado</span><span><i style="background:var(--st-o-fill);transform:rotate(45deg)"></i>Pessoa/entidade comum</span></div></div>
      <div><div class="tbl-wrap"><table class="t"><thead><tr><th>Convidados</th><th>Pessoas/entidades em comum</th><th class="c">Resultado</th>${thrTh}</tr></thead><tbody>${R.F.links.length?R.F.links.map((l,i)=>`<tr><td>${esc(SUPM[l.a].nome)}<br>${esc(SUPM[l.b].nome)}</td><td>${esc(l.who.join(', '))}</td><td class="c">${lt('o')}</td>${i?'':thrTd(k,R.F.links.length)}</tr>`).join(''):`<tr><td colspan="2" class="muted">Sem partilha de sócios ou representantes entre os convidados.</td><td class="c">${lt('ok')}</td>${thrTd(k,1)}</tr>`}</tbody></table></div>
      <div class="why" style="margin-top:12px">${sup.map(s=>`<b>${esc(s.nome)}</b> — sócios: ${esc(s.socios.map(x=>x.split('|')[0]).join(', '))}; gestão: ${esc(s.gestao.join(', '))}`).join('<br>')}</div></div></div>`;
   case 'G': if(!res.cons || res.aq259) return res.open||res.aq259 ? '<div class="muted" style="padding:6px 0">Não aplicável: em procedimentos em que a entidade não escolhe os concorrentes, diferenças de dimensão são normais e não indiciam convites de cobertura.</div>' : naMsg; return `<div class="tbl-wrap"><table class="t"><thead><tr><th>Fornecedor</th><th class="r">Empregados (média)</th><th class="r">Faturação (média)</th><th class="r">Antiguidade</th><th>Desvio face à mediana dos restantes</th><th class="c">Resultado</th>${thrTh}</tr></thead><tbody>
-     ${sup.map((s,i)=>{const r=R.G.forn[s.id]; const b=x=>`<span class="pill ${x.st}" style="font-weight:600">${fmtR(x)}</span>`; return `<tr><td>${supName(s)}</td><td class="r">${Math.round(r.emp.v)}</td><td class="r num">${keur(r.fat.v)}</td><td class="r">${Math.floor(r.ant.v)} m</td><td>Emp. ${b(r.emp)} · Fat. ${b(r.fat)} · Ant. ${b(r.ant)}</td>${stc(s)}${i?'':thrTd(k,n)}</tr>`;}).join('')}</tbody></table></div>
+     ${sup.map((s,i)=>{const r=R.G.forn[s.id]; const b=x=>`<span class="pill ${x.st}" style="font-weight:600">${fmtR(x)}</span>`; return `<tr><td>${supName(s)}</td><td class="r">${Math.round(r.emp.v)}</td><td class="r num">${keur(r.fat.v)}</td><td class="r">${Math.floor(r.ant.v)} m</td><td>Emp. ${b(r.emp)} - Fat. ${b(r.fat)} - Ant. ${b(r.ant)}</td>${stc(s)}${i?'':thrTd(k,n)}</tr>`;}).join('')}</tbody></table></div>
      <div class="grid g2" style="margin-top:14px"><div><h3>Faturação média (escala logarítmica)</h3>${hbar(sup.map(s=>({label:s.nome, value:Math.log10(Math.max(1,R.G.forn[s.id].fat.v)), vlabel:keur(R.G.forn[s.id].fat.v), color:SER[0], tip:cellMsg('G',s,R.G.forn[s.id],res)})),{max:8,ticks:[0,2,4,6,8],axis:v=>v?keur(Math.pow(10,v)):'0'})}</div>
      <div><h3>Empregados (escala logarítmica)</h3>${hbar(sup.map(s=>({label:s.nome, value:Math.log10(Math.max(1,R.G.forn[s.id].emp.v)), vlabel:Math.round(R.G.forn[s.id].emp.v)+' emp.', color:SER[2], tip:cellMsg('G',s,R.G.forn[s.id],res)})),{max:3,ticks:[0,1,2,3],axis:v=>Math.round(Math.pow(10,v))})}</div></div>`;
   case 'H': if(!res.multi) return naMsg; if(!R.H.rule) return '<div class="muted">CPV não indicado no pedido: não é possível validar a compatibilidade do objeto social.</div>';
@@ -1844,8 +1850,8 @@ function routineBody(k, res, print){
      return `<div class="tbl-wrap"><table class="t"><thead><tr><th>Fornecedor</th><th class="r">Contratos</th><th class="r">MOC</th><th class="r">Compl.</th><th class="r">Incump.</th><th class="r">Prorrog.</th><th class="r">Rev. preço</th><th class="r">Índice</th><th class="c">Resultado</th>${thrTh}</tr></thead><tbody>
      ${sup.map((s,i)=>{const r=R.K.forn[s.id]; return `<tr><td>${supName(s)}</td><td class="r">${r.n}</td><td class="r">${r.tot.moc}</td><td class="r">${r.tot.comp}</td><td class="r">${r.tot.inc}</td><td class="r muted">${r.tot.pro}</td><td class="r muted">${r.tot.rev}</td><td class="r"><b>${pctf(r.idx)}</b></td>${stc(s)}${i?'':thrTd(k,n)}</tr>`;}).join('')}</tbody></table></div>
      <div class="grid g2" style="margin-top:14px"><div>${vbar(sup.map(sh), cats.map(c=>({name:c[1],color:c[2],values:sup.map(s=>R.K.forn[s.id].n?R.K.forn[s.id].tot[c[0]]/R.K.forn[s.id].n*100:0)})),{stacked:true,fmt:v=>pctf(v),axis:v=>Math.round(v)+'%',h:200})}
-     <div class="legend">${cats.map(c=>`<span><i style="background:${c[2]}"></i>${c[1]}</span>`).join('')}</div><div class="hint">% de contratos (INCM + BaseGov, 3 anos) com cada tipo de alteração. Risco: MOC, complementares e incumprimento. Neutros: prorrogações previstas e revisão de preços.</div></div>
-     <div>${rows.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>Contrato INCM</th><th>Tipo de alteração</th><th class="r">Δ preço</th><th class="r">Δ prazo</th></tr></thead><tbody>${rows.slice(0,lim).map(({s,c,a})=>`<tr><td>${esc(c.objeto)} <div class="muted" style="font-size:11.5px">${esc(s.nome)} · ${fdate(c.data)}</div></td><td>${{MOC:'MOC formalizada',COMP:'Trabalhos/serviços complementares',INC:'Incumprimento de prazo',PRO:'Prorrogação prevista',REV:'Revisão de preços'}[a[0]]}</td><td class="r">${a[1]?eur0(a[1])+` <span class="muted">(${pctf(a[1]/c.valor*100)})</span>`:'—'}</td><td class="r">${a[2]?a[2]+' dias':'—'}</td></tr>`).join('')}${rows.length>lim?`<tr><td colspan="4" class="muted">+ ${rows.length-lim} alterações (ver portal)</td></tr>`:''}</tbody></table></div>`:'<div class="muted">Sem alterações em contratos da INCM.</div>'}</div></div>`; }
+     <div class="legend">${cats.map(c=>`<span><i style="background:${c[2]}"></i>${c[1]}</span>`).join('')}</div><div class="hint">% de contratos (INCM + BaseGov, 2012-2026) com cada tipo de alteração. Risco: MOC, complementares e incumprimento. Neutros: prorrogações previstas e revisão de preços.</div></div>
+     <div>${rows.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>Contrato INCM</th><th>Tipo de alteração</th><th class="r">Δ preço</th><th class="r">Δ prazo</th></tr></thead><tbody>${rows.slice(0,lim).map(({s,c,a})=>`<tr><td>${esc(c.objeto)} <div class="muted" style="font-size:11.5px">${esc(s.nome)} - ${fdate(c.data)}</div></td><td>${{MOC:'MOC formalizada',COMP:'Trabalhos/serviços complementares',INC:'Incumprimento de prazo',PRO:'Prorrogação prevista',REV:'Revisão de preços'}[a[0]]}</td><td class="r">${a[1]?eur0(a[1])+` <span class="muted">(${pctf(a[1]/c.valor*100)})</span>`:'—'}</td><td class="r">${a[2]?a[2]+' dias':'—'}</td></tr>`).join('')}${rows.length>lim?`<tr><td colspan="4" class="muted">+ ${rows.length-lim} alterações (ver portal)</td></tr>`:''}</tbody></table></div>`:'<div class="muted">Sem alterações em contratos da INCM.</div>'}</div></div>`; }
   case 'L': { const L=R.L; if(L.nocpv) return '<div class="muted">CPV não indicado no pedido: não é possível identificar Acordos-Quadro aplicáveis.</div>'; if(!L.aq) return '<div class="muted">Não existe Acordo-Quadro identificado para o CPV do procedimento.</div>';
      return `<div class="grid g4" style="margin-bottom:14px">${miniK('Acordo-Quadro aplicável',L.aq.nome,true)}${miniK('Procedimento do pedido',TIPOS_PROC[p.proc],true)}${miniK('Preço unit. médio AQ',L.puIn?eur(L.puIn):'—')}${miniK('Compras fora do AQ',L.histDev!=null?(L.histDev>0?'+':'')+pctf(L.histDev):'—')}</div>
      <div class="grid g2"><div class="tbl-wrap"><table class="t"><thead><tr><th>Indicador (contratos INCM, mesmo CPV)</th><th class="r">Ao abrigo do AQ</th><th class="r">Fora do AQ</th></tr></thead><tbody>
@@ -1854,7 +1860,7 @@ function routineBody(k, res, print){
       <tr><td>Desconto médio face ao preço base</td><td class="r">${pctf(L.dscIn)}</td><td class="r">${pctf(L.dscOut)}</td></tr>
       <tr><td>Desvio médio de prazo de execução</td><td class="r">${pctf(L.przIn)}</td><td class="r">${pctf(L.przOut)}</td></tr>
       <tr><td>Cocontratantes do AQ</td><td colspan="2" class="r">${L.aq.coc.map(x=>SUPM[x].nome).sort((a,b)=>a.localeCompare(b,'pt')).join(', ')}</td></tr></tbody></table></div>
-      <div>${(()=>{ const it=L.same.filter(c=>c.qty).map(c=>({label:fdate(c.data)+' · '+(c.aq?'AQ':TIPOS_PROC[c.proc]), value:c.valor/c.qty, color:c.aq?'var(--s3)':'var(--s2)', tip:`<b>${esc(c.objeto)}</b><br>${c.aq?'Ao abrigo do AQ':'Fora do AQ ('+TIPOS_PROC[c.proc]+')'}<br>${eur(c.valor/c.qty)} / ${c.qun}`}));
+      <div>${(()=>{ const it=L.same.filter(c=>c.qty).map(c=>({label:fdate(c.data)+' - '+(c.aq?'AQ':TIPOS_PROC[c.proc]), value:c.valor/c.qty, color:c.aq?'var(--s3)':'var(--s2)', tip:`<b>${esc(c.objeto)}</b><br>${c.aq?'Ao abrigo do AQ':'Fora do AQ ('+TIPOS_PROC[c.proc]+')'}<br>${eur(c.valor/c.qty)} / ${c.qun}`}));
         return it.length? hbar(it,{fmt:v=>eur0(v), lw:170, lines:L.puIn?[{v:L.puIn,label:'Média AQ',c:'var(--st-ok)'}]:[]})+`<div class="legend"><span><i style="background:var(--s3)"></i>Ao abrigo do AQ</span><span><i style="background:var(--s2)"></i>Fora do AQ</span></div>`:'<div class="muted">Sem preços unitários históricos comparáveis.</div>'; })()}</div></div>
      <div class="why">${p.proc!=='AQ'?`O procedimento não recorre ao ${L.aq.nome}, apesar de o CPV estar abrangido. `:'O procedimento é celebrado ao abrigo do AQ. '}${L.histDev!=null?`Historicamente, as compras da INCM fora do AQ ficaram ${pctf(L.histDev)} mais caras por unidade e com desconto médio de ${pctf(L.dscOut)} (vs ${pctf(L.dscIn)} ao abrigo do AQ).`:''}</div>`; }
   }
@@ -1865,14 +1871,14 @@ function entityCard(s){
   return `<div class="card" style="margin:0"><h3 style="font-size:14.5px">${esc(s.nome)} <span class="muted mono">(${s.nif})</span></h3>
    <dl class="kv" style="grid-template-columns:130px 1fr">${kvRows([['Atividade',esc(s.objeto)],['CAE',s.cae.map(c=>`${c} — ${esc(CAE_TXT[c]||'')}`).join('<br>')],['Constituição',fdate(s.criacao)],['Sócios',esc(s.socios.map(x=>x.replace('|',' (')+')').join(', '))],['Gestão',esc(s.gestao.join(', '))],['Entidades relacionadas',rel.length?rel.map(r=>esc(SUPM[r.id].nome)+' <span class="muted">via '+esc(r.who.join(', '))+'</span>').join('<br>'):'—']])}</dl>
    <table class="t" style="margin-top:10px"><thead><tr><th></th>${ys.map(y=>`<th class="r">${y}</th>`).join('')||'<th>—</th>'}</tr></thead><tbody><tr><td>Empregados</td>${ys.map(y=>`<td class="r">${s.emp[y]??'—'}</td>`).join('')||'<td class="muted">sem contas publicadas</td>'}</tr><tr><td>Faturação</td>${ys.map(y=>`<td class="r num">${keur(s.fat[y])}</td>`).join('')||'<td></td>'}</tr></tbody></table>
-   <div class="hint">BaseGov (geral, 3 anos): ${bgTotal(s)} procedimentos · ${keur(s.bg.valor+CT.filter(c=>c.adj===s.id).reduce((a,c)=>a+c.valor,0))}</div></div>`;
+   <div class="hint">BaseGov (2012-2026): ${bgTotal(s)} procedimentos - ${keur(s.bg.valor+CT.filter(c=>c.adj===s.id).reduce((a,c)=>a+c.valor,0))}</div></div>`;
 }
 
 /* ════════════════ DASHBOARD PDF (pré-visualização + download) ════════════════ */
 function reportHTML(res){
   const p=res.p; const f=FUND[p.fund];
-  const hdr = (t) => `<div class="ph"><div style="display:flex;align-items:center;gap:10px"><div class="brand-mark" style="width:30px;height:30px;font-size:9px">INCM</div><b>DASHBOARD DE ANÁLISE PREVENTIVA · ${p.id}</b></div><span>${esc(t)} · Gerado em ${fdate(TODAY)}</span></div>`;
-  const ident = `<table class="t" style="margin-bottom:12px"><thead><tr><th>Referência</th><th>Objeto do contrato</th><th>CPV</th><th>Procedimento</th><th>Fundamentação</th><th class="r">Preço base</th><th>Data do pedido</th><th>Aprovação INCM</th></tr></thead><tbody><tr><td class="mono">${p.id}</td><td>${p.objeto?esc(p.objeto):'—'}</td><td>${p.cpv||'—'}</td><td>${TIPOS_PROC[p.proc]} · ${TIPOS_CONTRATO[p.tipo]}</td><td>${f?f.art:'—'}</td><td class="r num">${eur(p.pb)}</td><td>${fdate(p.data)}</td><td>${p.aprov?`${fdate(p.aprov.data)} · ${esc(p.aprov.por)}`:'<b style="color:var(--st-o)">Por aprovar — versão preliminar</b>'}</td></tr></tbody></table>`;
+  const hdr = (t) => `<div class="ph"><div style="display:flex;align-items:center;gap:10px"><div class="brand-mark" style="width:30px;height:30px;font-size:9px">INCM</div><b>DASHBOARD DE ANÁLISE PREVENTIVA - ${p.id}</b></div><span>${esc(t)} - Gerado em ${fdate(TODAY)}</span></div>`;
+  const ident = `<table class="t" style="margin-bottom:12px"><thead><tr><th>Referência</th><th>Objeto do contrato</th><th>CPV</th><th>Procedimento</th><th>Fundamentação</th><th class="r">Preço base</th><th>Data do pedido</th><th>Aprovação INCM</th></tr></thead><tbody><tr><td class="mono">${p.id}</td><td>${p.objeto?esc(p.objeto):'—'}</td><td>${p.cpv||'—'}</td><td>${TIPOS_PROC[p.proc]} - ${TIPOS_CONTRATO[p.tipo]}</td><td>${f?f.art:'—'}</td><td class="r num">${eur(p.pb)}</td><td>${fdate(p.data)}</td><td>${p.aprov?`${fdate(p.aprov.data)} - ${esc(p.aprov.por)}`:'<b style="color:var(--st-o)">Por aprovar — versão preliminar</b>'}</td></tr></tbody></table>`;
   const pages = [];
   pages.push({t:'Matriz de resultados', h: ident + discBox(true) + matrixCard(res,true) + rotNav(res,true)});
   ROT_ORDER.forEach(k=>pages.push({t:`Rotina ${ROT[k].n}`, h: rotNav(res,true) + routineCard(k,res,true)}));
@@ -1892,7 +1898,7 @@ function reportHTML(res){
   .wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
   .wm span{transform:rotate(-24deg);font-size:64px;font-weight:800;color:rgba(194,65,12,.10);letter-spacing:.08em;white-space:nowrap}
   @media print{ @page{size:A4 landscape;margin:0} html,body{background:#fff} .viewer{padding:0;zoom:1!important} .pp{margin:0;box-shadow:none;page-break-after:always;break-after:page} .pp:last-child{page-break-after:auto} }
-  </style></head><body><div class="viewer" id="viewer">${pages.map((pg,i)=>`<section class="pp" ${i===0?'id="matriz-page"':''}>${p.aprov?'':'<div class="wm"><span>VERSÃO PRELIMINAR</span></div>'}${hdr(pg.t)}<div class="pp-in"><div class="fit">${pg.h}</div></div><div class="pf"><span>INCM · Monitorização Preventiva da Contratação · Documento interno</span><span>Página ${i+1} de ${N}</span></div></section>`).join('')}</div>
+  </style></head><body><div class="viewer" id="viewer">${pages.map((pg,i)=>`<section class="pp" ${i===0?'id="matriz-page"':''}>${p.aprov?'':'<div class="wm"><span>VERSÃO PRELIMINAR</span></div>'}${hdr(pg.t)}<div class="pp-in"><div class="fit">${pg.h}</div></div><div class="pf"><span>INCM - Monitorização Preventiva da Contratação - Documento interno</span><span>Página ${i+1} de ${N}</span></div></section>`).join('')}</div>
   <script>
    (function(){ document.querySelectorAll('.fit').forEach(function(el){ var box=el.parentNode, z=0.8; el.style.zoom=z; while(el.scrollHeight*z>box.clientHeight && z>0.45){ z-=0.03; el.style.zoom=z; } }); })();
    document.addEventListener('click',function(e){ var a=e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault(); var t=document.getElementById(a.getAttribute('href').slice(1)); if(t){ var pg=t.closest('.pp')||t; pg.scrollIntoView({behavior:'smooth',block:'start'}); } });
@@ -1902,7 +1908,7 @@ function openDashboardPDF(id){
   const p = PEDIDOS.find(x=>x.id===id); const res = resultOf(p);
   const html = reportHTML(res); const nPages = (html.match(/class="pp"/g)||[]).length;
   const el = document.createElement('div'); el.className='pv-bg';
-  el.innerHTML = `<div class="pv-bar"><div style="flex:1"><b>Dashboard PDF · ${p.id}</b><br><span>${nPages} páginas · A4 horizontal · clique na matriz para navegar até à rotina e use "Voltar à matriz" para regressar</span></div>
+  el.innerHTML = `<div class="pv-bar"><div style="flex:1"><b>Dashboard PDF - ${p.id}</b><br><span>${nPages} páginas - A4 horizontal - clique na matriz para navegar até à rotina e use "Voltar à matriz" para regressar</span></div>
     <button class="btn sm" data-z="-">−</button><span id="pvz" style="min-width:44px;text-align:center">100%</span><button class="btn sm" data-z="+">+</button>
     <button class="btn gold" id="pvdl">${IC.dl}Descarregar PDF</button><button class="btn" id="pvx">✕ Fechar</button></div><iframe id="pvf" title="Pré-visualização do Dashboard PDF"></iframe>`;
   document.body.appendChild(el);
@@ -1929,8 +1935,8 @@ function openApproval(id){
       <ol style="margin:8px 0 0 18px;padding:0">${APROV_TXT.map(t=>`<li style="margin-bottom:6px">${t}</li>`).join('')}</ol></div>
     <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" onclick="this.closest('.modal-bg').remove()">Cancelar</button><button class="btn gold" id="apOk">${IC.check}Aprovar</button></div></div>`;
   document.body.appendChild(el);
-  el.querySelector('#apOk').onclick=()=>{ p.estado='done'; p.aprov={por:'Ana Ribeiro', funcao:'Contratação Pública', data:TODAY, ts:nowISO()}; p.hist=histOf(p); p.hist.push({t:'aprovado',ts:nowISO(),by:'Ana Ribeiro',note:'Aprovado com aceitação da declaração de âmbito e limitações.'}); persist();
-    chatPush(p.id,{who:'INCM', name:'Ana Ribeiro', text:'Relatório aprovado pela INCM, com aceitação da declaração de âmbito e limitações.', ts:nowISO(), sys:true});
+  el.querySelector('#apOk').onclick=()=>{ p.estado='done'; p.aprov={por:USER_NOME(), funcao:'Contratação Pública', data:TODAY, ts:nowISO()}; p.hist=histOf(p); p.hist.push({t:'aprovado',ts:nowISO(),by:USER_NOME(),note:'Aprovado com aceitação da declaração de âmbito e limitações.'}); persist();
+    chatPush(p.id,{who:'INCM', name:USER_NOME(), text:'Relatório aprovado pela INCM, com aceitação da declaração de âmbito e limitações.', ts:nowISO(), sys:true});
     el.remove(); toast('Relatório aprovado — pedido concluído'); viewPedido(p.id); };
 }
 /* ════════════════ DEVOLUÇÃO ════════════════ */
@@ -1946,8 +1952,8 @@ function openReturn(id){
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn" onclick="this.closest('.modal-bg').remove()">Cancelar</button><button class="btn pri" id="dvOk" disabled>${IC.back}Devolver</button></div></div>`;
   document.body.appendChild(el);
   const t=el.querySelector('#dvTxt'), ok=el.querySelector('#dvOk'); t.oninput=()=>ok.disabled=!t.value.trim(); setTimeout(()=>t.focus(),50);
-  ok.onclick=()=>{ const note=t.value.trim(); p.estado='dev'; p.hist=histOf(p); p.hist.push({t:'devolvido',ts:nowISO(),by:'Ana Ribeiro',note}); persist();
-    chatPush(p.id,{who:'INCM', name:'Ana Ribeiro', text:'Relatório devolvido: '+note, ts:nowISO()});
+  ok.onclick=()=>{ const note=t.value.trim(); p.estado='dev'; p.hist=histOf(p); p.hist.push({t:'devolvido',ts:nowISO(),by:USER_NOME(),note}); persist();
+    chatPush(p.id,{who:'INCM', name:USER_NOME(), text:'Relatório devolvido: '+note, ts:nowISO()});
     el.remove(); toast('Relatório devolvido à equipa KPMG'); viewPedido(p.id); };
 }
 function resendINCM(id){ const p=PEDIDOS.find(x=>x.id===id); p.hist=histOf(p); p.hist.push({t:'revisao',ts:nowISO(),by:'Equipa KPMG',note:'Relatório revisto e reenviado para aprovação da INCM.'}); p.estado='cur'; persist();
@@ -1980,7 +1986,7 @@ function openActivity(id){
   el.innerHTML = `<div class="modal" style="max-width:760px">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="eyebrow">${p.id}</div><h1 style="font-size:21px;margin:2px 0 0">Atividade do pedido</h1><p class="sub" style="margin-top:4px">${chipE(p.estado)}</p></div><button class="btn sm" onclick="this.closest('.modal-bg').remove()">✕</button></div>
     <div class="flow">${steps.map((s,i)=>`<div class="fl ${done.has(s)?'on':''} ${p.estado==='dev'&&s==='revisao'?'warn':''}"><i>${done.has(s)?'✓':i+1}</i><span>${{criado:'Criação',submetido:'Submissão',analise:'Análise',revisao:'Revisão INCM',aprovado:'Aprovação'}[s]}</span></div>`).join('<div class="fl-l"></div>')}</div>
-    <div class="tl">${h.map(x=>{ const a=ACT[x.t]||[x.t,'#64748b','']; return `<div class="tl-i"><span class="tl-d" style="background:${a[1]}"></span><div><b>${a[0]}</b> <span class="muted" style="font-size:12px">· ${fdate(x.ts.slice(0,10))} ${x.ts.slice(11,16)} · ${esc(x.by||'—')}</span><div style="font-size:13px;color:var(--c-text-secondary);margin-top:2px">${esc(x.note||a[2])}</div></div></div>`; }).join('')}
+    <div class="tl">${h.map(x=>{ const a=ACT[x.t]||[x.t,'#64748b','']; return `<div class="tl-i"><span class="tl-d" style="background:${a[1]}"></span><div><b>${a[0]}</b> <span class="muted" style="font-size:12px">· ${fdate(x.ts.slice(0,10))} ${x.ts.slice(11,16)} - ${esc(x.by||'—')}</span><div style="font-size:13px;color:var(--c-text-secondary);margin-top:2px">${esc(x.note||a[2])}</div></div></div>`; }).join('')}
       <div class="tl-i next"><span class="tl-d" style="background:#fff;box-shadow:0 0 0 2px var(--c-border-strong)"></span><div><b>Próximo passo</b><div style="font-size:13px;color:var(--c-text-secondary);margin-top:2px">${next}</div></div></div></div></div>`;
   document.body.appendChild(el);
 }
@@ -1998,17 +2004,17 @@ function flagged(){ const out={}; PEDIDOS.filter(p=>fPed(p,true)).map(resultOf).
     const st = ROT[k].lvl==='forn' ? r.R[k].forn[s.id].st : r.st[k]; if(st!=='y'&&st!=='o') return;
     const o=(out[s.id]=out[s.id]||{id:s.id, by:{}, ped:new Set()}); const b=(o.by[k]=o.by[k]||{y:0,o:0}); b[st]++; o.ped.add(r.p.id); })));
   return Object.values(out).sort((a,b)=>SUPM[a.id].nome.localeCompare(SUPM[b.id].nome,'pt')); }
-function rotBanner(){ return AF.rot.length ? `<div class="rp y" style="margin-bottom:16px"><b>Filtro de rotinas ativo</b>Mostra apenas os pedidos com alerta amarelo ou laranja em: ${AF.rot.map(k=>'Rotina '+ROT[k].n+' · '+ROT[k].t).join('; ')}. Os indicadores e gráficos são restringidos a estas rotinas.</div>` : ''; }
+function rotBanner(){ return AF.rot.length ? `<div class="rp y" style="margin-bottom:16px"><b>Filtro de rotinas ativo</b>Mostra apenas os pedidos com alerta amarelo ou laranja em: ${AF.rot.map(k=>'Rotina '+ROT[k].n+' - '+ROT[k].t).join('; ')}. Os indicadores e gráficos são restringidos a estas rotinas.</div>` : ''; }
 function flaggedCard(){ const fl=flagged(); const ks=rotSel();
   return cardA('Fornecedores sinalizados nas rotinas selecionadas','N.º de pedidos com alerta por fornecedor e rotina. Passe o cursor sobre o número da rotina para ver a descrição.', fl.length?`<div class="tbl-wrap"><table class="t hm"><thead><tr><th>Fornecedor</th>${ks.map(k=>`<th class="c" data-tip="${esc(rotTip(k))}"><span class="mhd"><span>${ROT[k].n}</span><small>${ROT[k].s}</small></span></th>`).join('')}<th>Pedidos</th></tr></thead><tbody>${fl.map(f=>`<tr><td class="l"><a href="javascript:openFicha('${f.id}')" style="font-weight:600;text-decoration:none">${esc(SUPM[f.id].nome)}</a></td>${ks.map(k=>{ const b=f.by[k]; if(!b) return '<td></td>'; const st=b.o?'o':'y'; return `<td><span style="display:inline-flex;gap:5px;align-items:center">${lt(st, `<b>${esc(SUPM[f.id].nome)}</b><br>Rotina ${ROT[k].n}: ${b.o} laranja, ${b.y} amarelo`)}<b>${b.o+b.y}</b></span></td>`; }).join('')}<td class="l mono" style="font-size:11px">${[...f.ped].join(', ')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted">Sem fornecedores sinalizados nas rotinas selecionadas.</div>'); }
 const rotSel = () => AF.rot.length ? ROT_ORDER.filter(k=>AF.rot.includes(k)) : ROT_ORDER;
 const AOPT = {
-  anos: ()=>['2024','2025','2026'].map(y=>[y,y]),
+  anos: ()=>ANOS_CT().map(y=>[y,y]),
   proc: ()=>Object.entries(TIPOS_PROC),
   un: ()=>Object.entries(UNIDADES),
   cpv: ()=>[...new Set([...CT.map(c=>c.cpv), ...PEDIDOS.map(p=>p.cpv).filter(Boolean)])].sort().map(c=>[c, c+' — '+cpvName(c)]),
   forn: ()=>[...SUP].sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).map(s=>[s.id,s.nome]),
-  rot: ()=>ROT_ORDER.map(k=>[k,`Rotina ${ROT[k].n} · ${ROT[k].t}`])
+  rot: ()=>ROT_ORDER.map(k=>[k,`Rotina ${ROT[k].n} - ${ROT[k].t}`])
 };
 const ALBL = {anos:'Anos', proc:'Tipo de procedimento', un:'Unidade orgânica', cpv:'CPV', forn:'Fornecedores', rot:'Rotinas'};
 function msel(key){ return `<div class="ms" data-k="${key}"><button onclick="openMs(event,'${key}')">${ALBL[key]} ${AF[key].length?`<b>${AF[key].length}</b>`:'<span class="muted">todos</span>'} ▾</button></div>`; }
@@ -2039,7 +2045,7 @@ const emptyA = '<div class="empty">Sem dados para os filtros selecionados.</div>
 const fcat = c => c.proc==='AQ'?'Acordo-Quadro':FUND[c.fund]?.urg?'Urgência':FUND[c.fund]?.mat?'Critério material':'Critério do valor';
 const isNoComp = c => c.proc==='AD'||c.proc==='ADS';
 const sumV = arr => arr.reduce((a,c)=>a+c.valor,0);
-const yearsSel = () => AF.anos.length ? [...AF.anos].sort() : ['2024','2025','2026'];
+const yearsSel = () => AF.anos.length ? [...AF.anos].sort() : ANOS_CT();
 const alertChart = (res, ks) => vbar(ks.map(k=>'Rotina '+ROT[k].n), [{name:'Amarelo',color:'var(--st-y-fill)',values:ks.map(k=>res.filter(r=>r.st[k]==='y').length)},{name:'Laranja',color:'var(--st-o-fill)',values:ks.map(k=>res.filter(r=>r.st[k]==='o').length)}], {stacked:true, h:230, catTip:i=>rotTip(ks[i])}) + `<div class="legend"><span>${lt('y')} Amarelo</span><span>${lt('o')} Laranja</span><span class="muted">Passe o cursor sobre a barra para ver a descrição da rotina</span></div>`;
 
 function aGlobal(){
@@ -2061,14 +2067,14 @@ function aGlobal(){
   <div class="grid g4" style="margin-bottom:20px">${kpA('Contratos INCM',cts.length,keur(tot)+' adjudicados')}${kpA('Ajuste direto',cts.length?pctf(ad.length/cts.length*100):'—',ad.length+' contratos sem concorrência','var(--s2)')}${kpA('Material / urgência',cts.length?pctf(mu.length/cts.length*100):'—',mu.length+' contratos','var(--st-o-fill)')}${kpA('Pedidos analisados',res.length,res.filter(r=>r.overall==='o').length+' com alerta laranja','var(--st-ok)')}</div>
   <div class="grid g2">
    ${AF.rot.length?'':cardA('Valor adjudicado por tipo de procedimento','Montantes por ano.', cts.length? vbar(years, procSeries, {stacked:true, fmt:v=>keur(v), h:240})+`<div class="legend">${procSeries.map(s=>`<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')}</div>`:emptyA)}
-   ${!show('B')?'':cardA('Rotina 2 · Fundamentação dos contratos','N.º de contratos por critério de escolha do procedimento.', cts.length?donut(fItems,{centerLbl:'contratos'}):emptyA)}
+   ${!show('B')?'':cardA('Rotina 2 - Fundamentação dos contratos','N.º de contratos por critério de escolha do procedimento.', cts.length?donut(fItems,{centerLbl:'contratos'}):emptyA)}
    ${cardA('Alertas por rotina nos pedidos analisados', res.length+' pedidos com rotinas executadas.', res.length?alertChart(res, rotSel()):emptyA)}
-   ${!show('D')?'':cardA('Rotina 4 · Dependência económica face à INCM','Adjudicações dos últimos 12 meses em % da faturação do último exercício.', dep.length?hbar(dep.map(x=>({label:x.s.nome, value:Math.min(x.pc,150), vlabel:x.pc>=999?'sem faturação':pctf(x.pc), color:SER[0], tip:`<b>${esc(x.s.nome)}</b><br>INCM 12 m: ${eur0(x.v)}<br>Faturação ${lastFat(x.s)?.ano||'—'}: ${lastFat(x.s)?eur0(lastFat(x.s).v):'sem contas'}`})),{max:150,axis:v=>Math.round(v)+'%',lines:[{v:75,label:'75%',c:'var(--st-y)'},{v:90,label:'90%',c:'var(--st-o)'}]}):emptyA)}
-   ${!show('E')?'':cardA('Rotina 5 · Agregação de necessidades (12 meses)','Ajustes diretos e consultas prévias com o mesmo CPV e unidade orgânica, face aos limiares do CCP (DL 177/2026).', frac.length?hbar(frac.map(x=>({label:cpvName(x.cpv), value:x.v, color:x.v>75000?'var(--s5)':SER[0], tip:`<b>${esc(cpvName(x.cpv))}</b> · ${UNIDADES[x.un]}<br>${x.n} contratos · ${eur0(x.v)}<br>${x.arr.map(c=>'· '+esc(c.objeto)+' ('+TIPOS_PROC[c.proc]+', '+eur0(c.valor)+')').join('<br>')}`})),{fmt:v=>keur(v),lw:210,lines:[{v:75000,label:'AD 75 k€',c:'var(--st-y)'},{v:130000,label:'CP 130 k€',c:'var(--st-o)'}]})+`<div class="hint">Barra destacada: acumulado acima do limite do ajuste direto (75 000 €).</div>`:'<div class="muted">Sem agregações relevantes para os filtros.</div>')}
-   ${!show('I')?'':cardA('Rotina 9 · Convites vs. propostas por operador','Operadores convidados ≥ 2 vezes em procedimentos com vários convidados.', inv.length?vbar(inv.map(x=>x.s.nome.split(/[,—]/)[0]),[{name:'Convites',color:SER[0],values:inv.map(x=>x.c)},{name:'Propostas',color:SER[1],values:inv.map(x=>x.p)}],{h:230})+'<div class="legend"><span><i style="background:var(--s1)"></i>Convites</span><span><i style="background:var(--s2)"></i>Propostas</span></div>':emptyA)}
-   ${!show('K')?'':cardA('Rotina 11 · Alterações contratuais por fornecedor','N.º de ocorrências em contratos da INCM, por tipo.', ksup.length?vbar(ksup.map(s=>s.nome.split(/[,—]/)[0]), kc.map(k=>({name:k[1],color:k[2],values:ksup.map(s=>cts.filter(c=>c.adj===s.id).reduce((a,c)=>a+c.alt.filter(x=>x[0]===k[0]).length,0))})),{stacked:true,h:230})+`<div class="legend">${kc.map(k=>`<span><i style="background:${k[2]}"></i>${k[1]}</span>`).join('')}</div>`:emptyA)}
-   ${!show('L')?'':cardA('Rotina 12 · Preços unitários: ao abrigo vs. fora do AQ','Contratos com preço unitário conhecido (papel e viaturas).', (()=>{ const arr=cts.filter(c=>c.qty).sort((a,b)=>a.cpv.localeCompare(b.cpv)||a.data.localeCompare(b.data)); return arr.length? hbar(arr.map(c=>({label:cpvName(c.cpv).slice(0,14)+' · '+fdate(c.data), value:c.valor/c.qty, color:c.aq?SER[2]:SER[1], tip:`<b>${esc(c.objeto)}</b><br>${c.aq?'Ao abrigo do AQ':'Fora do AQ ('+TIPOS_PROC[c.proc]+')'} · ${eur(c.valor/c.qty)} / ${c.qun}`})),{fmt:v=>eur0(v),lw:190})+'<div class="legend"><span><i style="background:var(--s3)"></i>Ao abrigo do AQ</span><span><i style="background:var(--s2)"></i>Fora do AQ</span></div>':emptyA; })())}
-   ${!show('F')?'':cardA('Rotina 6 · Rede de entidades relacionadas','Grupos de operadores que partilham sócios, gerentes ou administradores. Passe o cursor sobre os nós.', networkGroups(relIds),'span2')}
+   ${!show('D')?'':cardA('Rotina 4 - Dependência económica face à INCM','Adjudicações dos últimos 12 meses em % da faturação do último exercício.', dep.length?hbar(dep.map(x=>({label:x.s.nome, value:Math.min(x.pc,150), vlabel:x.pc>=999?'sem faturação':pctf(x.pc), color:SER[0], tip:`<b>${esc(x.s.nome)}</b><br>INCM 12 m: ${eur0(x.v)}<br>Faturação ${lastFat(x.s)?.ano||'—'}: ${lastFat(x.s)?eur0(lastFat(x.s).v):'sem contas'}`})),{max:150,axis:v=>Math.round(v)+'%',lines:[{v:75,label:'75%',c:'var(--st-y)'},{v:90,label:'90%',c:'var(--st-o)'}]}):emptyA)}
+   ${!show('E')?'':cardA('Rotina 5 - Agregação de necessidades (12 meses)','Ajustes diretos e consultas prévias com o mesmo CPV e unidade orgânica, face aos limiares do CCP (DL 177/2026).', frac.length?hbar(frac.map(x=>({label:cpvName(x.cpv), value:x.v, color:x.v>75000?'var(--s5)':SER[0], tip:`<b>${esc(cpvName(x.cpv))}</b> - ${UNIDADES[x.un]}<br>${x.n} contratos - ${eur0(x.v)}<br>${x.arr.map(c=>'· '+esc(c.objeto)+' ('+TIPOS_PROC[c.proc]+', '+eur0(c.valor)+')').join('<br>')}`})),{fmt:v=>keur(v),lw:210,lines:[{v:75000,label:'AD 75 k€',c:'var(--st-y)'},{v:130000,label:'CP 130 k€',c:'var(--st-o)'}]})+`<div class="hint">Barra destacada: acumulado acima do limite do ajuste direto (75 000 €).</div>`:'<div class="muted">Sem agregações relevantes para os filtros.</div>')}
+   ${!show('I')?'':cardA('Rotina 9 - Convites vs. propostas por operador','Operadores convidados ≥ 2 vezes em procedimentos com vários convidados.', inv.length?vbar(inv.map(x=>x.s.nome.split(/[,—]/)[0]),[{name:'Convites',color:SER[0],values:inv.map(x=>x.c)},{name:'Propostas',color:SER[1],values:inv.map(x=>x.p)}],{h:230})+'<div class="legend"><span><i style="background:var(--s1)"></i>Convites</span><span><i style="background:var(--s2)"></i>Propostas</span></div>':emptyA)}
+   ${!show('K')?'':cardA('Rotina 11 - Alterações contratuais por fornecedor','N.º de ocorrências em contratos da INCM, por tipo.', ksup.length?vbar(ksup.map(s=>s.nome.split(/[,—]/)[0]), kc.map(k=>({name:k[1],color:k[2],values:ksup.map(s=>cts.filter(c=>c.adj===s.id).reduce((a,c)=>a+c.alt.filter(x=>x[0]===k[0]).length,0))})),{stacked:true,h:230})+`<div class="legend">${kc.map(k=>`<span><i style="background:${k[2]}"></i>${k[1]}</span>`).join('')}</div>`:emptyA)}
+   ${!show('L')?'':cardA('Rotina 12 - Preços unitários: ao abrigo vs. fora do AQ','Contratos com preço unitário conhecido (papel e viaturas).', (()=>{ const arr=cts.filter(c=>c.qty).sort((a,b)=>a.cpv.localeCompare(b.cpv)||a.data.localeCompare(b.data)); return arr.length? hbar(arr.map(c=>({label:cpvName(c.cpv).slice(0,14)+' - '+fdate(c.data), value:c.valor/c.qty, color:c.aq?SER[2]:SER[1], tip:`<b>${esc(c.objeto)}</b><br>${c.aq?'Ao abrigo do AQ':'Fora do AQ ('+TIPOS_PROC[c.proc]+')'} - ${eur(c.valor/c.qty)} / ${c.qun}`})),{fmt:v=>eur0(v),lw:190})+'<div class="legend"><span><i style="background:var(--s3)"></i>Ao abrigo do AQ</span><span><i style="background:var(--s2)"></i>Fora do AQ</span></div>':emptyA; })())}
+   ${!show('F')?'':cardA('Rotina 6 - Rede de entidades relacionadas','Grupos de operadores que partilham sócios, gerentes ou administradores. Passe o cursor sobre os nós.', networkGroups(relIds),'span2')}
   </div>` + (AF.rot.length ? flaggedCard() : '');
 }
 function aggTable(groups, label){
@@ -2088,8 +2094,8 @@ function aProc(){
   const g = groupBy(cts, c=>c.proc, k=>TIPOS_PROC[k], 'proc'); const years = yearsSel();
   const res = PEDIDOS.filter(fPed).map(resultOf); const procsP = [...new Set(res.map(r=>r.p.proc))];
   if(!g.length){ $('#aBody').innerHTML=rotBanner()+emptyA; return; }
-  $('#aBody').innerHTML = rotBanner() + cardA('Indicadores por tipo de procedimento','Contratos da INCM (histórico de 3 anos), com os filtros aplicados.', aggTable(g,'Tipo de procedimento')) + `<div class="grid g2">
-   ${cardA('Valor adjudicado por tipo de procedimento','', hbar(g.map((x,i)=>({label:x.label, value:sumV(x.arr), color:SER[i%5], tip:`<b>${x.label}</b><br>${x.arr.length} contratos · ${eur0(sumV(x.arr))}`})),{fmt:v=>keur(v),lw:220}))}
+  $('#aBody').innerHTML = rotBanner() + cardA('Indicadores por tipo de procedimento','Contratos da INCM (2012-2026), com os filtros aplicados.', aggTable(g,'Tipo de procedimento')) + `<div class="grid g2">
+   ${cardA('Valor adjudicado por tipo de procedimento','', hbar(g.map((x,i)=>({label:x.label, value:sumV(x.arr), color:SER[i%5], tip:`<b>${x.label}</b><br>${x.arr.length} contratos - ${eur0(sumV(x.arr))}`})),{fmt:v=>keur(v),lw:220}))}
    ${cardA('Concorrência efetiva','Convidados e propostas médias por procedimento.', vbar(g.map(x=>x.label.replace('Contrato ao abrigo de ','')),[{name:'Convidados (média)',color:SER[0],values:g.map(x=>avg(x.arr.map(c=>Math.max(1,c.conv.length))))},{name:'Propostas (média)',color:SER[1],values:g.map(x=>avg(x.arr.map(c=>c.prop.length)))}],{fmt:v=>(v||0).toLocaleString('pt-PT',{maximumFractionDigits:1}),h:230})+'<div class="legend"><span><i style="background:var(--s1)"></i>Convidados (média)</span><span><i style="background:var(--s2)"></i>Propostas (média)</span></div>')}
    ${cardA('N.º de contratos por ano','', vbar(years, g.map((x,i)=>({name:x.label,color:SER[i%5],values:years.map(y=>x.arr.filter(c=>yr(c.data)===y).length)})),{stacked:true,h:230})+`<div class="legend">${g.map((x,i)=>`<span><i style="background:${SER[i%5]}"></i>${x.label}</span>`).join('')}</div>`)}
    ${cardA('Alertas nos pedidos por tipo de procedimento', res.length+' pedidos analisados.', res.length? vbar(procsP.map(k=>TIPOS_PROC[k]),[{name:'Amarelo',color:'var(--st-y-fill)',values:procsP.map(k=>res.filter(r=>r.p.proc===k).reduce((a,r)=>a+rotSel().filter(x=>r.st[x]==='y').length,0))},{name:'Laranja',color:'var(--st-o-fill)',values:procsP.map(k=>res.filter(r=>r.p.proc===k).reduce((a,r)=>a+rotSel().filter(x=>r.st[x]==='o').length,0))}],{stacked:true,h:230})+`<div class="legend"><span>${lt('y')} Amarelo</span><span>${lt('o')} Laranja</span></div>`:emptyA)}</div>` + (AF.rot.length?flaggedCard():'');
@@ -2112,10 +2118,10 @@ function aCpv(){
   const aqOf = cpv => AQS.find(a=>a.cpv.some(x=>cpv.startsWith(x)));
   if(!g.length){ $('#aBody').innerHTML=rotBanner()+emptyA; return; }
   const resC = PEDIDOS.filter(p=>fPed(p)).map(resultOf); const cpvP=[...new Set(resC.map(r=>r.p.cpv).filter(Boolean))];
-  $('#aBody').innerHTML = rotBanner() + cardA('Indicadores por CPV','', aggTable(g,'CPV') + `<div class="hint">Acordos-Quadro aplicáveis: ${g.filter(x=>aqOf(x.k)).map(x=>`${x.k} → ${aqOf(x.k).nome} (${x.arr.filter(c=>!c.aq).length} de ${x.arr.length} contratos fora do AQ)`).join(' · ')||'—'}</div>`) + `<div class="grid g2">
-   ${cardA('Valor adjudicado por CPV','', hbar(g.map(x=>({label:cpvName(x.k), value:sumV(x.arr), color:aqOf(x.k)?SER[2]:SER[0], tip:`<b>${esc(x.label)}</b><br>${x.arr.length} contratos · ${eur0(sumV(x.arr))}${aqOf(x.k)?'<br>AQ aplicável: '+aqOf(x.k).nome:''}`})),{fmt:v=>keur(v),lw:230})+'<div class="legend"><span><i style="background:var(--s3)"></i>Com Acordo-Quadro aplicável</span><span><i style="background:var(--s1)"></i>Sem AQ</span></div>')}
+  $('#aBody').innerHTML = rotBanner() + cardA('Indicadores por CPV','', aggTable(g,'CPV') + `<div class="hint">Acordos-Quadro aplicáveis: ${g.filter(x=>aqOf(x.k)).map(x=>`${x.k} → ${aqOf(x.k).nome} (${x.arr.filter(c=>!c.aq).length} de ${x.arr.length} contratos fora do AQ)`).join(' - ')||'—'}</div>`) + `<div class="grid g2">
+   ${cardA('Valor adjudicado por CPV','', hbar(g.map(x=>({label:cpvName(x.k), value:sumV(x.arr), color:aqOf(x.k)?SER[2]:SER[0], tip:`<b>${esc(x.label)}</b><br>${x.arr.length} contratos - ${eur0(sumV(x.arr))}${aqOf(x.k)?'<br>AQ aplicável: '+aqOf(x.k).nome:''}`})),{fmt:v=>keur(v),lw:230})+'<div class="legend"><span><i style="background:var(--s3)"></i>Com Acordo-Quadro aplicável</span><span><i style="background:var(--s1)"></i>Sem AQ</span></div>')}
    ${cardA('Concentração por CPV','% do valor adjudicado ao fornecedor principal.', hbar(g.map(x=>{ const t=topSup(x.arr); return {label:cpvName(x.k), value:t?t.share:0, color:SER[3], tip:`<b>${esc(x.label)}</b><br>${t?esc(SUPM[t.id].nome)+': '+pctf(t.share):''}<br>${new Set(x.arr.map(c=>c.adj)).size} fornecedor(es) distinto(s)`}; }),{max:100,fmt:v=>pctf(v),lw:230,lines:[{v:80,label:'80%',c:'var(--st-o)'}]}))}
-   ${cardA('Alertas nos pedidos por CPV', resC.length+' pedidos analisados.', resC.length? hbar(cpvP.map(k=>{ const rr=resC.filter(r=>r.p.cpv===k); const o=rr.reduce((a,r)=>a+rotSel().filter(x=>r.st[x]==='o').length,0), y=rr.reduce((a,r)=>a+rotSel().filter(x=>r.st[x]==='y').length,0); return {label:cpvName(k), value:o+y, vlabel:`${o} lar. · ${y} am.`, color:o?'var(--st-o-fill)':'var(--st-y-fill)', tip:`<b>${k} — ${esc(cpvName(k))}</b><br>${rr.length} pedido(s): ${o} alertas laranja, ${y} amarelo`}; }),{lw:230}):emptyA)}</div>` + (AF.rot.length?flaggedCard():'');
+   ${cardA('Alertas nos pedidos por CPV', resC.length+' pedidos analisados.', resC.length? hbar(cpvP.map(k=>{ const rr=resC.filter(r=>r.p.cpv===k); const o=rr.reduce((a,r)=>a+rotSel().filter(x=>r.st[x]==='o').length,0), y=rr.reduce((a,r)=>a+rotSel().filter(x=>r.st[x]==='y').length,0); return {label:cpvName(k), value:o+y, vlabel:`${o} lar. - ${y} am.`, color:o?'var(--st-o-fill)':'var(--st-y-fill)', tip:`<b>${k} — ${esc(cpvName(k))}</b><br>${rr.length} pedido(s): ${o} alertas laranja, ${y} amarelo`}; }),{lw:230}):emptyA)}</div>` + (AF.rot.length?flaggedCard():'');
 }
 /* Padrão de convites: deteta se um fornecedor é sempre convidado com os mesmos operadores */
 function coinv(sid, cts){
@@ -2143,10 +2149,10 @@ function aForn(){
   const row = s => { const mine=cts.filter(c=>c.adj===s.id), inv=cts.filter(c=>c.conv.length>1&&c.conv.includes(s.id)), pr=inv.filter(c=>c.prop.includes(s.id)); const lf=lastFat(s); const v12=CT.filter(c=>c.adj===s.id&&days(c.data,TODAY)<=365&&days(c.data,TODAY)>=0).reduce((a,c)=>a+c.valor,0);
     const fm = {}; mine.forEach(c=>{ const k=fcat(c); fm[k]=(fm[k]||0)+1; });
     return `<tr><td><a href="javascript:openFicha('${s.id}')" style="font-weight:600;text-decoration:none">${esc(s.nome)}</a></td><td class="r">${mine.length}</td><td class="r num">${keur(sumV(mine))}</td><td>${Object.entries(fm).map(([k,n])=>`${k} (${n})`).join(', ')||'—'}</td><td class="r">${inv.length}</td><td class="r">${pr.length}</td><td class="r">${inv.length?pctf(pr.length/inv.length*100):'—'}</td><td class="r">${lf?pctf(v12/lf.v*100):'—'}</td><td>${relatedOf(s.id).map(r=>esc(SUPM[r.id].nome)).join('<br>')||'—'}</td></tr>`; };
-  const blocks = sel.slice(0,6).map(s=>{ const c=coinv(s.id,cts); if(!c.cons.length) return cardA(`Padrão de convites · ${esc(s.nome)}`,'', '<div class="muted">Sem consultas com vários convidados no período e filtros selecionados.</div>');
+  const blocks = sel.slice(0,6).map(s=>{ const c=coinv(s.id,cts); if(!c.cons.length) return cardA(`Padrão de convites - ${esc(s.nome)}`,'', '<div class="muted">Sem consultas com vários convidados no período e filtros selecionados.</div>');
     const cols = c.top.map(t=>t[0]); const rel = relatedOf(s.id).map(r=>r.id);
     const msg = c.st==='o'?`<b>Tendência de convites repetidos.</b> ${esc(SUPM[c.top[0][0]].nome)} esteve presente em ${pctf(c.share)} das ${c.cons.length} consultas${c.rep&&c.rep[1]>1?` e a mesma combinação de convidados repetiu-se ${c.rep[1]} vezes`:''}.`:c.st==='y'?`<b>Indício de repetição.</b> O co-convidado mais frequente esteve presente em ${pctf(c.share)} das consultas${c.rep&&c.rep[1]>1?`; a mesma combinação repetiu-se ${c.rep[1]} vezes`:''}.`:'Sem tendência relevante de repetição dos co-convidados.';
-    return cardA(`Padrão de convites · ${esc(s.nome)}`, `${c.cons.length} consultas com vários convidados. Índice de semelhança entre convites (Jaccard médio): ${c.J!=null?pctf(c.J*100):'—'}.`,
+    return cardA(`Padrão de convites - ${esc(s.nome)}`, `${c.cons.length} consultas com vários convidados. Índice de semelhança entre convites (Jaccard médio): ${c.J!=null?pctf(c.J*100):'—'}.`,
      `<div class="verdict ${c.st==='na'?'ok':c.st}">${msg} Adjudicatários nestas consultas: ${Object.entries(c.wins).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`${esc(SUPM[id].nome)} (${n})`).join(', ')}.</div>
      ${(()=>{ const conc=cts.filter(c=>OPENP.includes(c.proc)&&c.prop.includes(s.id)); if(!conc.length) return ''; const co={}; conc.forEach(c=>c.prop.filter(x=>x!==s.id).forEach(x=>co[x]=(co[x]||0)+1)); const t=Object.entries(co).sort((a,b)=>b[1]-a[1]);
        return `<div class="infnote"><b>Concursos (informativo):</b> participou em ${conc.length} concurso(s), ${conc.filter(c=>c.adj===s.id).length} adjudicado(s). ${t.length?'Co-concorrentes: '+t.map(([id,n])=>`${esc(SUPM[id].nome)} (${n}×${c.cons.some(x=>x.conv.includes(id))?', também co-convidado em consultas':''})`).join(', ')+'.':'Concorreu sozinho.'}</div>`; })()}
@@ -2158,7 +2164,7 @@ function aForn(){
   if(sel.length>=2){ heat = cardA('Convites em conjunto entre os fornecedores selecionados','N.º de consultas em que cada par foi convidado em simultâneo.', `<div class="tbl-wrap"><table class="t hm"><thead><tr><th></th>${sel.map(s=>`<th class="c" style="font-size:10.5px;white-space:normal">${esc(s.nome.split(/[,—]/)[0])}</th>`).join('')}</tr></thead><tbody>${sel.map(a=>`<tr><td class="l"><b style="font-weight:600">${esc(a.nome)}</b></td>${sel.map(b=>{ if(a.id===b.id) return '<td style="background:#f1f5f9">—</td>'; const n=cts.filter(c=>c.conv.includes(a.id)&&c.conv.includes(b.id)).length; const mx=3; return `<td style="background:${n?`rgba(42,111,184,${0.15+0.7*Math.min(n,mx)/mx})`:'#fff'};color:${n>=2?'#fff':'inherit'};font-weight:700" data-tip="${esc(a.nome+' + '+b.nome+': '+n+' consulta(s)')}">${n||''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`); }
   $('#aBody').innerHTML = rotBanner() + (AF.rot.length?flaggedCard():'') + cardA('Comparação dos fornecedores selecionados','', `<div class="tbl-wrap"><table class="t"><thead><tr><th>Fornecedor</th><th class="r">Contratos adjudicados</th><th class="r">Valor</th><th>Fundamentação</th><th class="r">Convites</th><th class="r">Propostas</th><th class="r">Taxa resposta</th><th class="r">Peso na faturação</th><th>Entidades relacionadas</th></tr></thead><tbody>${sel.map(row).join('')}</tbody></table></div>`) +
    `<div class="grid g2">${cardA('Valor adjudicado por ano','', vbar(years, sel.slice(0,5).map((s,i)=>({name:s.nome,color:SER[i],values:years.map(y=>sumV(cts.filter(c=>c.adj===s.id&&yr(c.data)===y)))})),{fmt:v=>keur(v),h:230})+`<div class="legend">${sel.slice(0,5).map((s,i)=>`<span><i style="background:${SER[i]}"></i>${esc(s.nome)}</span>`).join('')}</div>${sel.length>5?'<div class="hint">Gráfico limitado aos 5 primeiros fornecedores (ordem alfabética).</div>':''}`)}
-   ${cardA('Faturação vs. adjudicações da INCM (último exercício)','Rotina 4 · dependência económica.', hbar(sel.map(s=>{ const lf=lastFat(s); const v=CT.filter(c=>c.adj===s.id&&yr(c.data)===String(lf?.ano||2025)).reduce((a,c)=>a+c.valor,0); return {label:s.nome, value:lf&&lf.v?Math.min(150,v/lf.v*100):0, vlabel:lf?pctf(v/lf.v*100):'sem contas', color:SER[0], tip:`<b>${esc(s.nome)}</b><br>INCM ${lf?.ano||''}: ${eur0(v)}<br>Faturação: ${lf?eur0(lf.v):'—'}`}; }),{max:150,axis:v=>Math.round(v)+'%',lines:[{v:75,label:'75%',c:'var(--st-y)'},{v:90,label:'90%',c:'var(--st-o)'}]}))}</div>` + heat + blocks +
+   ${cardA('Faturação vs. adjudicações da INCM (último exercício)','Rotina 4 - dependência económica.', hbar(sel.map(s=>{ const lf=lastFat(s); const v=CT.filter(c=>c.adj===s.id&&yr(c.data)===String(lf?.ano||2025)).reduce((a,c)=>a+c.valor,0); return {label:s.nome, value:lf&&lf.v?Math.min(150,v/lf.v*100):0, vlabel:lf?pctf(v/lf.v*100):'sem contas', color:SER[0], tip:`<b>${esc(s.nome)}</b><br>INCM ${lf?.ano||''}: ${eur0(v)}<br>Faturação: ${lf?eur0(lf.v):'—'}`}; }),{max:150,axis:v=>Math.round(v)+'%',lines:[{v:75,label:'75%',c:'var(--st-y)'},{v:90,label:'90%',c:'var(--st-o)'}]}))}</div>` + heat + blocks +
    cardA('Procedimentos na INCM','Adjudicações e convites dos fornecedores selecionados.', procTable(cts.filter(c=>AF.forn.includes(c.adj)||c.conv.some(x=>AF.forn.includes(x))||c.prop.some(x=>AF.forn.includes(x))), AF.forn.length===1?AF.forn[0]:null));
 }
 function aRot(){
@@ -2169,13 +2175,13 @@ function aRot(){
   $('#aBody').innerHTML = rotBanner() + `<div class="grid g2">${cardA('Alertas por rotina','Passe o cursor sobre cada barra para ver a descrição da rotina.', alertChart(res, ks))}
    ${cardA('Fornecedores com mais alertas','Nas rotinas de fornecedor selecionadas.', sc.length? vbar(sc.slice(0,10).map(([id])=>SUPM[id].nome.split(/[,—]/)[0]),[{name:'Amarelo',color:'var(--st-y-fill)',values:sc.slice(0,10).map(x=>x[1].y)},{name:'Laranja',color:'var(--st-o-fill)',values:sc.slice(0,10).map(x=>x[1].o)}],{stacked:true,h:230})+`<div class="legend"><span>${lt('y')} Amarelo</span><span>${lt('o')} Laranja</span></div>`:'<div class="muted">Sem alertas de fornecedor.</div>')}</div>
    ${cardA('Resultados por pedido e rotina','Clique numa linha para abrir o pedido. Passe o cursor sobre o número da rotina para ver a descrição.', `<div class="tbl-wrap"><table class="t hm"><thead><tr><th>Pedido</th><th>Objeto</th>${ks.map(k=>`<th class="c" data-tip="${esc(rotTip(k))}"><span class="mhd"><span>${ROT[k].n}</span><small>${ROT[k].s}</small></span></th>`).join('')}</tr></thead><tbody>
-    ${res.map(r=>`<tr class="clk" onclick="go('#/pedido/${encodeURIComponent(r.p.id)}')"><td class="l mono">${r.p.id}</td><td class="l" style="max-width:300px;font-size:12.5px">${esc(r.p.objeto||'—')}<div class="muted" style="font-size:11px">${TIPOS_PROC[r.p.proc]} · ${UNIDADES[r.p.un]||'—'}</div></td>${ks.map(k=>`<td>${lt(r.st[k], `<div class='tt'>Rotina ${ROT[k].n} · ${ROT[k].t}</div>${r.p.id}: ${STL[r.st[k]]}<hr>${ROT[k].how}`)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${legendSt()}`)}`;
+    ${res.map(r=>`<tr class="clk" onclick="go('#/pedido/${encodeURIComponent(r.p.id)}')"><td class="l mono">${r.p.id}</td><td class="l" style="max-width:300px;font-size:12.5px">${esc(r.p.objeto||'—')}<div class="muted" style="font-size:11px">${TIPOS_PROC[r.p.proc]} - ${UNIDADES[r.p.un]||'—'}</div></td>${ks.map(k=>`<td>${lt(r.st[k], `<div class='tt'>Rotina ${ROT[k].n} - ${ROT[k].t}</div>${r.p.id}: ${STL[r.st[k]]}<hr>${ROT[k].how}`)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${legendSt()}`)}`;
 }
 /* ════════════════ CHAT INCM ⇄ KPMG ════════════════ */
 const LSC = 'incm-chat-v3';
 let CHAT = (()=>{ try{ const s=JSON.parse(localStorage.getItem(LSC)||'null'); if(s&&typeof s==='object') return s; }catch(e){} return JSON.parse(JSON.stringify(CHAT_SEED)); })();
 let CH = {open:false, th:null, as:'ana'};
-const SENDERS = {ana:{who:'INCM', name:'Ana Ribeiro', role:'INCM · Contratação Pública'}, rui:{who:'INCM', name:'Rui Costa', role:'INCM · Unidade requisitante'}, marta:{who:'INCM', name:'Marta Lopes', role:'INCM · Gabinete Jurídico'}, kpmg:{who:'KPMG', name:'Equipa KPMG', role:'KPMG'}};
+const SENDERS = {ana:{who:'INCM', name:USER_NOME(), role:'INCM - Contratação Pública'}, rui:{who:'INCM', name:'Rui Costa', role:'INCM - Unidade requisitante'}, marta:{who:'INCM', name:'Marta Lopes', role:'INCM - Gabinete Jurídico'}, kpmg:{who:'KPMG', name:'Equipa KPMG', role:'KPMG'}};
 function chatSave(){ try{ localStorage.setItem(LSC, JSON.stringify(CHAT)); }catch(e){} }
 function chatPush(th, m){ (CHAT[th]=CHAT[th]||[]).push(m); chatSave(); drawChatFab(); if(CH.open && CH.th===th) drawChatBody(); }
 const chatCount = th => (CHAT[th]||[]).length;
@@ -2204,7 +2210,7 @@ function openChat(){
 }
 function drawChatBody(){
   const b=document.getElementById('chB'); if(!b) return; const list=CHAT[CH.th]||[];
-  b.innerHTML = list.length ? list.map(m=>m.sys?`<div class="msg sys">✓ ${esc(m.text)} <span style="opacity:.7">· ${fdate(m.ts.slice(0,10))} ${m.ts.slice(11,16)}</span></div>`:`<div class="msg ${m.who==='KPMG'?'kpmg':m.name==='Ana Ribeiro'?'incm':'incm2'}"><small>${esc(m.name)}${m.role?' · '+esc(m.role.replace('INCM · ','')):''} · ${fdate(m.ts.slice(0,10))} ${m.ts.slice(11,16)}${m.auto?' · resposta automática':''}</small>${esc(m.text)}</div>`).join('') : '<div class="empty" style="padding:30px 10px">Ainda não há comentários neste pedido. Escreva a primeira dúvida.</div>';
+  b.innerHTML = list.length ? list.map(m=>m.sys?`<div class="msg sys">✓ ${esc(m.text)} <span style="opacity:.7">· ${fdate(m.ts.slice(0,10))} ${m.ts.slice(11,16)}</span></div>`:`<div class="msg ${m.who==='KPMG'?'kpmg':m.name===USER_NOME()?'incm':'incm2'}"><small>${esc(m.name)}${m.role?' - '+esc(m.role.replace('INCM - ','')):''} - ${fdate(m.ts.slice(0,10))} ${m.ts.slice(11,16)}${m.auto?' - resposta automática':''}</small>${esc(m.text)}</div>`).join('') : '<div class="empty" style="padding:30px 10px">Ainda não há comentários neste pedido. Escreva a primeira dúvida.</div>';
   list.forEach(m=>delete m.unread); chatSave(); drawChatFab(); b.scrollTop=b.scrollHeight;
 }
 function closeChat(){ CH.open=false; const pn=document.getElementById('chatPanel'); if(pn) pn.remove(); }
@@ -2231,11 +2237,11 @@ function viewFornecedores(){
 }
 function drawFornTable(){
   const q=FQ.toLowerCase(); const rows=[...SUP].sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).filter(s=>!q||(s.nome+' '+s.nif+' '+s.cae.join(' ')).toLowerCase().includes(q));
-  $('#fTable').innerHTML = `<div class="tbl-wrap"><table class="t"><thead><tr><th>Fornecedor</th><th>NIF</th><th>Constituição</th><th>CAE principal</th><th class="r">Faturação</th><th class="r">Contratos INCM</th><th class="r">BaseGov geral (3 anos)</th><th>Sinalizações</th></tr></thead><tbody>
+  $('#fTable').innerHTML = `<div class="tbl-wrap"><table class="t"><thead><tr><th>Fornecedor</th><th>NIF</th><th>Constituição</th><th>CAE principal</th><th class="r">Faturação</th><th class="r">Contratos INCM</th><th class="r">BaseGov (2012-2026)</th><th>Sinalizações</th></tr></thead><tbody>
   ${rows.map(s=>{ const m=CT.filter(c=>c.adj===s.id); const r=relatedOf(s.id); const ant=months(s.criacao,TODAY); const lf=lastFat(s);
     const inv=CT.filter(c=>c.conv.length>1&&c.conv.includes(s.id)); const np=inv.length>=3&&!inv.some(c=>c.prop.includes(s.id));
     const fl=[r.length?`<span class="chip warn" data-tip="${esc(r.map(x=>SUPM[x.id].nome+' — via '+x.who.join(', ')).join('<br>'))}">Entidades relacionadas</span>`:'', ant<12?`<span class="chip ${ant<6?'warn':'cur'}">Criada há ${Math.floor(ant)} m</span>`:'', np?'<span class="chip warn">Nunca apresenta proposta</span>':'', !lf?'<span class="chip prep">Sem contas</span>':''].filter(Boolean).join(' ');
-    return `<tr class="clk" onclick="openFicha('${s.id}')"><td><b style="font-weight:600">${esc(s.nome)}</b><div class="muted" style="font-size:11.5px">${esc(s.concelho)}</div></td><td class="mono">${s.nif}</td><td>${fdate(s.criacao)}</td><td><span class="mono">${s.cae[0]}</span> <span class="muted" style="font-size:12px">${esc(CAE_TXT[s.cae[0]]||'')}</span></td><td class="r num">${lf?keur(lf.v):'—'}</td><td class="r">${m.length} · ${keur(m.reduce((a,c)=>a+c.valor,0))}</td><td class="r">${bgTotal(s)} · ${keur(s.bg.valor+m.reduce((a,c)=>a+c.valor,0))}</td><td>${fl||'<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>`;
+    return `<tr class="clk" onclick="openFicha('${s.id}')"><td><b style="font-weight:600">${esc(s.nome)}</b><div class="muted" style="font-size:11.5px">${esc(s.concelho)}</div></td><td class="mono">${s.nif}</td><td>${fdate(s.criacao)}</td><td><span class="mono">${s.cae[0]}</span> <span class="muted" style="font-size:12px">${esc(CAE_TXT[s.cae[0]]||'')}</span></td><td class="r num">${lf?keur(lf.v):'—'}</td><td class="r">${m.length} - ${keur(m.reduce((a,c)=>a+c.valor,0))}</td><td class="r">${bgTotal(s)} - ${keur(s.bg.valor+m.reduce((a,c)=>a+c.valor,0))}</td><td>${fl||'<span class="muted">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function bgTop(s){ if(!s.bg.n) return []; const seed=+s.nif.slice(-3); const k=Math.min(5,Math.max(1,Math.ceil(s.bg.n/10)));
   const w=Array.from({length:k},(_,i)=>1/(i+1+((seed+i)%3)*.4)); const sw=w.reduce((a,b)=>a+b,0);
@@ -2248,12 +2254,12 @@ function openFicha(id){
    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap"><div class="sup-hero"><div class="sup-av">${initials(s.nome)}</div><div><h1 style="font-size:22px;margin:0">${esc(s.nome)}</h1>
      <div class="badges"><span class="chip tag">NIF ${s.nif}</span><span class="chip tag">CAE ${s.cae[0]}</span><span class="chip tag">${esc(s.concelho)}</span>${rel.length?'<span class="chip warn">Entidades relacionadas</span>':''}${ant<12?`<span class="chip ${ant<6?'warn':'cur'}">Constituída há ${Math.floor(ant)} meses</span>`:''}</div></div></div>
      <div style="display:flex;gap:8px"><button class="btn sm" onclick="this.closest('.modal-bg').remove();ATAB='forn';AF.forn=['${id}'];go('#/analises')">${IC.chart}Ver análise</button><button class="btn sm" onclick="this.closest('.modal-bg').remove()">✕ Fechar</button></div></div>
-   <div class="grid g4" style="margin:18px 0">${miniK('Data de constituição',fdate(s.criacao))}${miniK('Faturação '+(lf?lf.ano:''),lf?keur(lf.v):'sem contas')}${miniK('Contratos INCM',mine.length+' · '+keur(mine.reduce((a,c)=>a+c.valor,0)))}${miniK('BaseGov geral (3 anos)',bgTotal(s)+' procedimentos')}</div>
+   <div class="grid g4" style="margin:18px 0">${miniK('Data de constituição',fdate(s.criacao))}${miniK('Faturação '+(lf?lf.ano:''),lf?keur(lf.v):'sem contas')}${miniK('Contratos INCM',mine.length+' - '+keur(mine.reduce((a,c)=>a+c.valor,0)))}${miniK('BaseGov (2012-2026)',bgTotal(s)+' procedimentos')}</div>
    <div class="grid g2">
     <div class="card" style="margin:0"><h3>Objeto social e atividade</h3><p style="margin:0 0 10px;font-size:13px">${esc(s.objeto)}</p><dl class="kv" style="grid-template-columns:auto 1fr">${s.cae.map((c,i)=>`<dt class="mono">${c}</dt><dd style="text-align:left;font-weight:${i?400:600}">${esc(CAE_TXT[c]||'')}${i?'':' <span class="muted">(principal)</span>'}</dd>`).join('')}</dl></div>
     <div class="card" style="margin:0"><h3>Sócios, gestão e entidades relacionadas</h3><dl class="kv" style="grid-template-columns:110px 1fr">${kvRows([['Sócios',esc(s.socios.map(x=>x.replace('|',' (')+')').join('<br>')).replace(/&lt;br&gt;/g,'<br>')],['Gestão',esc(s.gestao.join(', '))]])}</dl>
      ${rel.length?`<div class="rp" style="margin-top:10px"><b>Entidades relacionadas na base</b>${rel.map(r=>`<a href="javascript:void(0)" onclick="this.closest('.modal-bg').remove();openFicha('${r.id}')">${esc(SUPM[r.id].nome)}</a> — via ${esc(r.who.join(', '))}`).join('<br>')}</div>`:'<p class="muted" style="margin:10px 0 0">Sem partilha de sócios ou gerentes com outros fornecedores da base.</p>'}</div>
-    <div class="card" style="margin:0"><h3>Faturação e empregados por ano</h3>${ys.length?vbar(ys,[{name:'Faturação',color:SER[0],values:ys.map(y=>s.fat[y])}],{fmt:v=>keur(v),h:190})+`<div class="hint">Empregados: ${ys.map(y=>y+': '+(s.emp[y]??'—')).join(' · ')}</div>`:'<div class="empty">Empresa sem contas publicadas.</div>'}</div>
+    <div class="card" style="margin:0"><h3>Faturação e empregados por ano</h3>${ys.length?vbar(ys,[{name:'Faturação',color:SER[0],values:ys.map(y=>s.fat[y])}],{fmt:v=>keur(v),h:190})+`<div class="hint">Empregados: ${ys.map(y=>y+': '+(s.emp[y]??'—')).join(' - ')}</div>`:'<div class="empty">Empresa sem contas publicadas.</div>'}</div>
     <div class="card" style="margin:0"><h3>Principais entidades adjudicantes (BaseGov)</h3>${bgTop(s).length?`<table class="t"><thead><tr><th>Entidade</th><th class="r">Contratos</th><th class="r">Valor</th></tr></thead><tbody>${bgTop(s).map(x=>`<tr><td>${esc(x.ent)}</td><td class="r">${x.n}</td><td class="r num">${keur(x.v)}</td></tr>`).join('')}</tbody></table><div class="hint">${s.bg.mat+s.bg.urg} contratos por critério material/urgência (${pctf((s.bg.mat+s.bg.urg)/s.bg.n*100)})</div>`:'<div class="muted">Sem contratos no BaseGov.</div>'}</div>
    </div>
    <div class="card" style="margin:20px 0 0"><h3>Procedimentos na INCM (adjudicados e convites)</h3>${procTable(CT.filter(c=>c.adj===id||c.conv.includes(id)||c.prop.includes(id)), id)}</div></div>`;
@@ -2273,7 +2279,7 @@ function viewMetodologia(){
    <div class="tbl-wrap"><table class="t"><thead><tr><th>Rotina</th><th>Com convite (ajuste direto, consulta prévia, consulta prévia especial)</th><th>Concurso público, concurso urgente, concurso limitado</th><th>AQ com convite (art. 259.º)</th></tr></thead><tbody>
    ${ROT_ORDER.map(k=>{ const r=ROT[k]; const c = k==='G'?'na':INF_OPEN.includes(k)?'inf':'ok'; const a = k==='G'?'na':['F','H'].includes(k)?'inf':'ok';
      const lbl = s => s==='ok'?`${lt('ok')}${lt('y')}${lt('o')} Verde / amarelo / laranja`:s==='inf'?`${lt('inf')} Informativo`:`${lt('na')} Não aplicável`;
-     return `<tr><td><b>${r.n}</b> · ${r.t}</td><td>${lbl('ok')}</td><td>${lbl(c)}${k==='I'?' <span class="muted">(concorrem sempre os mesmos? ligação às consultas prévias)</span>':''}</td><td>${lbl(a)}</td></tr>`; }).join('')}</tbody></table></div></div>
+     return `<tr><td><b>${r.n}</b> - ${r.t}</td><td>${lbl('ok')}</td><td>${lbl(c)}${k==='I'?' <span class="muted">(concorrem sempre os mesmos? ligação às consultas prévias)</span>':''}</td><td>${lbl(a)}</td></tr>`; }).join('')}</tbody></table></div></div>
   <div class="card"><div class="card-h"><div class="grow"><h2>Limiares do CCP aplicados pelas rotinas</h2><p>Decreto-Lei n.º 177/2026, de 4 de setembro — aplicável a procedimentos iniciados a partir de 01/10/2026. Pedidos anteriores são avaliados com os limiares da redação anterior.</p></div></div>
    <div class="tbl-wrap"><table class="t"><thead><tr><th>Tipo de contrato</th><th>Procedimento</th><th class="r">Até 30/09/2026</th><th class="r">A partir de 01/10/2026</th></tr></thead><tbody>${LIMIARES_TAB.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="r">${r[2]}</td><td class="r"><b>${r[3]}</b></td></tr>`).join('')}</tbody></table></div>
    <p class="note">Limiar europeu considerado para bens e serviços: ${eur0(CFG.limiarUE)}; empreitadas: ${eur0(CFG.limiarUEobras)}. Ajuste direto simplificado (art. 128.º) mantido em 5 000 € — a confirmar no texto consolidado.</p></div>`;
@@ -2355,90 +2361,6 @@ function toggleMobile(){ document.body.classList.toggle('mob'); document.documen
   const x=document.createElement('button'); x.id='mobExit'; x.className='btn pri'; x.innerHTML='Voltar à versão desktop'; x.onclick=toggleMobile;
   x.style.cssText='position:fixed;top:14px;right:14px;z-index:400;display:none;font-family:var(--font)'; document.documentElement.appendChild(x);
   route();
-})();
-</script>
-
-<!-- Entrada no portal (GitHub Pages): só com nome de utilizador, confirmado no Supabase (incm_acesso_entrar).
-     Não é segurança forte: limita quem abre o protótipo, como no portal ESG. Os dados desta página são fictícios. -->
-<style>
-  .incm-sair{margin-left:10px;border:1px solid var(--line,#E2E8F0);background:#fff;color:var(--primary,#00338D);border-radius:999px;padding:7px 14px;font:600 13px/1 inherit;cursor:pointer}
-  .incm-sair:hover{background:var(--secondary-50,#EEF4FF)}
-  .ps-acesso .ps-ent-esq h1{color:#fff;font-size:clamp(28px,3.2vw,44px);line-height:1.12;letter-spacing:-.6px;margin:18px 0 0;max-width:560px}
-  .ps-acesso .ps-ent-esq .ps-acesso-marca{color:#fff}
-  .ps-acesso .ps-ent-dir h2{color:var(--primary,#00338D)}
-</style>
-<script>
-(function () {
-  'use strict';
-  var CFG = { url: 'https://liaaiosykesmmfrvausv.supabase.co', chave: 'sb_publishable_Z2xBi8qtciQmZyc302DTmQ_r0epf0SV' };
-  var CHAVE = 'incm_acesso';
-  var ler = function () { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { return null; } };
-  var gravar = function (a) { try { localStorage.setItem(CHAVE, JSON.stringify(a)); } catch (e) {} };
-  var esquecer = function () { try { localStorage.removeItem(CHAVE); } catch (e) {} };
-
-  var confirmar = function (utilizador) {
-    return fetch(CFG.url + '/rest/v1/rpc/incm_acesso_entrar', {
-      method: 'POST',
-      headers: { apikey: CFG.chave, Authorization: 'Bearer ' + CFG.chave, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_utilizador: utilizador })
-    }).then(function (r) {
-      if (!r.ok) throw new Error('Supabase ' + r.status);
-      return r.text().then(function (t) { var v = t ? JSON.parse(t) : null; return v && v.login ? v : null; });
-    });
-  };
-
-  var botaoSair = function () {
-    var acts = document.querySelector('.ps-h-acts');
-    if (!acts || acts.querySelector('.incm-sair')) return;
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'incm-sair'; b.textContent = 'Sair';
-    b.addEventListener('click', function () { esquecer(); location.reload(); });
-    acts.appendChild(b);
-  };
-
-  var ecra = function (fim) {
-    var el = document.createElement('div');
-    el.className = 'ps-acesso';
-    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ac-tit');
-    el.innerHTML = '<div class="ps-ent"><div class="ps-ent-esq ps-fundo-marca"><div><b class="ps-acesso-marca">INCM · Monitorização Preventiva da Contratação</b>' +
-      '<h1>Analise cada procedimento antes de contratar: fornecedores, concorrência e riscos num só lugar.</h1></div></div>' +
-      '<div class="ps-ent-dir"><h2 id="ac-tit">Entrar</h2><p class="ps-mut">Introduza o seu nome de utilizador.</p>' +
-      '<form class="ps-login" novalidate><div class="ps-campo"><label class="ps-lab" for="ac-user">Nome de utilizador</label>' +
-      '<input id="ac-user" class="ps-in" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>' +
-      '<div class="ps-aviso err" role="alert" hidden></div>' +
-      '<button type="submit" class="ps-btn pri">Continuar</button></form>' +
-      '<p class="ps-mut" style="margin-top:18px;font-size:12px">Protótipo funcional · dados fictícios · desenvolvido com KPMG</p></div></div>';
-    document.body.appendChild(el);
-    document.body.classList.add('ps-acesso-on');
-    var form = el.querySelector('form'), input = el.querySelector('input'), btn = el.querySelector('button'), erro = el.querySelector('.ps-aviso');
-    var aviso = function (t) { erro.textContent = t; erro.hidden = !t; };
-    input.focus();
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var nome = input.value.trim();
-      if (!nome) { aviso('Introduza o nome de utilizador.'); return; }
-      btn.disabled = true; btn.textContent = 'A verificar'; aviso('');
-      confirmar(nome).then(function (a) {
-        btn.disabled = false; btn.textContent = 'Continuar';
-        if (!a) { aviso('Este utilizador não tem acesso.'); input.select(); return; }
-        gravar(a); el.remove(); document.body.classList.remove('ps-acesso-on'); fim(a);
-      }).catch(function () {
-        btn.disabled = false; btn.textContent = 'Continuar';
-        aviso('Não foi possível verificar o utilizador. Verifique a ligação e tente de novo.');
-      });
-    });
-  };
-
-  var iniciar = function () {
-    var guardado = ler();
-    var fim = function () { botaoSair(); };
-    if (!guardado || !guardado.login) return ecra(fim);
-    // volta a confirmar em cada visita: se o acesso for retirado, pede o nome outra vez
-    confirmar(guardado.login).then(function (a) {
-      if (a) { gravar(a); fim(); } else { esquecer(); ecra(fim); }
-    }).catch(function () { fim(); });
-  };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
 
@@ -2567,6 +2489,206 @@ function toggleMobile(){ document.body.classList.toggle('mob'); document.documen
   new MutationObserver(function () { if (!agendado) { agendado = true; requestAnimationFrame(tratar); } })
     .observe(document.body, { childList: true, subtree: true });
   tratar();
+})();
+</script>
+
+<!-- Entrada e dados (Supabase). As funções só devolvem dados com uma sessão válida. -->
+<style>
+  .incm-sair{margin-left:10px;border:1px solid var(--line,#E2E8F0);background:#fff;color:var(--primary,#00338D);border-radius:999px;padding:7px 14px;font:600 13px/1 inherit;cursor:pointer}
+  .incm-sair:hover{background:var(--secondary-50,#EEF4FF)}
+  .ps-acesso .ps-ent-esq h1{color:#fff;font-size:clamp(26px,2.6vw,36px);line-height:1.15;letter-spacing:-.4px;margin:14px 0 0;max-width:520px}
+  .ps-acesso .ps-ent-esq .ps-acesso-marca{color:#fff}
+  .ps-acesso .ps-ent-dir h2{color:var(--primary,#00338D)}
+  .incm-carga{font-size:14px;color:var(--muted,#64748B);margin-top:14px}
+</style>
+<script>
+(function () {
+  'use strict';
+  var CFG = { url: 'https://liaaiosykesmmfrvausv.supabase.co', chave: 'sb_publishable_Z2xBi8qtciQmZyc302DTmQ_r0epf0SV' };
+  var CHAVE = 'incm_sessao';
+  var ler = function () { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { return null; } };
+  var gravar = function (a) { try { localStorage.setItem(CHAVE, JSON.stringify(a)); } catch (e) {} };
+  var esquecer = function () { try { localStorage.removeItem(CHAVE); localStorage.removeItem('incm_acesso'); } catch (e) {} };
+  var sessao = null;
+
+  var rpc = function (fn, corpo) {
+    return fetch(CFG.url + '/rest/v1/rpc/' + fn, {
+      method: 'POST',
+      headers: { apikey: CFG.chave, Authorization: 'Bearer ' + CFG.chave, 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo)
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var v = t ? JSON.parse(t) : null;
+        if (!r.ok) { var e = new Error((v && v.message) || ('Supabase ' + r.status)); e.sessao = v && v.code === '28000'; throw e; }
+        return v;
+      });
+    });
+  };
+
+  /* ---------- dados reais -> estruturas do portal ---------- */
+  var aplicar = function (d, est) {
+    var cts = d.contratos || [], fs = d.fornecedores || [];
+    CT.length = 0;
+    cts.forEach(function (c) {
+      var adj = c.adj || ('N:' + (c.adjNome || 'Adjudicatário não indicado')), ok = function (x) { return x && /[0-9A-Za-z]/.test(x); }, conv = (c.conv || []).filter(ok), prop = (c.prop || []).filter(ok);
+      if (adj && !conv.length && !prop.length) { conv = [adj]; prop = [adj]; }
+      var dt = (c.alt || []).reduce(function (s, a) { return s + (+a[2] || 0); }, 0);
+      CT.push({ id: c.id, data: c.data || '1900-01-01', objeto: c.objeto || '', cpv: c.cpv || '', un: 'NA', proc: c.proc, fund: c.fund, tipo: c.tipo,
+        pb: c.pb, valor: c.valor, adj: adj, conv: conv, prop: prop, prazo: c.prazo, prazoReal: c.prazo == null ? null : c.prazo + dt,
+        alt: c.alt || [], aq: c.aq || null, qty: null, qun: null });
+      if (c.fund && !FUND[c.fund]) FUND[c.fund] = { proc: c.proc, art: c.fundTxt || c.fund, txt: c.fundTxt || 'Fundamentação não indicada',
+        mat: /^a2[4-7]/.test(c.fund), urg: c.fund === 'a24_1_c', tipos: ['bens', 'serv', 'loc', 'obras'] };
+    });
+    UNIDADES.NA = 'Não indicada no Portal BASE';
+
+    var temCpv = {}; CPV.forEach(function (x) { temCpv[x[0]] = 1; });
+    cts.forEach(function (c) { if (c.cpv && !temCpv[c.cpv]) { CPV.push([c.cpv, c.cpvTxt || '']); temCpv[c.cpv] = 1; } });
+
+    var aqs = {};
+    cts.forEach(function (c) {
+      if (!c.aq) return;
+      var a = aqs[c.aq] || (aqs[c.aq] = { id: c.aq, nome: c.aqTxt || ('Acordo-quadro ' + c.aq), cpv: [], coc: [], ref: null });
+      var p = (c.cpv || '').slice(0, 5); if (p && a.cpv.indexOf(p) < 0) a.cpv.push(p);
+      if (c.adj && a.coc.indexOf(c.adj) < 0) a.coc.push(c.adj);
+    });
+    AQS.length = 0; Object.keys(aqs).forEach(function (k) { AQS.push(aqs[k]); });
+
+    /* execução por fornecedor (contratos INCM): alterações e desvios médios */
+    var exe = {};
+    CT.forEach(function (c) {
+      if (!c.adj) return;
+      var k = exe[c.adj] || (exe[c.adj] = { n: 0, moc: 0, comp: 0, inc: 0, pro: 0, rev: 0, sp: 0, np: 0, st: 0, nt: 0 });
+      k.n++;
+      var tipos = {}; c.alt.forEach(function (a) { tipos[a[0]] = 1; });
+      if (tipos.MOC) k.moc++; if (tipos.COMP) k.comp++; if (tipos.INC) k.inc++; if (tipos.PRO) k.pro++; if (tipos.REV) k.rev++;
+      if (tipos.MOC || tipos.COMP || tipos.INC) {
+        var dv = c.alt.filter(function (a) { return a[0] !== 'PRO' && a[0] !== 'REV'; }).reduce(function (s, a) { return s + (+a[1] || 0); }, 0);
+        var dtt = c.alt.filter(function (a) { return a[0] !== 'PRO'; }).reduce(function (s, a) { return s + (+a[2] || 0); }, 0);
+        if (c.valor) { k.sp += dv / c.valor * 100; k.np++; }
+        if (c.prazo) { k.st += dtt / c.prazo * 100; k.nt++; }
+      }
+    });
+
+    SUP.length = 0;
+    fs = fs.filter(function (f) { return f.id && /[0-9A-Za-z]/.test(f.id); });
+    CAE_TXT['—'] = '';
+    fs.forEach(function (f) {
+      var k = exe[f.id] || { n: 0, moc: 0, comp: 0, inc: 0, pro: 0, rev: 0, np: 0, nt: 0 };
+      var bg = f.bg || {};
+      SUP.push({ id: f.id, nome: f.nome || f.nif, nif: f.nif, criacao: f.criacao || null, cae: (f.cae && f.cae.length) ? f.cae : ['—'], concelho: f.concelho || '',
+        objeto: f.objeto || '', emp: f.emp || {}, fat: f.fat || {}, socios: f.socios || [], gestao: f.gestao || [],
+        bg: { n: bg.n || 0, valor: bg.valor || 0, mat: bg.mat || 0, urg: bg.urg || 0,
+              k: { n: k.n, moc: k.moc, comp: k.comp, inc: k.inc, pro: k.pro, rev: k.rev,
+                   dP: k.np ? Math.round(k.sp / k.np * 10) / 10 : 0, dT: k.nt ? Math.round(k.st / k.nt * 10) / 10 : 0 } } });
+      if (f.caeTxt && f.cae && f.cae[0] && !CAE_TXT[f.cae[0]]) CAE_TXT[f.cae[0]] = f.caeTxt;
+    });
+    /* entidades referidas nos contratos sem ficha (só nome, ou NIF sem dados): ficha mínima */
+    var tem = {}; SUP.forEach(function (s) { tem[s.id] = 1; });
+    var minima = function (id) {
+      if (!id || tem[id]) return; tem[id] = 1;
+      var semNif = id.indexOf('N:') === 0;
+      SUP.push({ id: id, nome: semNif ? id.slice(2) : id, nif: semNif ? '' : id, criacao: null, cae: ['—'], concelho: '', objeto: '',
+        emp: {}, fat: {}, socios: [], gestao: [], bg: { n: 0, valor: 0, mat: 0, urg: 0, k: exe[id] ? { n: exe[id].n, moc: exe[id].moc, comp: exe[id].comp, inc: 0, pro: exe[id].pro, rev: exe[id].rev, dP: 0, dT: 0 } : { n: 0, moc: 0, comp: 0, inc: 0, pro: 0, rev: 0, dP: 0, dT: 0 } } });
+    };
+    CT.forEach(function (c) { minima(c.adj); c.conv.forEach(minima); c.prop.forEach(minima); });
+    Object.keys(SUPM).forEach(function (k) { delete SUPM[k]; });
+    SUP.forEach(function (s) { SUPM[s.id] = s; });
+
+    PEDIDOS = (est && Array.isArray(est.pedidos)) ? est.pedidos : [];
+    CHAT = (est && est.chat && typeof est.chat === 'object') ? est.chat : {};
+    Object.keys(RES).forEach(function (k) { delete RES[k]; });
+  };
+
+  /* ---------- gravação no Supabase (pedidos e comentários) ---------- */
+  var tempo = {};
+  var guardar = function (chave, valor) {
+    clearTimeout(tempo[chave]);
+    tempo[chave] = setTimeout(function () {
+      if (!sessao) return;
+      rpc('incm_estado_gravar', { p_token: sessao.token, p_chave: chave, p_valor: valor }).catch(function (e) {
+        if (e.sessao) { esquecer(); location.reload(); } else if (typeof toast === 'function') toast('Não foi possível gravar no servidor');
+      });
+    }, 600);
+  };
+  persist = function () { guardar('pedidos', PEDIDOS); };
+  chatSave = function () { guardar('chat', CHAT); };
+  resetDemo = function () { location.reload(); };
+
+  /* ---------- utilizador ---------- */
+  var mostrarUtilizador = function () {
+    window.INCM_USER = sessao.nome;
+    if (typeof SENDERS === 'object' && SENDERS.ana) { SENDERS.ana.name = sessao.nome; SENDERS.ana.role = 'INCM - Contratação Pública'; }
+    var u = document.getElementById('uname'); if (u) u.textContent = sessao.nome;
+    var av = document.querySelector('.user .avatar');
+    if (av) av.textContent = sessao.nome.split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+    var acts = document.querySelector('.ps-h-acts');
+    if (acts && !acts.querySelector('.incm-sair')) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'incm-sair'; b.textContent = 'Sair';
+      b.addEventListener('click', function () { esquecer(); location.reload(); });
+      acts.appendChild(b);
+    }
+  };
+
+  /* ---------- ecrã de entrada ---------- */
+  var ecra = null;
+  var abrirEcra = function () {
+    ecra = document.createElement('div');
+    ecra.className = 'ps-acesso';
+    ecra.setAttribute('role', 'dialog'); ecra.setAttribute('aria-modal', 'true'); ecra.setAttribute('aria-labelledby', 'ac-tit');
+    ecra.innerHTML = '<div class="ps-ent"><div class="ps-ent-esq ps-fundo-marca"><div><b class="ps-acesso-marca">INCM</b>' +
+      '<h1>Monitorização preventiva da contratação</h1></div></div>' +
+      '<div class="ps-ent-dir"><h2 id="ac-tit">Entrar</h2>' +
+      '<form class="ps-login" novalidate><div class="ps-campo"><label class="ps-lab" for="ac-user">Nome de utilizador</label>' +
+      '<input id="ac-user" class="ps-in" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>' +
+      '<div class="ps-aviso err" role="alert" hidden></div>' +
+      '<button type="submit" class="ps-btn pri">Continuar</button><div class="incm-carga" hidden>A carregar dados</div></form></div></div>';
+    document.body.appendChild(ecra);
+    document.body.classList.add('ps-acesso-on');
+    var form = ecra.querySelector('form'), input = ecra.querySelector('input'), btn = ecra.querySelector('button'), erro = ecra.querySelector('.ps-aviso');
+    var aviso = function (t) { erro.textContent = t; erro.hidden = !t; };
+    input.focus();
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var nome = input.value.trim();
+      if (!nome) { aviso('Introduza o nome de utilizador.'); return; }
+      btn.disabled = true; btn.textContent = 'A verificar'; aviso('');
+      rpc('incm_entrar', { p_utilizador: nome }).then(function (a) {
+        if (!a || !a.token) { btn.disabled = false; btn.textContent = 'Continuar'; aviso('Este utilizador não tem acesso.'); input.select(); return; }
+        sessao = a; gravar(a); carregar();
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = 'Continuar';
+        aviso('Não foi possível verificar o utilizador. Verifique a ligação e tente de novo.');
+      });
+    });
+  };
+  var fecharEcra = function () { if (ecra) { ecra.remove(); ecra = null; } document.body.classList.remove('ps-acesso-on'); };
+
+  /* ---------- carregamento ---------- */
+  var carregar = function () {
+    if (!ecra) abrirEcra();
+    var c = ecra.querySelector('.incm-carga'), b = ecra.querySelector('button'), f = ecra.querySelector('.ps-campo');
+    c.hidden = false; b.hidden = true; f.hidden = true;
+    Promise.all([rpc('incm_dados', { p_token: sessao.token }), rpc('incm_estado_ler', { p_token: sessao.token })]).then(function (r) {
+      aplicar(r[0], r[1]);
+      mostrarUtilizador();
+      fecharEcra();
+      route();
+    }).catch(function (e) {
+      if (e.sessao) { esquecer(); sessao = null; c.hidden = true; b.hidden = false; f.hidden = false; b.disabled = false; b.textContent = 'Continuar';
+        var er = ecra.querySelector('.ps-aviso'); er.textContent = 'A sessão terminou. Entre de novo.'; er.hidden = false; return; }
+      c.textContent = 'Não foi possível carregar os dados. Recarregue a página.';
+    });
+  };
+
+  var iniciar = function () {
+    abrirEcra();
+    var guardado = ler();
+    if (!guardado || !guardado.token) return;
+    rpc('incm_sessao', { p_token: guardado.token }).then(function (a) {
+      if (a && a.token) { sessao = a; gravar(a); carregar(); } else esquecer();
+    }).catch(function () {});
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
 </body></html>
