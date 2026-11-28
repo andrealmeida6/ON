@@ -206,3 +206,19 @@ Browser remoto em `~/sabi-browser/` (fora do repositório): `start-browser.sh` a
   Contagens feitas no SABI com `~/sabi-browser/contar-convidados.js` (Portugal + Ativa + lista de NIF, sem exportar).
 - **Exportado (escolha do André):** só ativas, convidadas 5 ou mais vezes em 2025-2026, 4 788 empresas, com `~/sabi-browser/exportar-convidados.js` (Portugal + Ativa + lista, três formatos). Ficheiros `PT_Empresas_<Tipo>_20261114_p05.txt`: Empresa 4 788, Administradores 13 368 e Acionistas 10 137 linhas. As três exportações passaram a quota.
 - **Supabase:** `sabi.empresas` tem 19 029 empresas, das quais 18 873 estão ativas. A lista de fornecedores do Preventive Report mostra as 18 873 ativas. A cache `incm.cache_dados` foi atualizada pelo `carregar.py`.
+
+## Correr sem gastar o Codespace
+
+O Codespace tem 8 GB de RAM, partilhados por todas as janelas do VS Code, pelas sessões do Claude (cada uma com o seu Playwright MCP) e pelo Chromium do SABI. Regras:
+
+1. **Ler sem clonar.** Para consultar ficheiros de outros repositórios, usar `gh api repos/<dono>/<repo>/contents/<caminho> -H "Accept: application/vnd.github.raw"` em vez de clonar. Se o `GITHUB_TOKEN` do Codespace não chegar a um repositório privado, usar `GH_TOKEN= GITHUB_TOKEN= gh api …`.
+2. **Resultados em `resultados/`.** As respostas finais (contagens, resumos, listas pequenas) ficam em `resultados/AAAA-MM-DD_<tema>/` e vão para o GitHub no fim da tarefa.
+3. **Dados de trabalho fora do repositório e apagados no fim.**
+   - Os brutos do Portal BASE ficam em `~/trabalho-base/brutos` (`6 - Dados BASE/trabalho.py`; muda-se com `BASE_BRUTOS`). Descarregam-se com `python descarregar_base.py`.
+   - As capturas dos testes ficam em `~/sabi-browser/testes/`.
+   - No fim: `python "6 - Dados BASE/limpar_trabalho.py" --limpar`. Sem `--limpar`, só lista o que há e o tamanho.
+4. **Trabalho pesado no GitHub Actions.** O workflow `.github/workflows/portal-base.yml` corre todas as segundas-feiras ou a pedido (Actions > "Portal BASE (semanal)" > Run workflow). Descarrega o Portal BASE, trata os contratos da INCM e refaz o catálogo CPV e as listas de convidados. Carrega no Supabase se existir o secret `SUPABASE_DB_URL` e grava `6 - Dados BASE/saida` e `preventive-report/cpv.json` no repositório.
+5. **O que não vai para o GitHub.**
+   - Os ficheiros exportados do SABI (`5 - Dados SABI/*.txt`, `pacote/`, `teste/`) são dados licenciados e o repositório é público. Ficam no Codespace e no Supabase. Refazê-los obriga a exportar de novo no SABI, o que gasta quota.
+   - Os scripts do browser SABI estão versionados em `5 - Dados SABI/automacao/`, e os testes do portal em `preventive-report/testes/`.
+6. **Processos.** Terminar no fim o que a sessão lançou: o servidor local `python3 -m http.server 8766`, os scripts em segundo plano e o Playwright MCP próprio. O browser do SABI (`~/sabi-browser`) é partilhado: só se para depois de perguntar.

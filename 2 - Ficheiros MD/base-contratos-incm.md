@@ -14,6 +14,8 @@ dados.gov.pt, conjuntos do IMPIC (licença de domínio público), descarregados 
 
 ## Tratamento
 
+Dados brutos fora do repositório (`~/trabalho-base/brutos`, `python descarregar_base.py`; ver "Correr sem gastar o Codespace" em `sabi-extracao-dados.md`). Workflow semanal: `.github/workflows/portal-base.yml`.
+
 `6 - Dados BASE/processar_base.py [NIF]` (por omissão 500792887, INCM):
 - filtra contratos e anúncios pelo NIF da adjudicante; modificações por `idcontrato`;
 - separa NIF e nome de adjudicante, adjudicatários, concorrentes e convidados; contagens; datas e valores numéricos; diferença % preço base vs contratual; marca critérios materiais e urgência (art. 24.º, n.º 1, al. c));

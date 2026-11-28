@@ -1,0 +1,27 @@
+const { chromium } = require('/home/codespace/sabi-browser/node_modules/playwright-core');
+const dir = require('fs').readdirSync(process.env.HOME + '/.cache/ms-playwright').filter(d => d.startsWith('chromium-')).sort().pop();
+const URL = process.argv[2] || 'http://127.0.0.1:8766/preventive-report/', T = '/home/codespace/sabi-browser/testes/';
+(async () => {
+  const b = await chromium.launch({ executablePath: `${process.env.HOME}/.cache/ms-playwright/${dir}/chrome-linux64/chrome`, args: ['--no-sandbox'] });
+  const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  const erros = []; p.on('pageerror', e => erros.push(e.message)); p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
+  await p.goto(URL); await p.waitForTimeout(800);
+  await p.fill('#ac-user', process.env.PR_UTILIZADOR); await p.click('.ps-acesso button[type=submit]');
+  await p.waitForFunction(() => !document.querySelector('.ps-acesso'), null, { timeout: 60000 });
+  await p.evaluate(() => go('#/novo')); await p.waitForTimeout(1200);
+  const rodape = () => p.evaluate(() => ({ esq: [...document.querySelectorAll('.form-foot .ff-esq button')].map(b => b.textContent.trim()), dir: [...document.querySelectorAll('.form-foot .ff-dir button')].map(b => b.textContent.trim() + (b.classList.contains('pri') ? '[principal]' : '') + (b.disabled ? '[bloqueado]' : '')) }));
+  console.log('passo 1:', JSON.stringify(await rodape()));
+  await p.screenshot({ path: T + 'form-passo1.png' });
+  await p.click('.form-foot .ff-dir .btn.pri'); await p.waitForTimeout(800);
+  const campo = p.locator('select[data-k="proc"]').locator('xpath=preceding-sibling::div[contains(@class,"ss-campo")]');
+  await campo.click(); await p.waitForTimeout(300);
+  console.log('lista aberta:', JSON.stringify(await p.evaluate(() => { const pp = document.querySelector('.ss-pop'); const cs = getComputedStyle(pp); return { pai: pp.parentElement.tagName, position: cs.position, zIndex: cs.zIndex }; })));
+  await p.fill('.ss-pop input', 'consulta'); await p.waitForTimeout(200);
+  await p.locator('.ss-pop .ss-op').first().click(); await p.waitForTimeout(600);
+  console.log('F.proc:', await p.evaluate(() => F.proc), '| passo 2:', JSON.stringify(await rodape()));
+  await p.evaluate(() => { FSTEP = STEPS.length - 1; drawForm(); }); await p.waitForTimeout(800);
+  console.log('último passo:', JSON.stringify(await rodape()));
+  await p.screenshot({ path: T + 'form-ultimo.png' });
+  console.log('erros de consola:', erros.length ? erros.slice(0, 5) : 'nenhum');
+  await b.close();
+})().catch(e => { console.error('ERRO', e.message); process.exit(1); });

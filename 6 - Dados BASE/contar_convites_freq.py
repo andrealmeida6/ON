@@ -2,8 +2,9 @@
 import os, re, zipfile, ijson, csv
 from collections import Counter
 AQUI = os.path.dirname(os.path.abspath(__file__)); n = Counter()
+import sys; sys.path.insert(0, AQUI); from trabalho import BRUTOS   # dados brutos fora do repositório
 for ano in (2025, 2026):
-    with zipfile.ZipFile(os.path.join(AQUI, 'brutos', f'contratos{ano}.zip')) as zf, zf.open(zf.namelist()[0]) as fh:
+    with zipfile.ZipFile(os.path.join(BRUTOS, f'contratos{ano}.zip')) as zf, zf.open(zf.namelist()[0]) as fh:
         for c in ijson.items(fh, 'item', use_float=True):
             vis = set()
             for e in c.get('entidadesConvidadas') or []:

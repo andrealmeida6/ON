@@ -4,8 +4,9 @@ import glob, json, os, re, zipfile
 from collections import Counter, defaultdict
 import ijson
 AQUI = os.path.dirname(os.path.abspath(__file__))
+import sys; sys.path.insert(0, AQUI); from trabalho import BRUTOS   # dados brutos fora do repositório
 desc = defaultdict(Counter)
-for z in sorted(glob.glob(os.path.join(AQUI, 'brutos', 'contratos*.zip'))):
+for z in sorted(glob.glob(os.path.join(BRUTOS, 'contratos*.zip'))):
     with zipfile.ZipFile(z) as zf, zf.open(zf.namelist()[0]) as fh:
         for c in ijson.items(fh, 'item', use_float=True):
             for x in c.get('CPV') or []:
