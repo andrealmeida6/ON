@@ -227,3 +227,4 @@ O Codespace tem 8 GB de RAM, partilhados por todas as janelas do VS Code, pelas 
 
 - `atualizar.js` (só contagem): continua sem alterações publicadas desde 15/11/2026; os lotes de 21/11 e 28/11 ainda não estão publicados. Universo ≥ 5 M€: 13 470 empresas, todas já na base (19 029). Novas 0, alteradas 0: nada a exportar.
 - `start-browser.sh` passou a arrancar o Chromium com `--disable-dev-shm-usage --disable-gpu`. O `/dev/shm` do Codespace só tem 64 MB, e era a causa provável de a página de pesquisa do SABI ir abaixo ("Page crashed") a 28/11.
+- Portal BASE da semana (workflow de 30/11/2026): mais 11 contratos da INCM (3 878 no total). Os 9 NIF desses contratos já estão na base SABI. Os 36 adjudicatários ou convidados da INCM fora da base são NIF que não existem no SABI (lista `nifs_fora_sabi.txt`). Carregado no Supabase a 01/12 a partir do Codespace, porque o workflow não tem o secret `SUPABASE_DB_URL` e saltou esse passo.
