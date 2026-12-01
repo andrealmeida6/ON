@@ -222,3 +222,8 @@ O Codespace tem 8 GB de RAM, partilhados por todas as janelas do VS Code, pelas 
    - Os ficheiros exportados do SABI (`5 - Dados SABI/*.txt`, `pacote/`, `teste/`) são dados licenciados e o repositório é público. Ficam no Codespace e no Supabase. Refazê-los obriga a exportar de novo no SABI, o que gasta quota.
    - Os scripts do browser SABI estão versionados em `5 - Dados SABI/automacao/`, e os testes do portal em `preventive-report/testes/`.
 6. **Processos.** Terminar no fim o que a sessão lançou: o servidor local `python3 -m http.server 8766`, os scripts em segundo plano e o Playwright MCP próprio. O browser do SABI (`~/sabi-browser`) é partilhado: só se para depois de perguntar.
+
+### Verificação de 01/12/2026
+
+- `atualizar.js` (só contagem): continua sem alterações publicadas desde 15/11/2026; os lotes de 21/11 e 28/11 ainda não estão publicados. Universo ≥ 5 M€: 13 470 empresas, todas já na base (19 029). Novas 0, alteradas 0: nada a exportar.
+- `start-browser.sh` passou a arrancar o Chromium com `--disable-dev-shm-usage --disable-gpu`. O `/dev/shm` do Codespace só tem 64 MB, e era a causa provável de a página de pesquisa do SABI ir abaixo ("Page crashed") a 28/11.
