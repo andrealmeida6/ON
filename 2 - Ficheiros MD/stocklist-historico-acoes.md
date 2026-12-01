@@ -96,7 +96,17 @@ No Power BI, a consulta dos anos fechados fica com "Incluir na atualização do 
   - com 100 erros 429 seguidos, para;
   - com mais de 5 % de erros, não refaz `anos/` nem `precos_recentes` e ficam os da última execução boa;
   - as ações que falharem nesse dia entram nos ficheiros anuais com o ficheiro do dia anterior.
-- **Compressão:** os Parquet usam gzip, que o Power BI, o DuckDB e o browser (hyparquet com hyparquet-compressors) leem. Só são enviados quando o conteúdo muda (o MD5 é comparado com o eTag).
+- **Formatos**, medidos a 01/12/2026 com as 20 maiores ações:
+
+  | Ficheiros | Para quê | Colunas | Formato | Tamanho |
+  | --- | --- | --- | --- | --- |
+  | `acoes/` | site | com `adj_close` | zstd-19 + `byte_stream_split` nos preços | ~19 B/linha; AAPL completa = 80 KB (com gzip simples eram 130 KB). Leitura: DuckDB, pandas e browser com hyparquet + hyparquet-compressors |
+  | `anos/` | Power BI | OHLCV, sem `adj_close`, como o `stk_v2.pbix` | gzip-9 simples, o formato mais seguro para o Power BI | ~24 B/linha |
+
+  Se o Power BI ler `byte_stream_split`, os ficheiros anuais podem descer para ~16 B/linha.
+- **Projeção:** com ~15 milhões de linhas, o Storage fica em cerca de 650 MB (290 MB em `acoes/` e 360 MB em `anos/`), abaixo do travão de 900 MB e da quota de 1 GB.
+- **Envios:** um ficheiro só é enviado quando o conteúdo muda (o MD5 é comparado com o eTag).
+- **Teste local de 01/12/2026** (20 ações, a partir do Codespace): 20 em 20 OK, em 11 s. A base de dados passou de 118,8 para 120,5 MB.
 - **Stooq abandonado:** a 01/12/2026 responde com uma página de verificação em JavaScript, com código 200, em vez do CSV.
 - **Carga inicial:** histórico completo desde 2010.
 - **Cargas diárias:** só os últimos dias (`range=5d`), juntos aos ficheiros existentes.

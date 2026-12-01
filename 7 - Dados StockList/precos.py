@@ -3,8 +3,8 @@
 Lê a lista de ações ativas do AllSTK.xlsx (repositório andrealmeida6/StockList), descarrega o histórico
 diário desde 2010 de cada ação e grava:
   - Storage, bucket `stocklist`:
-      acoes/<SYMBOL>.parquet   uma ação, histórico completo (para o site: um pedido por ação)
-      anos/<AAAA>.parquet      todas as ações de um ano (para o Power BI: os anos fechados quase nunca mudam)
+      acoes/<SYMBOL>.parquet   uma ação, histórico completo com adj_close (para o site: um pedido por ação)
+      anos/<AAAA>.parquet      todas as ações de um ano, OHLCV (para o Power BI: os anos fechados quase nunca mudam)
   - Postgres, schema `stocklist`: simbolos, precos_recentes (últimos 30 dias), cargas, execucoes
 
 Substitui as consultas M do stk_v2.pbix (ver "2 - Ficheiros MD/stocklist-historico-acoes.md").
@@ -150,10 +150,23 @@ def tabela(linhas):
     })
 
 
-def parquet(t):
+PRECOS = ["open", "high", "low", "close", "adj_close"]
+
+
+def parquet(t, para="site"):
+    """Parquet em bytes. Medido a 01/12/2026 (AAPL e 2025 das 20 maiores):
+    - site  (acoes/): zstd-19 + byte_stream_split nos preços, com adj_close   ~19 B/linha (gzip simples: ~31)
+    - anual (anos/):  gzip-9 simples e sem adj_close (as colunas do stk_v2.pbix)  ~24 B/linha
+      Formato conservador para o Power BI; com byte_stream_split ficaria em ~16 B/linha, se o Power BI o ler.
+    """
     import pyarrow.parquet as pq
     buf = io.BytesIO()
-    pq.write_table(t, buf, compression="gzip", compression_level=9)   # gzip: lido pelo Power BI, DuckDB e browser
+    if para == "site":
+        pq.write_table(t, buf, compression="zstd", compression_level=19, use_dictionary=False,
+                       use_byte_stream_split=[c for c in PRECOS if c in t.column_names])
+    else:
+        pq.write_table(t.drop_columns([c for c in ("adj_close",) if c in t.column_names]), buf,
+                       compression="gzip", compression_level=9)
     return buf.getvalue()
 
 
@@ -267,7 +280,10 @@ def gravar_simbolos(con, simbolos):
         cur.execute("""insert into stocklist.simbolos (symbol, nome, industria, market_cap, bolsa, atualizado_em)
                        select symbol, nome, industria, market_cap, bolsa, now() from _s
                        on conflict (symbol) do update set nome = excluded.nome, industria = excluded.industria,
-                         market_cap = excluded.market_cap, bolsa = excluded.bolsa, atualizado_em = now()""")
+                         market_cap = excluded.market_cap, bolsa = excluded.bolsa, atualizado_em = now()
+                       where (stocklist.simbolos.nome, stocklist.simbolos.industria, stocklist.simbolos.market_cap,
+                              stocklist.simbolos.bolsa) is distinct from
+                             (excluded.nome, excluded.industria, excluded.market_cap, excluded.bolsa)""")   # sem linhas mortas
         cur.execute("delete from stocklist.simbolos where symbol not in (select symbol from _s)")   # saíram da lista
         cur.execute("delete from stocklist.cargas where symbol not in (select symbol from _s)")
 
@@ -420,7 +436,7 @@ def main():
             prefixo = "teste/anos" if teste else "anos"
             for ano in sorted(set(anos.to_pylist())):
                 sub = tudo.filter(pc.equal(anos, ano)).sort_by([("symbol", "ascending"), ("data", "ascending")])
-                dados = parquet(sub)
+                dados = parquet(sub, para="anual")
                 try:
                     r = storage.enviar(f"{prefixo}/{ano}.parquet", dados)
                     print(f"  {prefixo}/{ano}.parquet: {sub.num_rows} linhas, {len(dados) / MB:.1f} MB ({r})")
