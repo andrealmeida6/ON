@@ -144,3 +144,7 @@ Aplicado por `preventive-report/rede_kon.py` dentro de `construir_pagina.py`.
   - Os dados ficam calculados em `incm.cache_dados`, através de `incm.dados_atualizar()` (limite de 120 s, sem acesso pela API pública). `incm_dados` passa a ler a cache e responde em cerca de 0,5 s.
   - `6 - Dados BASE/carregar_supabase.py` e `5 - Dados SABI/supabase/carregar.py` atualizam a cache no fim de cada carga. Depois de outra alteração manual aos dados, correr `select incm.dados_atualizar();`.
   - A página repete automaticamente até 2 vezes um pedido ao Supabase que falhe por rede ou erro temporário. Uma sessão inválida não é repetida.
+
+### Instruções do projeto (04/12/2026)
+
+- `preventive-report/CLAUDE.md`: instruções do "Projeto Preventive Report", com as mesmas regras do `CLAUDE.md` da raiz (mockups primeiro e Power Pages em paralelo, estrutura de pastas, mapeamento mockup para snippets e templates, metadados `.yml`). O Claude Code carrega-as quando se trabalha nesta pasta. Os caminhos são relativos à raiz do repositório.
