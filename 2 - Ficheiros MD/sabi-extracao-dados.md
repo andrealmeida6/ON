@@ -236,3 +236,10 @@ O Codespace tem 8 GB de RAM, partilhados por todas as janelas do VS Code, pelas 
 - **Convidadas uma vez:** 13 168 ativas, exportação **recusada por quota** ("limit is reached"). Não foi dividida. Fica pendente até a quota renovar, ou até a Informa ou o gestor da conta dizerem o valor e o período.
 - **Supabase:** 28 387 empresas, das quais 28 221 ativas. Detalhe em `resultados/2026-12-03_sabi-convidados/resumo.md`.
 - O browser com `--disable-dev-shm-usage` aguentou as contagens com listas de 15 000 NIF sem ir abaixo.
+
+### Revisão e convidadas uma vez em contratos a partir de 50 000 € (04/12/2026)
+
+- Exportadas 3 106 ativas (`_20261128_p03`); base com 31 493 empresas, 31 327 ativas.
+- As recusas do SABI foram sempre em exportações acima de 13 000 empresas, e nunca até 9 330: o limite parece ser por exportação e não acumulado. A confirmar com a Informa.
+- `atualizar.js` lê a base conhecida do Supabase; `carregar.py` trata "WO" e ">x" nas percentagens; `contar-corte.js` conta listas com filtro de volume de negócios.
+- Detalhe, erros e propostas em `resultados/2026-12-04_sabi-revisao/resumo.md`.

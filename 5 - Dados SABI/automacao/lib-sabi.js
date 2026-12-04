@@ -141,4 +141,16 @@ function lerBase(pasta) {
   return { ficheiros: fich, nifs: [...nifs], ultimoLote: ultimo };
 }
 
-module.exports = { clicarOK, log, espera, ligar, inicio, novaPesquisa, estrategia, total, passoPortugal, passoAtiva, passoVolume, passoAtualizados, passoNIFs, booleana, lerBase };
+// Base conhecida a partir do Supabase (não depende dos CSV locais, que não estão no git): NIF e data do último lote.
+// Precisa de SUPABASE_DB_URL e de python3 com psycopg. Devolve null se não for possível.
+function lerBaseSupabase() {
+  if (!process.env.SUPABASE_DB_URL) return null;
+  try {
+    const out = require('child_process').execFileSync('python3', ['-c',
+      "import os,psycopg,json\nwith psycopg.connect(os.environ['SUPABASE_DB_URL']) as c:\n n=[r[0] for r in c.execute('select nif from sabi.empresas')]\n u=c.execute(\"select to_char(max(data_lote),'YYYYMMDD') from sabi.empresas\").fetchone()[0]\nprint(json.dumps({'nifs':n,'ultimoLote':u}))"],
+      { encoding: 'utf8', maxBuffer: 64 << 20, timeout: 60000 });
+    const b = JSON.parse(out); return b.nifs.length ? { ficheiros: ['Supabase sabi.empresas'], nifs: b.nifs, ultimoLote: b.ultimoLote } : null;
+  } catch (e) { return null; }
+}
+
+module.exports = { lerBaseSupabase,  clicarOK, log, espera, ligar, inicio, novaPesquisa, estrategia, total, passoPortugal, passoAtiva, passoVolume, passoAtualizados, passoNIFs, booleana, lerBase };

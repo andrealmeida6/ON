@@ -27,8 +27,9 @@ const somaDias = (d, n) => new Date(d.getTime() + n * 86400000);
 
 (async () => {
   if (!pasta) throw new Error('indique a pasta dos CSV');
-  const base = L.lerBase(pasta);
-  if (!base.ultimoLote) throw new Error('não há ficheiros PT_Empresas_Empresa_<AAAAMMDD>.txt na pasta');
+  // a base conhecida vem do Supabase; os CSV locais são só recurso (não estão no git e perdem-se com o Codespace)
+  const base = L.lerBaseSupabase() || L.lerBase(pasta);
+  if (!base.ultimoLote) throw new Error('sem base: nem Supabase (SUPABASE_DB_URL) nem ficheiros PT_Empresas_Empresa_<AAAAMMDD>.txt na pasta');
   const ultimo = paraData(base.ultimoLote);
   const desde = somaDias(ultimo, 1);
   L.log(`base: ${base.nifs.length} empresas, último lote ${ddmmaaaa(ultimo)} (${base.ficheiros.join(', ')})`);

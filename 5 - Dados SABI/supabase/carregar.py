@@ -30,6 +30,9 @@ def num(v):
     v = txt(v)
     if v is None:
         return None
+    if v in ("WO",):            # "wholly owned" nas percentagens do SABI
+        return 100.0
+    v = v.lstrip("><= ")        # ">50,0" fica 50.0 (limite inferior)
     try:
         return float(v.replace(".", "").replace(",", ".")) if "," in v else float(v)
     except ValueError:

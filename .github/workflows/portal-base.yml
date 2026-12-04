@@ -33,6 +33,7 @@ jobs:
           python catalogo_cpv.py
           python contar_convidados.py 2024 2026
           python contar_convites_freq.py
+          python convidados_uma_vez_valor.py 50000
       - name: Carregar no Supabase (inclui a cache do Preventive Report)
         if: env.SUPABASE_DB_URL != ''
         working-directory: "6 - Dados BASE"
