@@ -35,3 +35,10 @@ Por fazer (propostas):
 2. Gerência ou sócios que desaparecem por completo de uma empresa não são apagados (a substituição é por NIF presente no ficheiro). Caso raro.
 3. `sabi.lotes`: 6 lotes antigos marcados como não concluídos (só a marca; os dados estão carregados). Correr `update sabi.lotes set concluido = true where not concluido;`.
 4. `incm.sessoes`: 102 sessões expiradas por limpar.
+
+## Convidadas uma vez em contratos a partir de 20 000 € (04/12/2026, decisão do André)
+
+- Critério alargado de 50 000 € para 20 000 €: 9 024 entidades, 3 765 já na base, 5 259 em falta, das quais 4 153 ativas no SABI.
+- Exportadas as 4 153 numa única exportação por formato (`PT_Empresas_<Tipo>_20261128_p04.txt`: Empresa 4 153, Administradores 9 309, Acionistas 8 135 linhas), sem recusa.
+- Supabase `sabi.empresas`: 35 646 empresas, 35 480 ativas.
+- Ficam de fora, por decisão, as convidadas uma só vez em contratos abaixo de 20 000 € (cerca de 7 000 em falta). A lista completa recusada pelo SABI não foi dividida em partes.

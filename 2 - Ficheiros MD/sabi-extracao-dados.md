@@ -243,3 +243,4 @@ O Codespace tem 8 GB de RAM, partilhados por todas as janelas do VS Code, pelas 
 - As recusas do SABI foram sempre em exportações acima de 13 000 empresas, e nunca até 9 330: o limite parece ser por exportação e não acumulado. A confirmar com a Informa.
 - `atualizar.js` lê a base conhecida do Supabase; `carregar.py` trata "WO" e ">x" nas percentagens; `contar-corte.js` conta listas com filtro de volume de negócios.
 - Detalhe, erros e propostas em `resultados/2026-12-04_sabi-revisao/resumo.md`.
+- Corte alargado a contratos a partir de 20 000 € (04/12): mais 4 153 ativas (`_20261128_p04`); base com 35 646 empresas, 35 480 ativas. As convidadas uma vez em contratos abaixo de 20 000 € ficam de fora.
