@@ -28,9 +28,10 @@ $$;
 revoke execute on function public.esg_acesso_entrar(text) from public;
 grant execute on function public.esg_acesso_entrar(text) to anon, authenticated;
 
--- Primeiro utilizador: André Borges, equipa de sustentabilidade, Entidade A e Entidade B
+-- Primeiro utilizador (equipa de sustentabilidade, Entidade A e Entidade B).
+-- O nome de entrada real fica só no Supabase: substituir 'utilizador' antes de correr.
 insert into public.esg_acessos (utilizador, nome, perfil, unidades, empresas) values
-  ('andreborges', 'André Borges', 'esg', array['I&D, CSR e ESG'], array['Entidade A','Entidade B'])
+  ('utilizador', 'Nome Apelido', 'esg', array['I&D, CSR e ESG'], array['Entidade A','Entidade B'])
 on conflict (utilizador) do update set nome = excluded.nome, perfil = excluded.perfil, unidades = excluded.unidades, empresas = excluded.empresas, ativo = true;
 
 -- Para acrescentar mais pessoas, repetir o insert acima com outro utilizador.

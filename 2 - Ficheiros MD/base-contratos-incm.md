@@ -52,11 +52,11 @@ Comparação com o guia (INCM 2026): anúncios 42 (igual); contratos 173 (o guia
 
 `3 - Mockups/portal-analise-preventiva-incm.html`: cópia do protótipo com o aspeto do portal ESG do ON (`global.css` por caminho relativo + bloco "Pele ON"), mesmas funcionalidades e dados fictícios. Ainda não é secção do `mockup-final.html` nem tem código Power Pages correspondente.
 
-Publicado no GitHub Pages: https://andrealmeida6.github.io/ON/preventive-report/ (`preventive-report/index.html`, gerado por `preventive-report/construir_pagina.py`; título "Preventive Report"; `/ON/incm/` redireciona). Entrada só com nome de utilizador, confirmado pela função `public.incm_acesso_entrar` no Supabase CCP (tabela `incm.acessos`, hoje só `andreborges`). Não é segurança forte: a página e os dados fictícios ficam visíveis no código. Listas de seleção e filtros múltiplos com pesquisa; números com espaço como separador de milhares e alinhados à direita nas tabelas; datas dd/mm/aaaa.
+Publicado no GitHub Pages: https://andrealmeida6.github.io/ON/preventive-report/ (`preventive-report/index.html`, gerado por `preventive-report/construir_pagina.py`; título "Preventive Report"; `/ON/incm/` redireciona). Entrada só com nome de utilizador, confirmado pela função `public.incm_acesso_entrar` no Supabase CCP (tabela `incm.acessos`; a lista de nomes fica só no Supabase). Não é segurança forte: a página e os dados fictícios ficam visíveis no código. Listas de seleção e filtros múltiplos com pesquisa; números com espaço como separador de milhares e alinhados à direita nas tabelas; datas dd/mm/aaaa.
 
 ### Dados reais (commit 6dc5db3, 27/11/2026)
 
-- Entrada: `public.incm_entrar(nome)` cria uma sessão em `incm.sessoes` (token aleatório, 12 horas) para nomes ativos em `incm.acessos` (andreborges, goncalogoncalves). `public.incm_sessao(token)` revalida ao voltar à página.
+- Entrada: `public.incm_entrar(nome)` cria uma sessão em `incm.sessoes` (token aleatório, 12 horas) para nomes ativos em `incm.acessos` (a lista fica só no Supabase). `public.incm_sessao(token)` revalida ao voltar à página.
 - Dados: `public.incm_dados(token)` devolve contratos BASE (3.867, com procedimento, fundamentação, tipo e alterações convertidos para os códigos do portal) e fornecedores BASE + SABI (constituição, CAE, empregados e faturação de 3 anos, sócios com %, gerência, indicadores BASE nacionais). Sem sessão válida responde "sessão inválida".
 - Pedidos e comentários: `public.incm_estado_ler/gravar(token, ...)` em `incm.estado`.
 - Tabelas `sabi`, `base` e `incm` com RLS e sem acesso direto pela chave pública; a página não contém dados.
