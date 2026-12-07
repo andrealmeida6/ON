@@ -355,6 +355,12 @@ td.thr b{display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppe
   .rt.collapsed .rt-b{display:block}
   .noprint{display:none!important}
 }
+.ktile{background:#fff;border:1px solid var(--c-border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow-md);display:flex;flex-direction:column;gap:6px;min-width:0}
+.ktile-h{display:flex;align-items:center;gap:8px;font-size:13px}.ktile-h b{flex:1;line-height:1.25}
+.kn{min-width:24px;height:24px;padding:0 5px;border-radius:7px;background:var(--c-primary);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;flex:none}
+.kv2{font-size:26px;font-weight:800;color:var(--c-primary-dark);line-height:1.1}
+.ksub{font-size:12px;color:var(--c-text-muted)}
+.ktr{display:flex;gap:6px;margin-top:auto;padding-top:4px}.ktr span{flex:1;background:var(--c-bg-muted);border-radius:8px;padding:5px 7px;font-size:12px;font-weight:700;color:var(--c-primary-dark);white-space:nowrap}.ktr small{display:block;font-size:10px;font-weight:600;color:var(--c-text-muted)}
 .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--c-primary);padding-bottom:6px;margin-bottom:10px}
 .ph b{font-size:15px;color:var(--c-primary-dark);letter-spacing:.08em}
 .ph span{font-size:10px;color:var(--c-text-muted)}
@@ -1469,6 +1475,7 @@ body .rnav:not(.pnav){top:var(--topo-fixo,100px)!important;z-index:45}
       <button class="konh-link" data-r="inicio" onclick="go('#/inicio')">Início</button>
       <button class="konh-link" data-r="pedidos" onclick="go('#/pedidos')">Pedidos</button>
       <button class="konh-link" data-r="analises" onclick="go('#/analises')">Análises</button>
+      <button class="konh-link" data-r="kpi" onclick="go('#/kpi')">Casa da Moeda</button>
       <button class="konh-link" data-r="metodologia" onclick="go('#/metodologia')">Rotinas</button>
     </nav>
     <div class="konh-acts ps-h-acts">
@@ -2241,6 +2248,7 @@ function route(){
   if(a==='analises') return viewAnalises(id);
   if(a==='fornecedores') return viewFornecedores();
   if(a==='fornecedor') { viewFornecedores(); return openFicha(id); }
+  if(a==='kpi') return viewKPI();
   if(a==='metodologia') return viewMetodologia();
   return viewPedidos();
 }
@@ -2843,6 +2851,308 @@ function aRot(){
    ${cardA('Resultados por pedido e rotina','Clique numa linha para abrir o pedido. Passe o cursor sobre o número da rotina para ver a descrição.', `<div class="tbl-wrap"><table class="t hm"><thead><tr><th>Pedido</th><th>Objeto</th>${ks.map(k=>`<th class="c" data-tip="${esc(rotTip(k))}"><span class="mhd"><span>${ROT[k].n}</span><small>${ROT[k].s}</small></span></th>`).join('')}</tr></thead><tbody>
     ${res.map(r=>`<tr class="clk" onclick="go('#/pedido/${encodeURIComponent(r.p.id)}')"><td class="l mono">${r.p.id}</td><td class="l" style="max-width:300px;font-size:12.5px">${esc(r.p.objeto||'-')}<div class="muted" style="font-size:11px">${TIPOS_PROC[r.p.proc]} - ${esc(UN_NOMES(r.p.un))}</div></td>${ks.map(k=>`<td>${lt(r.st[k], `<div class='tt'>Rotina ${ROT[k].n} - ${ROT[k].t}</div>${r.p.id}: ${STL[r.st[k]]}<hr>${ROT[k].how}`)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${legendSt()}`)}`;
 }
+/* ════════════════ ANÁLISES CASA DA MOEDA - KPI da contratação (proposta KPMG) ════════════════ */
+let KTAB = 'prio';
+const KF = {anos:[], proc:[], un:[], cpv:[]};
+const KTABS = [['prio','8 indicadores prioritários'],['A','A - Concorrência'],['B','B - Eficiência económica'],['C','C - Concentração'],['D','D - Procedimentos e riscos'],['E','E - Eficiência operacional'],['cat','Catálogo e qualidade dos dados']];
+const KOPT = {anos:AOPT.anos, proc:AOPT.proc, un:AOPT.un, cpv:()=>[...new Set(CT.map(c=>c.cpv))].sort().map(c=>[c,c+' - '+cpvName(c)])};
+const COMPP = ['CP','CPE','CPUB','CPUBU','CLPQ'];
+const kElig = c => COMPP.includes(c.proc) || (c.proc==='AQ' && c.fund==='a259');
+const kDisc = c => (c.pb-c.valor)/c.pb*100;
+const kCmp = arr => arr.filter(c=>c.pb>0 && c.valor<=c.pb);
+const kShares = arr => { const t=sumV(arr), m={}; arr.forEach(c=>m[c.adj]=(m[c.adj]||0)+c.valor); return Object.entries(m).map(([id,v])=>({id,v,s:t?v/t*100:0})).sort((a,b)=>b.v-a.v); };
+const kTop5 = arr => arr.length ? kShares(arr).slice(0,5).reduce((a,x)=>a+x.s,0) : null;
+const kHHI = arr => arr.length ? kShares(arr).reduce((a,x)=>a+x.s*x.s,0) : null;
+const kHHIst = h => h==null ? 'na' : h>2500 ? 'o' : h>1500 ? 'y' : 'ok';
+const kIsAD = c => c.proc==='AD' || c.proc==='ADS';
+const kMat = c => !!(FUND[c.fund]?.mat || FUND[c.fund]?.urg);
+const kHasMOC = c => c.alt.some(a=>a[0]==='MOC');
+const kHasMod = c => c.alt.some(a=>a[0]==='MOC'||a[0]==='COMP');
+const kBr = c => c.prop.length>=3 ? '3 ou mais' : c.prop.length===2 ? '2' : '1';
+const cls5 = c => c.cpv.slice(0,5);
+const clsName = k => { const c=CPV.find(x=>x[0].startsWith(k)); return c ? c[1] : k; };
+const nf1 = v => v==null||!isFinite(v) ? '-' : v.toLocaleString('pt-PT',{maximumFractionDigits:1});
+const nf0 = v => v==null||!isFinite(v) ? '-' : Math.round(v).toLocaleString('pt-PT');
+const ppf = v => v==null||!isFinite(v) ? '-' : (v>0?'+':'')+nf1(v)+' p.p.';
+const kSim = c => { const h=parseInt(c.id.slice(1),10); return {a2c: 4+((h*7)%22)+(OPENP.includes(c.proc)?12:0), c2p: 1+((h*11)%19)}; };
+const kUtil = c => { const l=limOf(c.fund||defaultFund(c.proc,c.tipo), c.tipo, c.data); return l ? c.pb/l*100 : null; };
+
+const kBase = () => CT.filter(c=>inF(KF.proc,c.proc) && inF(KF.un,c.un) && inF(KF.cpv,c.cpv));
+const kCT = () => kBase().filter(c=>inF(KF.anos,yr(c.data)));
+const kYears = () => KF.anos.length ? [...KF.anos].sort() : ['2024','2025','2026'];
+const kRefY = () => kYears()[kYears().length-1];
+const kHistBefore = y => CT.filter(c=>c.data < y+'-01-01');
+
+function kCalc(cts, y){
+  const el=cts.filter(kElig), cmp=kCmp(cts), hist=y?kHistBefore(y):[];
+  const adjs=[...new Set(cts.map(c=>c.adj))], histA=new Set(hist.map(c=>c.adj));
+  const bid=[...new Set(cts.flatMap(c=>c.prop))], histB=new Set(hist.flatMap(c=>c.prop));
+  const db = b => { const a=kCmp(el).filter(c=>kBr(c)===b).map(kDisc); return a.length?median(a):null; };
+  const V=sumV(cts), N=cts.length;
+  return {n:N, v:V, nEl:el.length, adjs, bid,
+    k1: el.length?avg(el.map(c=>c.prop.length)):null,
+    k2: el.length?el.filter(c=>c.prop.length>=2).length/el.length*100:null,
+    k3: el.length?el.filter(c=>c.prop.length===1).length/el.length*100:null,
+    newB: bid.filter(x=>!histB.has(x)), newA: adjs.filter(x=>!histA.has(x)), hasHist: hist.length>0,
+    k4: hist.length&&bid.length ? bid.filter(x=>!histB.has(x)).length/bid.length*100 : null,
+    k5: hist.length&&adjs.length ? adjs.filter(x=>!histA.has(x)).length/adjs.length*100 : null,
+    conv: bid.length ? bid.filter(x=>adjs.includes(x)).length/bid.length*100 : null,
+    k9: cmp.length?avg(cmp.map(kDisc)):null, k9m: cmp.length?median(cmp.map(kDisc)):null,
+    d1: db('1'), d2: db('2'), d3: db('3 ou mais'),
+    k11: cmp.length ? cmp.filter(c=>c.valor>=c.pb*0.995).length/cmp.length*100 : null, k11ex: cmp.filter(c=>c.valor===c.pb).length,
+    k14: cmp.length ? cmp.filter(c=>c.valor<c.pb).length/cmp.length*100 : null,
+    k15: kTop5(cts), k16: kHHI(cts),
+    k18: adjs.length ? adjs.filter(id=>cts.filter(c=>c.adj===id).length>1).length/adjs.length*100 : null,
+    k21n: N?cts.filter(kIsAD).length/N*100:null, k21v: V?sumV(cts.filter(kIsAD))/V*100:null, nAD: cts.filter(kIsAD).length,
+    k22: N?cts.filter(kMat).length/N*100:null,
+    k26: N?cts.filter(kHasMOC).length/N*100:null, k26b: N?cts.filter(kHasMod).length/N*100:null,
+    k28n: N?cts.filter(c=>c.proc==='AQ').length/N*100:null, k28v: V?sumV(cts.filter(c=>c.proc==='AQ'))/V*100:null,
+    k31: N?median(cts.map(c=>c.prazo)):null, k32: N?cts.filter(c=>c.prazoReal>c.prazo).length/N*100:null };
+}
+function kYearly(){ return kYears().map(y=>({y, K:kCalc(kBase().filter(c=>yr(c.data)===y), y)})); }
+
+/* filtros próprios */
+function kmsel(key){ return `<div class="ms"><button onclick="openKms(event,'${key}')">${ALBL[key]} ${KF[key].length?`<b>${KF[key].length}</b>`:'<span class="muted">todos</span>'} ▾</button></div>`; }
+function openKms(e,key){
+  e.stopPropagation(); const host=e.currentTarget.parentNode; const ex=host.querySelector('.ms-pop'); document.querySelectorAll('.ms-pop').forEach(p=>p.remove()); if(ex) return;
+  const pop=document.createElement('div'); pop.className='ms-pop'; const opts=KOPT[key]();
+  pop.innerHTML=`<div class="ms-act"><a data-a="all">Selecionar todos</a><a data-a="none">Limpar</a></div>`+opts.map(([v,l])=>`<label><input type="checkbox" value="${esc(v)}" ${KF[key].includes(v)?'checked':''}> <span>${esc(l)}</span></label>`).join('');
+  pop.addEventListener('click',ev=>ev.stopPropagation());
+  const upd=()=>{ host.querySelector('button').innerHTML=`${ALBL[key]} ${KF[key].length?`<b>${KF[key].length}</b>`:'<span class="muted">todos</span>'} ▾`; drawKTab(); };
+  pop.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{ KF[key]=[...pop.querySelectorAll('input:checked')].map(x=>x.value); upd(); });
+  pop.querySelectorAll('[data-a]').forEach(a=>a.onclick=()=>{ const all=a.dataset.a==='all'; pop.querySelectorAll('input').forEach(cb=>cb.checked=all); KF[key]=all?opts.map(o=>o[0]):[]; upd(); });
+  host.appendChild(pop);
+}
+function clearKF(){ Object.keys(KF).forEach(k=>KF[k]=[]); viewKPI(); }
+
+/* componentes */
+const KST = {calc:['Calculado','ok'], parc:['Parcial','y'], ilus:['Ilustrativo','inf'], ind:['Indisponível','na']};
+const kStB = s => `<span class="pill ${KST[s][1]}" style="font-size:11px;padding:2px 9px">${KST[s][0]}</span>`;
+const kTile = (n,t,v,sub,tr,st,tip) => `<div class="ktile" ${tip?`data-tip="${esc(tip)}"`:''}><div class="ktile-h"><span class="kn">${n}</span><b>${t}</b>${st?kStB(st):''}</div><div class="kv2">${v}</div><div class="ksub">${sub}</div>${tr||''}</div>`;
+const kTrend = (Y,f) => `<div class="ktr">${Y.map(x=>`<span><small>${x.y}</small>${f(x.K)}</span>`).join('')}</div>`;
+const kNote = t => `<div class="infnote">${t}</div>`;
+const kNm = id => esc(SUPM[id].nome);
+const kShort = id => esc(SUPM[id].nome.split(/[,-]/)[0]);
+
+function viewKPI(){
+  app().innerHTML = `<div class="page-head"><div><div class="eyebrow">Análises Casa da Moeda</div><h1>Indicadores de desempenho da contratação</h1><p class="sub">Catálogo de 33 KPI da proposta KPMG: abertura ao mercado, intensidade concorrencial, eficiência económica, concentração, riscos procedimentais e eficiência operacional.</p></div></div>
+   <div class="disc"><b>Natureza dos indicadores</b>Os indicadores são propostas metodológicas para monitorização. Não são conclusões de irregularidade nem metas aprovadas. Neste protótipo são calculados sobre a base ilustrativa de contratos da INCM (2024-2026); em produção, sobre a extração BaseGov da INCM e os dados da plataforma eletrónica de contratação (participantes, propostas e lotes).</div>
+   <div class="card" style="padding:14px 18px"><div class="fbar"><b style="font-size:13px">Filtros</b>${Object.keys(KF).map(kmsel).join('')}<button class="btn sm" onclick="clearKF()">Limpar filtros</button><span class="muted" style="margin-left:auto;font-size:12px">Ano de referência para indicadores de penetração: <b id="kRef">${kRefY()}</b></span></div></div>
+   <div class="atabs">${KTABS.map(([k,l])=>`<button class="${KTAB===k?'on':''}" onclick="KTAB='${k}';viewKPI()">${l}</button>`).join('')}</div>
+   <div id="kBody"></div>`;
+  drawKTab();
+}
+function drawKTab(){ const r=$('#kRef'); if(r) r.textContent=kRefY(); const cts=kCT(); $('#kBody').innerHTML = !cts.length ? emptyA : ({prio:kPrio, A:kA, B:kB, C:kC, D:kD, E:kE, cat:kCat})[KTAB](cts); }
+
+/* ── 8 prioritários ── */
+function kPrio(cts){
+  const K=kCalc(cts), Y=kYearly(), ry=kRefY(), KR=Y.find(x=>x.y===ry).K;
+  const adC = {}; cts.forEach(c=>{ const k=cls5(c); adC[k]=adC[k]||{n:0,ad:0,v:0,vad:0}; adC[k].n++; adC[k].v+=c.valor; if(kIsAD(c)){ adC[k].ad++; adC[k].vad+=c.valor; } });
+  const adRank = Object.entries(adC).filter(([k,x])=>x.ad>=2).sort((a,b)=>b[1].ad-a[1].ad||b[1].vad-a[1].vad);
+  const byCpv = Object.entries(cts.reduce((m,c)=>((m[cls5(c)]=m[cls5(c)]||[]).push(c),m),{})).map(([k,arr])=>({k, arr, h:kHHI(arr), top:kShares(arr)[0]})).sort((a,b)=>sumV(b.arr)-sumV(a.arr));
+  const dDiff = K.d3!=null && K.d1!=null ? K.d3-K.d1 : null;
+  return `<div class="grid g4" style="margin-bottom:20px">
+    ${kTile(1,'Intensidade concorrencial', nf1(K.k1)+' <span style="font-size:14px;font-weight:600">propostas</span>', `média por procedimento elegível (${K.nEl} procedimentos)`, kTrend(Y,k=>nf1(k.k1)), null, 'Propostas apresentadas ÷ procedimentos elegíveis (consulta prévia, concursos e AQ com convite). Ajustes diretos e AQ com adjudicação direta excluídos.')}
+    ${kTile(2,'Penetração de novos adjudicatários', pctf(KR.k5), `${KR.newA.length} de ${KR.adjs.length} adjudicatários em ${ry} sem contratos anteriores com a INCM`, kTrend(Y,k=>k.hasHist?pctf(k.k5):'base'), null, 'Adjudicatários sem adjudicações no histórico anterior ÷ adjudicatários distintos no ano. 2024 é o ano-base (sem histórico anterior na base).')}
+    ${kTile(3,'Taxa de concorrente único', pctf(K.k3), 'procedimentos elegíveis com exatamente 1 proposta', kTrend(Y,k=>pctf(k.k3)))}
+    ${kTile(4,'Efeito da concorrência no preço', ppf(dDiff), `desconto mediano com ≥ 3 propostas (${pctf(K.d3)}) vs 1 proposta (${pctf(K.d1)})`, kTrend(Y,k=>k.d3!=null&&k.d1!=null?ppf(k.d3-k.d1):'-'), null, 'Diferença entre descontos medianos face ao preço base por escalão de concorrência. Associação, não causalidade.')}
+    ${kTile(5,'Concentração por adjudicatário e CPV', pctf(K.k15)+` <span style="font-size:14px;font-weight:600">Top 5</span>`, `HHI global ${nf0(K.k16)} - ${byCpv.filter(x=>x.h>2500).length} de ${byCpv.length} CPV com HHI > 2 500`, kTrend(Y,k=>pctf(k.k15)))}
+    ${kTile(6,'Adjudicações ao preço base', pctf(K.k11), `contratos a menos de 0,5% do preço base (${K.k11ex} exatamente iguais)`, kTrend(Y,k=>pctf(k.k11)))}
+    ${kTile(7,'Recorrência de ajustes diretos por categoria', adRank.length+' <span style="font-size:14px;font-weight:600">CPV</span>', `com ≥ 2 ajustes diretos - AD = ${pctf(K.k21n)} dos contratos`, kTrend(Y,k=>pctf(k.k21n)))}
+    ${kTile(8,'Taxa de contratos modificados', pctf(K.k26), `com MOC formalizada - ${pctf(K.k26b)} incluindo complementares`, kTrend(Y,k=>pctf(k.k26)))}
+  </div>
+  <div class="grid g2">
+   ${cardA('Concorrência efetiva por ano','Procedimentos elegíveis com ≥ 2 propostas e com proposta única.', vbar(Y.map(x=>x.y),[{name:'≥ 2 propostas',color:SER[0],values:Y.map(x=>x.K.k2||0)},{name:'Proposta única',color:SER[1],values:Y.map(x=>x.K.k3||0)}],{max:100,fmt:v=>pctf(v),axis:v=>Math.round(v)+'%',h:220})+`<div class="legend"><span><i style="background:var(--s1)"></i>≥ 2 propostas</span><span><i style="background:var(--s2)"></i>Proposta única</span></div>`)}
+   ${cardA('Desconto face ao preço base por n.º de propostas','Mediana, procedimentos elegíveis. Não inferir causalidade: o desconto depende também do CPV e da dimensão.', vbar(['1 proposta','2 propostas','3 ou mais'],[{name:'Desconto mediano',color:SER[2],values:[K.d1||0,K.d2||0,K.d3||0]}],{fmt:v=>pctf(v),axis:v=>nf1(v)+'%',h:220}))}
+   ${cardA('Novos e recorrentes adjudicatários por ano','Novo = sem contratos INCM em anos anteriores da base.', vbar(Y.map(x=>x.y),[{name:'Recorrentes',color:SER[0],values:Y.map(x=>x.K.hasHist?x.K.adjs.length-x.K.newA.length:0)},{name:'Novos',color:SER[3],values:Y.map(x=>x.K.hasHist?x.K.newA.length:0)},{name:'Ano-base',color:'#cbd5e1',values:Y.map(x=>x.K.hasHist?0:x.K.adjs.length)}],{stacked:true,h:220})+`<div class="legend"><span><i style="background:var(--s1)"></i>Recorrentes</span><span><i style="background:var(--s4)"></i>Novos</span><span><i style="background:#cbd5e1"></i>Ano-base (sem histórico)</span></div>`)}
+   ${cardA('HHI por CPV (valor adjudicado)','Referência indicativa: > 1 500 moderada, > 2 500 elevada. Mede concentração das compras da INCM, não do mercado total.', hbar(byCpv.slice(0,10).map(x=>({label:clsName(x.k), value:x.h, vlabel:nf0(x.h), color:x.h>2500?'var(--st-o-fill)':x.h>1500?'var(--st-y-fill)':SER[0], tip:`<b>${esc(clsName(x.k))}</b><br>${x.arr.length} contratos - ${eur0(sumV(x.arr))}<br>Principal: ${kNm(x.top.id)} (${pctf(x.top.s)})`})),{max:10000,fmt:v=>nf0(v),lw:200,lines:[{v:1500,label:'1 500',c:'var(--st-y)'},{v:2500,label:'2 500',c:'var(--st-o)'}]}))}
+   ${cardA('Ajustes diretos recorrentes por categoria','CPV (classe) com dois ou mais ajustes diretos no período.', adRank.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>CPV</th><th class="r">AD</th><th class="r">% contratos da categoria</th><th class="r">Valor AD</th></tr></thead><tbody>${adRank.map(([k,x])=>`<tr><td>${k} - ${esc(clsName(k))}</td><td class="r">${x.ad}</td><td class="r">${pctf(x.ad/x.n*100)}</td><td class="r num">${keur(x.vad)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted">Sem categorias com ajustes diretos recorrentes.</div>')}
+   ${cardA('Contratos modificados por ano','% de contratos com MOC formalizada e com MOC ou trabalhos/serviços complementares.', vbar(Y.map(x=>x.y),[{name:'MOC',color:SER[4],values:Y.map(x=>x.K.k26||0)},{name:'MOC ou complementares',color:SER[1],values:Y.map(x=>x.K.k26b||0)}],{fmt:v=>pctf(v),axis:v=>Math.round(v)+'%',h:220})+`<div class="legend"><span><i style="background:var(--s5)"></i>MOC</span><span><i style="background:var(--s2)"></i>MOC ou complementares</span></div><div class="hint">Os contratos mais recentes têm menos tempo de execução observado: a janela de observação condiciona a taxa.</div>`)}
+  </div>`;
+}
+
+/* ── A. Concorrência ── */
+function kA(cts){
+  const K=kCalc(cts), Y=kYearly(), ry=kRefY(), KR=Y.find(x=>x.y===ry).K, el=cts.filter(kElig);
+  const hist = [1,2,3,4].map(n=>el.filter(c=>n<4?c.prop.length===n:c.prop.length>=4).length);
+  const byProc = COMPP.concat(['AQ']).map(p=>({p, arr:el.filter(c=>c.proc===p)})).filter(x=>x.arr.length);
+  const st = {}; cts.forEach(c=>c.prop.forEach(id=>{ st[id]=st[id]||{p:0,w:0}; st[id].p++; if(c.adj===id) st[id].w++; }));
+  const sr = Object.entries(st).filter(([id,x])=>x.p>=2).map(([id,x])=>({id,...x,r:x.w/x.p*100})).sort((a,b)=>b.r-a.r||b.p-a.p);
+  return `<div class="grid g4" style="margin-bottom:20px">
+    ${kTile(1,'Intensidade concorrencial', nf1(K.k1), 'propostas por procedimento elegível', '', 'calc')}
+    ${kTile(2,'Concorrência efetiva', pctf(K.k2), 'procedimentos elegíveis com ≥ 2 propostas', '', 'calc')}
+    ${kTile(3,'Concorrente único', pctf(K.k3), 'procedimentos elegíveis com 1 proposta', '', 'calc')}
+    ${kTile(4,'Novos concorrentes', pctf(KR.k4), `${KR.newB.length} de ${KR.bid.length} concorrentes em ${ry} sem propostas anteriores`, '', 'calc')}
+    ${kTile(5,'Novos adjudicatários', pctf(KR.k5), `${KR.newA.length} de ${KR.adjs.length} adjudicatários em ${ry}`, '', 'calc')}
+    ${kTile(6,'Renovação de adjudicatários', nf0(KR.newA.length)+' novos', `face a ${KR.adjs.length} distintos em ${ry} - ver tendência anual abaixo`, '', 'calc')}
+    ${kTile(7,'Conversão de concorrentes', pctf(K.conv), 'concorrentes do período com pelo menos uma adjudicação', '', 'calc')}
+    ${kTile(8,'Concentração Top 5', pctf(K.k15), 'valor adjudicado aos cinco maiores - detalhe no bloco C', '', 'calc')}
+  </div>
+  ${kNote('<b>Três conceitos de penetração.</b> Novos concorrentes (KPI 4) mede a capacidade de atrair operadores que antes não apresentavam propostas; novos adjudicatários (KPI 5) a entrada de fornecedores que antes não obtinham contratos; conversão de concorrentes a proporção de participantes que obtém pelo menos uma adjudicação. Os KPI 8 e 15 têm a mesma definição: é apresentado uma vez, no bloco C.')}
+  <div class="grid g2">
+   ${cardA('Distribuição do n.º de propostas','Procedimentos elegíveis.', vbar(['1','2','3','4 ou mais'],[{name:'Procedimentos',color:SER[0],values:hist}],{h:220}))}
+   ${cardA('Intensidade por tipo de procedimento','', `<div class="tbl-wrap"><table class="t"><thead><tr><th>Procedimento</th><th class="r">N.º</th><th class="r">Propostas (média)</th><th class="r">≥ 2 propostas</th><th class="r">Proposta única</th></tr></thead><tbody>${byProc.map(x=>`<tr><td>${TIPOS_PROC[x.p]}</td><td class="r">${x.arr.length}</td><td class="r">${nf1(avg(x.arr.map(c=>c.prop.length)))}</td><td class="r">${pctf(x.arr.filter(c=>c.prop.length>=2).length/x.arr.length*100)}</td><td class="r">${pctf(x.arr.filter(c=>c.prop.length===1).length/x.arr.length*100)}</td></tr>`).join('')}</tbody></table></div>`)}
+   ${cardA('Penetração e renovação por ano (KPI 4 a 6)','2024 é o ano-base: sem histórico anterior não é possível classificar operadores como novos.', vbar(Y.map(x=>x.y),[{name:'Novos concorrentes',color:SER[0],values:Y.map(x=>x.K.k4||0)},{name:'Novos adjudicatários',color:SER[3],values:Y.map(x=>x.K.k5||0)}],{max:100,fmt:v=>pctf(v),axis:v=>Math.round(v)+'%',h:220})+`<div class="legend"><span><i style="background:var(--s1)"></i>Novos concorrentes</span><span><i style="background:var(--s4)"></i>Novos adjudicatários</span></div>`)}
+   ${cardA('Novos operadores em '+ry,'Sem participação anterior na base da INCM.', `<div class="grid g2" style="gap:12px"><div><h3>Novos concorrentes</h3>${KR.newB.length?KR.newB.map(id=>`<div style="font-size:12.5px"><a href="javascript:openFicha('${id}')">${kNm(id)}</a></div>`).join(''):'<span class="muted">-</span>'}</div><div><h3>Novos adjudicatários</h3>${KR.newA.length?KR.newA.map(id=>`<div style="font-size:12.5px"><a href="javascript:openFicha('${id}')">${kNm(id)}</a></div>`).join(''):'<span class="muted">-</span>'}</div></div>`)}
+   ${cardA('Taxa de sucesso por concorrente (KPI 7)','Operadores com ≥ 2 propostas no período. Inclui ajustes diretos (proposta única).', sr.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>Concorrente</th><th class="r">Propostas</th><th class="r">Adjudicações</th><th class="r">Taxa de sucesso</th></tr></thead><tbody>${sr.map(x=>`<tr><td><a href="javascript:openFicha('${x.id}')" style="font-weight:600;text-decoration:none">${kNm(x.id)}</a></td><td class="r">${x.p}</td><td class="r">${x.w}</td><td class="r"><b>${pctf(x.r)}</b></td></tr>`).join('')}</tbody></table></div>`:emptyA,'span2')}
+  </div>`;
+}
+
+/* ── B. Eficiência económica ── */
+function kB(cts){
+  const K=kCalc(cts), cmp=kCmp(cts);
+  const grp = (keyFn, lblFn) => Object.entries(cmp.reduce((m,c)=>((m[keyFn(c)]=m[keyFn(c)]||[]).push(c),m),{})).map(([k,arr])=>({k, l:lblFn(k), n:arr.length, mean:avg(arr.map(kDisc)), med:median(arr.map(kDisc)), at:arr.filter(c=>c.valor>=c.pb*0.995).length})).sort((a,b)=>b.n-a.n);
+  const gp = grp(c=>c.proc, k=>TIPOS_PROC[k]), gc = grp(cls5, k=>k+' - '+clsName(k));
+  const el = kCmp(cts.filter(kElig)); const cm = {}; el.forEach(c=>(cm[cls5(c)]=cm[cls5(c)]||[]).push(kDisc(c)));
+  const br = ['1','2','3 ou mais'].map(b=>{ const a=el.filter(c=>kBr(c)===b); return {b, n:a.length, med:a.length?median(a.map(kDisc)):null, adj:a.length?avg(a.map(c=>kDisc(c)-avg(cm[cls5(c)]))):null}; });
+  const tbl = (g,lbl) => `<div class="tbl-wrap"><table class="t"><thead><tr><th>${lbl}</th><th class="r">Contratos</th><th class="r">Desconto médio</th><th class="r">Desconto mediano</th><th class="r">Ao preço base</th><th>Amostra</th></tr></thead><tbody>${g.map(x=>`<tr><td>${esc(x.l)}</td><td class="r">${x.n}</td><td class="r">${pctf(x.mean)}</td><td class="r"><b>${pctf(x.med)}</b></td><td class="r">${x.at}</td><td>${x.n<3?'<span class="chip warn">Amostra reduzida</span>':'<span class="chip done">Suficiente</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="grid g4" style="margin-bottom:20px">
+    ${kTile(9,'Desvio médio face ao preço base', pctf(K.k9), `mediana ${pctf(K.k9m)} - ${cmp.length} contratos comparáveis`, '', 'calc')}
+    ${kTile(11,'Adjudicação ao preço base', pctf(K.k11), `a menos de 0,5% do preço base - ${K.k11ex} exatamente iguais`, '', 'calc')}
+    ${kTile(14,'Adjudicações abaixo do preço base', pctf(K.k14), 'não equivale a poupança realizada', '', 'calc')}
+    ${kTile(10,'Efeito da concorrência no preço', ppf(br[2].adj!=null&&br[0].adj!=null?br[2].adj-br[0].adj:null), '3 ou mais vs 1 proposta, ajustado ao CPV', '', 'parc')}
+  </div>
+  ${kNote('<b>Desconto não é poupança.</b> O desconto face ao preço base depende da forma como o preço base é fixado. Unidade de análise: contrato; evitar duplicar preços base em procedimentos com vários contratos ou lotes (no protótipo, cada procedimento tem um contrato).')}
+  <div class="grid g2">
+   ${cardA('Efeito da concorrência no preço (KPI 10)','Desconto mediano por escalão e desconto ajustado ao CPV (desvio face à média da respetiva categoria).', `<div class="tbl-wrap"><table class="t"><thead><tr><th>N.º de propostas</th><th class="r">Procedimentos</th><th class="r">Desconto mediano</th><th class="r">Ajustado ao CPV</th></tr></thead><tbody>${br.map(x=>`<tr><td>${x.b}</td><td class="r">${x.n}</td><td class="r">${pctf(x.med)}</td><td class="r">${ppf(x.adj)}</td></tr>`).join('')}</tbody></table></div><div class="hint">Associação estatística em amostra reduzida; não permite concluir causalidade.</div>`)}
+   ${cardA('Desconto mediano por tipo de procedimento (KPI 12)','', hbar(gp.map(x=>({label:x.l, value:Math.max(0,x.med||0), vlabel:pctf(x.med), color:SER[0], tip:`<b>${esc(x.l)}</b><br>${x.n} contratos - média ${pctf(x.mean)} - mediana ${pctf(x.med)}`})),{fmt:v=>pctf(v),axis:v=>nf1(v)+'%',lw:220}))}
+   ${cardA('Desconto por tipo de procedimento','', tbl(gp,'Tipo de procedimento'))}
+   ${cardA('Desconto por CPV (KPI 13)','Amostra mínima recomendada: 3 contratos por categoria.', tbl(gc,'CPV (classe)'))}
+  </div>`;
+}
+
+/* ── C. Concentração ── */
+function kC(cts){
+  const K=kCalc(cts), sh=kShares(cts), Y=kYearly();
+  const byCpv = Object.entries(cts.reduce((m,c)=>((m[cls5(c)]=m[cls5(c)]||[]).push(c),m),{})).map(([k,arr])=>{ const s=kShares(arr); return {k, arr, v:sumV(arr), h:kHHI(arr), top:s[0], nAdj:s.length}; }).sort((a,b)=>b.v-a.v);
+  const excl = byCpv.filter(x=>x.nAdj===1); const vEx = excl.reduce((a,x)=>a+x.v,0);
+  const dY = Y.map(x=>x.K.adjs.length);
+  return `<div class="grid g4" style="margin-bottom:20px">
+    ${kTile(15,'Concentração Top 5', pctf(K.k15), 'quota conjunta dos cinco maiores adjudicatários', '', 'calc')}
+    ${kTile(16,'Índice HHI', nf0(K.k16), `${K.k16>2500?'concentração elevada':K.k16>1500?'concentração moderada':'concentração baixa'} (referência indicativa)`, '', 'calc')}
+    ${kTile(18,'Repetição de adjudicatários', pctf(K.k18), `de ${K.adjs.length} adjudicatários com mais de uma adjudicação`, '', 'calc')}
+    ${kTile(19,'Peso de fornecedores exclusivos', pctf(K.v?vEx/K.v*100:null), `${excl.length} CPV com um único adjudicatário observado`, '', 'calc')}
+  </div>
+  <div class="grid g2">
+   ${cardA('Quota por adjudicatário (KPI 15)','Os cinco maiores estão destacados.', hbar(sh.slice(0,12).map((x,i)=>({label:SUPM[x.id].nome, value:x.s, vlabel:pctf(x.s), color:i<5?SER[3]:SER[0], tip:`<b>${kNm(x.id)}</b><br>${eur0(x.v)} - ${pctf(x.s)}`})),{fmt:v=>pctf(v),axis:v=>nf1(v)+'%',lw:210}))}
+   ${cardA('Adjudicatários distintos por ano (KPI 20)','Diversificação da carteira.', vbar(Y.map(x=>x.y),[{name:'Adjudicatários distintos',color:SER[0],values:dY}],{h:220})+`<div class="hint">${dY.slice(1).map((v,i)=>`${Y[i+1].y}: ${dY[i]?ppf((v/dY[i]-1)*100).replace(' p.p.','%'):'-'} face a ${Y[i].y}`).join(' - ')}</div>`)}
+   ${cardA('Concentração e dependência por CPV (KPI 16, 17 e 19)','HHI calculado sobre o valor adjudicado pela INCM em cada categoria.', `<div class="tbl-wrap"><table class="t"><thead><tr><th>CPV (classe)</th><th class="r">Contratos</th><th class="r">Valor</th><th class="r">Adjudicatários</th><th>Principal adjudicatário</th><th class="r">Quota</th><th class="r">HHI</th><th class="c">Nível</th></tr></thead><tbody>${byCpv.map(x=>`<tr><td>${x.k} - ${esc(clsName(x.k))}</td><td class="r">${x.arr.length}</td><td class="r num">${keur(x.v)}</td><td class="r">${x.nAdj}${x.nAdj===1?' <span class="chip warn">exclusivo</span>':''}</td><td>${kNm(x.top.id)}</td><td class="r"><b>${pctf(x.top.s)}</b></td><td class="r">${nf0(x.h)}</td><td class="c">${lt(kHHIst(x.h), 'HHI '+nf0(x.h))}</td></tr>`).join('')}</tbody></table></div><div class="hint">Peso de fornecedores exclusivos calculado apenas sobre adjudicações observadas; um único adjudicatário na INCM não significa ausência de mercado.</div>`,'span2')}
+  </div>`;
+}
+
+/* ── D. Procedimentos e riscos ── */
+function kChains(cts){ const g={}; cts.forEach(c=>{ const k=cls5(c)+'|'+c.un+'|'+c.adj; (g[k]=g[k]||[]).push(c); });
+  const out=[]; Object.values(g).forEach(arr=>{ arr.sort((a,b)=>a.data.localeCompare(b.data)); let ch=[arr[0]]; for(let i=1;i<arr.length;i++){ if(days(arr[i-1].data,arr[i].data)<=400) ch.push(arr[i]); else { if(ch.length>=2) out.push(ch); ch=[arr[i]]; } } if(ch.length>=2) out.push(ch); });
+  return out.sort((a,b)=>b.length-a.length||sumV(b)-sumV(a)); }
+function kFrac(cts){ const g={}; cts.filter(c=>['AD','ADS','CP'].includes(c.proc)&&!kMat(c)).forEach(c=>{ const k=cls5(c)+'|'+c.un; (g[k]=g[k]||[]).push(c); });
+  const out=[]; Object.values(g).forEach(arr=>{ arr.sort((a,b)=>a.data.localeCompare(b.data)); let best=null;
+    arr.forEach(c=>{ const win=arr.filter(x=>days(x.data,c.data)>=0&&days(x.data,c.data)<365); const v=sumV(win); if(win.length>=2&&(!best||v>best.v)) best={v,win,end:c}; });
+    if(best){ const t=best.end.tipo, o=t==='obras', cp=best.win.some(x=>x.proc==='CP'); const lim=limOf(cp?(o?'a19_c':'a20_1_c'):(o?'a19_d':'a20_1_d'),t,best.end.data);
+      out.push({...best, lim, ref:cp?'consulta prévia':'ajuste direto', st: best.v>lim?'o':best.v>=lim*.75?'y':'ok'}); } });
+  return out.sort((a,b)=>RANK[b.st]-RANK[a.st]||b.v-a.v); }
+function kD(cts){
+  const K=kCalc(cts), ys=kYears();
+  const adC = Object.entries(cts.reduce((m,c)=>{ const k=cls5(c); m[k]=m[k]||{n:0,ad:0}; m[k].n++; if(kIsAD(c)) m[k].ad++; return m; },{})).filter(([k,x])=>x.ad).sort((a,b)=>b[1].ad-a[1].ad);
+  const matC = [...new Set(cts.filter(kMat).map(cls5))];
+  const bands = [[0,50,'< 50%'],[50,80,'50-80%'],[80,90,'80-90%'],[90,95,'90-95%'],[95,100,'95-100%'],[100,1e9,'≥ 100%']];
+  const ut = cts.map(c=>({c,u:kUtil(c)})).filter(x=>x.u!=null);
+  const near = ut.filter(x=>x.u>=90).sort((a,b)=>b.u-a.u);
+  const ch = kChains(cts), fr = kFrac(cts).filter(x=>x.st!=='ok');
+  const mod = cts.filter(kHasMod).map(c=>{ const dv=c.alt.filter(a=>a[0]==='MOC'||a[0]==='COMP').reduce((a,x)=>a+x[1],0); return {c, dv, pc:dv/c.valor*100}; }).sort((a,b)=>b.pc-a.pc);
+  const aqC = Object.entries(cts.reduce((m,c)=>{ const k=cls5(c); m[k]=m[k]||{n:0,aq:0,v:0,vaq:0}; m[k].n++; m[k].v+=c.valor; if(c.proc==='AQ'){ m[k].aq++; m[k].vaq+=c.valor; } return m; },{})).filter(([k,x])=>x.aq||AQS.some(a=>a.cpv.some(p=>k.startsWith(p)||p.startsWith(k))));
+  return `<div class="grid g4" style="margin-bottom:20px">
+    ${kTile(21,'Peso dos ajustes diretos', pctf(K.k21n), `${K.nAD} contratos - ${pctf(K.k21v)} do valor`, '', 'calc')}
+    ${kTile(22,'Fundamentações materiais/urgência', pctf(K.k22), `dos contratos - ${matC.length} CPV com recurso`, '', 'calc')}
+    ${kTile(26,'Contratos modificados', pctf(K.k26), `com MOC - desvio médio após MOC/complementares ${pctf(avg(mod.map(x=>x.pc)))}`, '', 'calc')}
+    ${kTile(28,'Peso dos acordos-quadro', pctf(K.k28n), `dos contratos - ${pctf(K.k28v)} do valor`, '', 'calc')}
+  </div>
+  <div class="grid g2">
+   ${cardA('Ajustes diretos por categoria (KPI 21)','N.º de ajustes diretos e peso na categoria.', hbar(adC.slice(0,10).map(([k,x])=>({label:clsName(k), value:x.ad, vlabel:`${x.ad} (${pctf(x.ad/x.n*100)})`, color:SER[1]})),{lw:220}))}
+   ${cardA('Recorrência de fundamentações materiais (KPI 22)','Contratos com critério material ou urgência, por CPV e ano.', matC.length?`<div class="tbl-wrap"><table class="t hm"><thead><tr><th>CPV</th>${ys.map(y=>`<th class="c">${y}</th>`).join('')}<th>Fundamentos</th></tr></thead><tbody>${matC.map(k=>{ const a=cts.filter(c=>cls5(c)===k&&kMat(c)); return `<tr><td class="l">${esc(clsName(k))}</td>${ys.map(y=>{ const n=a.filter(c=>yr(c.data)===y).length; return `<td style="background:${n?`rgba(249,115,22,${.15+.25*n})`:'#fff'};font-weight:700">${n||''}</td>`; }).join('')}<td class="l" style="font-size:11.5px">${[...new Set(a.map(c=>FUND[c.fund].art))].join('; ')}</td></tr>`; }).join('')}</tbody></table></div>`:'<div class="muted">Sem contratos com critério material ou urgência.</div>')}
+   ${cardA('Proximidade de limiares (KPI 23)','Preço base em % do limite do regime aplicável (CCP, por tipo, fundamento e data).', vbar(bands.map(b=>b[2]),[{name:'Contratos',color:SER[0],values:bands.map(b=>ut.filter(x=>x.u>=b[0]&&x.u<b[1]).length)}],{h:210})+(near.length?`<div class="hint">≥ 90% do limite: ${near.slice(0,6).map(x=>`${esc(x.c.objeto)} (${pctf(x.u)})`).join(' - ')}${near.length>6?` e mais ${near.length-6}`:''}</div>`:''))}
+   ${cardA('Peso dos acordos-quadro por categoria (KPI 28)','Categorias com AQ aplicável ou utilizado.', aqC.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>CPV</th><th class="r">Contratos</th><th class="r">Ao abrigo do AQ</th><th class="r">% valor em AQ</th></tr></thead><tbody>${aqC.map(([k,x])=>`<tr><td>${esc(clsName(k))}</td><td class="r">${x.n}</td><td class="r">${x.aq}</td><td class="r">${pctf(x.v?x.vaq/x.v*100:0)}</td></tr>`).join('')}</tbody></table></div><div class="hint">A comparação de preços dentro e fora do AQ exige detalhe técnico (unidades, especificações): ver rotina 12.</div>`:emptyA)}
+   ${cardA('Sucessividade contratual (KPI 24)','Mesmo CPV, mesma unidade e mesmo adjudicatário, com intervalos ≤ 400 dias. Requer validação do objeto e da necessidade.', ch.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>Sequência</th><th>Adjudicatário</th><th class="r">Contratos</th><th class="r">Valor</th><th>Período</th></tr></thead><tbody>${ch.map(a=>`<tr><td>${esc(clsName(cls5(a[0])))}<div class="muted" style="font-size:11.5px">${UNIDADES[a[0].un]} - ${[...new Set(a.map(c=>TIPOS_PROC[c.proc]))].join(', ')}</div></td><td>${kNm(a[0].adj)}</td><td class="r">${a.length>=3?`<span class="pill o" style="padding:2px 8px">${a.length}</span>`:a.length}</td><td class="r num">${keur(sumV(a))}</td><td>${fdate(a[0].data)} - ${fdate(a[a.length-1].data)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted">Sem sequências identificadas.</div>','span2')}
+   ${cardA('Potencial fracionamento (KPI 25)','Ajustes diretos e consultas prévias (critério do valor) com o mesmo CPV e unidade em janelas de 12 meses, face ao limite do procedimento mais exigente usado. Requer planeamento e dados internos.', fr.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th class="c">Nível</th><th>Grupo</th><th class="r">Contratos</th><th class="r">Acumulado 12 m</th><th class="r">Limite (${'ref.'})</th><th>Contratos agregados</th></tr></thead><tbody>${fr.map(x=>`<tr><td class="c">${lt(x.st)}</td><td>${esc(clsName(cls5(x.end)))}<div class="muted" style="font-size:11.5px">${UNIDADES[x.end.un]}</div></td><td class="r">${x.win.length}</td><td class="r num"><b>${eur0(x.v)}</b></td><td class="r num">${eur0(x.lim)} <span class="muted">(${x.ref})</span></td><td style="font-size:11.5px">${x.win.map(c=>`${fdate(c.data)} - ${esc(c.objeto)} (${eur0(c.valor)})`).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted">Sem agregações acima de 75% do limite.</div>','span2')}
+   ${cardA('Contratos modificados e desvio após modificação (KPI 26 e 27)','(Preço após modificação − preço inicial) ÷ preço inicial, considerando MOC e trabalhos/serviços complementares.', mod.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>Contrato</th><th>Adjudicatário</th><th>Tipo</th><th class="r">Preço inicial</th><th class="r">Δ preço</th><th class="r">Desvio</th></tr></thead><tbody>${mod.map(x=>`<tr><td>${esc(x.c.objeto)}<div class="muted" style="font-size:11.5px">${fdate(x.c.data)} - ${TIPOS_PROC[x.c.proc]}</div></td><td>${kNm(x.c.adj)}</td><td>${[...new Set(x.c.alt.filter(a=>a[0]==='MOC'||a[0]==='COMP').map(a=>a[0]==='MOC'?'MOC':'Complementares'))].join(', ')}</td><td class="r num">${eur0(x.c.valor)}</td><td class="r num">${eur0(x.dv)}</td><td class="r"><b>${pctf(x.pc)}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="muted">Sem contratos modificados.</div>','span2')}
+  </div>`;
+}
+
+/* ── E. Eficiência operacional ── */
+function kE(cts){
+  const K=kCalc(cts), sim=cts.map(c=>({c,...kSim(c)}));
+  const byP = [...new Set(cts.map(c=>c.proc))].map(p=>{ const a=sim.filter(x=>x.c.proc===p); return {p, n:a.length, a2c:median(a.map(x=>x.a2c)), c2p:median(a.map(x=>x.c2p))}; }).sort((a,b)=>b.n-a.n);
+  const byT = Object.keys(TIPOS_CONTRATO).map(t=>{ const a=cts.filter(c=>c.tipo===t); return {t, n:a.length, med:a.length?median(a.map(c=>c.prazo)):null, mean:a.length?avg(a.map(c=>c.prazo)):null, ext:a.length?a.filter(c=>c.prazoReal>c.prazo).length/a.length*100:null, dext:a.filter(c=>c.prazoReal>c.prazo).length?avg(a.filter(c=>c.prazoReal>c.prazo).map(c=>(c.prazoReal/c.prazo-1)*100)):null}; }).filter(x=>x.n);
+  const bnd = [[0,8,'≤ 7 dias'],[8,15,'8-14'],[15,22,'15-21'],[22,31,'22-30'],[31,999,'> 30']];
+  return `<div class="grid g4" style="margin-bottom:20px">
+    ${kTile(29,'Adjudicação até celebração', nf0(median(sim.map(x=>x.a2c)))+' dias', 'mediana - datas simuladas', '', 'ilus')}
+    ${kTile(30,'Celebração até publicação', nf0(median(sim.map(x=>x.c2p)))+' dias', 'mediana - datas simuladas', '', 'ilus')}
+    ${kTile(31,'Prazo contratual médio', nf0(K.k31)+' dias', 'mediana de todos os contratos - ver por tipo', '', 'calc')}
+    ${kTile(32,'Modificações de prazo', pctf(K.k32), 'contratos com prazo executado superior ao inicial', '', 'calc')}
+  </div>
+  ${kNote('<b>KPI 29 e 30 ilustrativos.</b> A base do protótipo não tem as datas de adjudicação, celebração e publicação; os valores são simulados para mostrar o formato da análise. Em produção calculam-se a partir de Data_Adjudicacao, Data_Celebracao e Data_Publicacao do BaseGov, após validação das datas.')}
+  <div class="grid g2">
+   ${cardA('Prazos de tramitação por tipo de procedimento (ilustrativo)','Medianas em dias.', vbar(byP.map(x=>TIPOS_PROC[x.p].replace('Contrato ao abrigo de ','')),[{name:'Adjudicação → celebração',color:SER[0],values:byP.map(x=>x.a2c)},{name:'Celebração → publicação',color:SER[1],values:byP.map(x=>x.c2p)}],{fmt:v=>nf0(v),h:230})+`<div class="legend"><span><i style="background:var(--s1)"></i>Adjudicação → celebração</span><span><i style="background:var(--s2)"></i>Celebração → publicação</span></div>`)}
+   ${cardA('Distribuição celebração → publicação (ilustrativo)','N.º de contratos por intervalo.', vbar(bnd.map(b=>b[2]),[{name:'Contratos',color:SER[1],values:bnd.map(b=>sim.filter(x=>x.c2p>=b[0]&&x.c2p<b[1]).length)}],{h:230}))}
+   ${cardA('Prazo contratual e modificações de prazo por tipo de contrato (KPI 31 e 32)','', `<div class="tbl-wrap"><table class="t"><thead><tr><th>Tipo de contrato</th><th class="r">Contratos</th><th class="r">Prazo mediano</th><th class="r">Prazo médio</th><th class="r">Com prazo alargado</th><th class="r">Alargamento médio</th></tr></thead><tbody>${byT.map(x=>`<tr><td>${TIPOS_CONTRATO[x.t]}</td><td class="r">${x.n}</td><td class="r">${nf0(x.med)} dias</td><td class="r">${nf0(x.mean)} dias</td><td class="r">${pctf(x.ext)}</td><td class="r">${pctf(x.dext)}</td></tr>`).join('')}</tbody></table></div><div class="hint">Alargamento inclui prorrogações previstas no contrato, MOC com efeito no prazo e incumprimento.</div>`)}
+   ${cardA('Critérios ambientais (KPI 33)','', `<div class="empty" style="padding:24px">${kStB('ind')}<p style="margin:10px 0 0">Requer o cruzamento de anúncios e peças do procedimento com os contratos. A base do protótipo não tem esta informação.</p></div>`)}
+  </div>`;
+}
+
+/* ── Catálogo ── */
+function kCat(cts){
+  const K=kCalc(cts), ry=kRefY(), KR=kCalc(kBase().filter(c=>yr(c.data)===ry), ry), sim=cts.map(kSim);
+  const byCpv = Object.values(cts.reduce((m,c)=>((m[cls5(c)]=m[cls5(c)]||[]).push(c),m),{}));
+  const el=kCmp(cts.filter(kElig));
+  const C = [
+   ['A',1,'Intensidade concorrencial','N.º de propostas ÷ n.º de procedimentos elegíveis','Parcial: validar N_Concorrentes e consolidar por procedimento.','calc',nf1(K.k1)+' propostas'],
+   ['A',2,'Taxa de procedimentos com concorrência efetiva','Procedimentos com ≥ 2 propostas ÷ elegíveis','Parcial; distinguir ausência de dados de zero.','calc',pctf(K.k2)],
+   ['A',3,'Taxa de concorrente único','Procedimentos com 1 proposta ÷ elegíveis','Parcial.','calc',pctf(K.k3)],
+   ['A',4,'Penetração de novos concorrentes','Concorrentes que participam pela primeira vez ÷ concorrentes distintos','Exige lista nominal de propostas e histórico anterior.','calc',pctf(KR.k4)+' ('+ry+')'],
+   ['A',5,'Penetração de novos adjudicatários','Adjudicatários sem histórico anterior ÷ adjudicatários distintos','Exige histórico plurianual e normalização de NIF.','calc',pctf(KR.k5)+' ('+ry+')'],
+   ['A',6,'Renovação de adjudicatários','Novos adjudicatários ÷ adjudicatários distintos','Mesma base do KPI 5; evitar duplicação na gestão.','calc',KR.newA.length+' de '+KR.adjs.length+' ('+ry+')'],
+   ['A',7,'Taxa de sucesso por concorrente','Procedimentos ganhos ÷ procedimentos com proposta','Exige histórico de concorrentes por procedimento/lote.','calc','por operador (bloco A)'],
+   ['A',8,'Concentração Top 5','Valor dos cinco maiores ÷ valor total','Calculável após normalização de fornecedores.','calc',pctf(K.k15)],
+   ['B',9,'Desvio médio face ao preço base','Média de (preço base − preço contratual) ÷ preço base','Ressalvas sobre lotes e preços base repetidos.','calc',pctf(K.k9)],
+   ['B',10,'Efeito da concorrência no preço','Desconto por escalão de n.º de concorrentes, controlando CPV e dimensão','Parcial; não inferir causalidade.','parc','3+ vs 1: '+ppf(K.d3!=null&&K.d1!=null?K.d3-K.d1:null)],
+   ['B',11,'Adjudicação ao preço base','Contratos com preço contratual = preço base ÷ comparáveis','Calculável.','calc',pctf(K.k11)+' (± 0,5%)'],
+   ['B',12,'Desconto por tipo de procedimento','Média ou mediana por modalidade','Comparabilidade controlada.','calc','por modalidade (bloco B)'],
+   ['B',13,'Desconto por CPV','Média ou mediana por categoria','Amostras mínimas.','calc','por CPV (bloco B)'],
+   ['B',14,'Adjudicações abaixo do preço base','Contratos abaixo do preço base ÷ comparáveis','Não equiparar a poupança realizada.','calc',pctf(K.k14)],
+   ['C',15,'Concentração Top 5 por valor','Quota conjunta dos cinco maiores','Calculável (igual ao KPI 8).','calc',pctf(K.k15)],
+   ['C',16,'Índice HHI','Soma dos quadrados das quotas (%)','Não mede quota do mercado total.','calc',nf0(K.k16)],
+   ['C',17,'Dependência por CPV','Quota do principal adjudicatário por CPV','Calculável.','calc','mediana '+pctf(median(byCpv.map(a=>kShares(a)[0].s)))],
+   ['C',18,'Repetição de adjudicatários','Adjudicatários com > 1 adjudicação ÷ total','Calculável.','calc',pctf(K.k18)],
+   ['C',19,'Peso de fornecedores exclusivos','Valor em CPV com um único adjudicatário ÷ total','Apenas sobre adjudicações observadas.','calc',pctf(K.v?sumV(byCpv.filter(a=>kShares(a).length===1).flat())/K.v*100:null)],
+   ['C',20,'Diversificação da carteira','Variação do n.º de adjudicatários distintos por período','Exige séries temporais comparáveis.','calc','série anual (bloco C)'],
+   ['D',21,'Peso dos ajustes diretos','N.º e valor de AD ÷ totais','Calculável.','calc',pctf(K.k21n)+' n.º - '+pctf(K.k21v)+' valor'],
+   ['D',22,'Recorrência de fundamentações materiais','Frequência de fundamentos por CPV e período','Classificação do texto legal.','calc',pctf(K.k22)],
+   ['D',23,'Proximidade de limiares','Contratos em bandas próximas dos limites','Parametrização jurídica por tipo, fundamento e data.','calc',cts.filter(c=>(kUtil(c)||0)>=90).length+' contratos ≥ 90%'],
+   ['D',24,'Sucessividade contratual','Sequências de contratações semelhantes','Parcial; validar objeto e necessidade.','parc',kChains(cts).length+' sequências'],
+   ['D',25,'Potencial fracionamento','Necessidades agregáveis e valor acumulado','Parcial; requer planeamento e dados internos.','parc',kFrac(cts).filter(x=>x.st==='o').length+' grupos acima do limite'],
+   ['D',26,'Taxa de contratos modificados','Contratos com ≥ 1 MOC ÷ elegíveis','Janela de observação importa.','calc',pctf(K.k26)],
+   ['D',27,'Desvio após MOC','(Preço após modificação − inicial) ÷ inicial','Modificações com valores válidos.','calc',pctf(avg(cts.filter(kHasMod).map(c=>c.alt.filter(a=>a[0]==='MOC'||a[0]==='COMP').reduce((a,x)=>a+x[1],0)/c.valor*100)))],
+   ['D',28,'Peso dos acordos-quadro','Contratos e valor em AQ ÷ totais','Comparação de preços requer detalhe técnico.','calc',pctf(K.k28n)+' n.º - '+pctf(K.k28v)+' valor'],
+   ['E',29,'Adjudicação até celebração','Dias entre adjudicação e celebração','Após validação de datas.','ilus',nf0(median(sim.map(x=>x.a2c)))+' dias'],
+   ['E',30,'Celebração até publicação','Dias entre celebração e publicação','Calculável.','ilus',nf0(median(sim.map(x=>x.c2p)))+' dias'],
+   ['E',31,'Prazo contratual médio','Média ou mediana de Prazo_Dias','Segmentar por tipo de contrato.','calc',nf0(K.k31)+' dias (mediana)'],
+   ['E',32,'Modificações de prazo','Contratos com alteração de prazo ÷ elegíveis','Parcial; comparar prazo inicial e novo.','calc',pctf(K.k32)],
+   ['E',33,'Critérios ambientais','Procedimentos com critérios ambientais ÷ elegíveis','Parcial; cruzar anúncios e contratos.','ind','-']];
+  const PRIO = [1,5,3,10,16,11,21,26];
+  const RULES = [
+   ['Unidade de análise: procedimento ou procedimento-lote para concorrência; contrato para valor e execução.','No protótipo cada procedimento corresponde a um contrato, sem lotes; não há duplicação de preços base.'],
+   ['N_Concorrentes = 0 pode representar campo vazio: classificar como desconhecido até validação.','A base do protótipo tem a lista nominal de propostas; não há registos a zero.'],
+   ['Normalizar adjudicatários pelo NIF e tratar variantes de designação e NIF em falta.','Operadores identificados por código único com NIF; em produção, normalização prévia obrigatória.'],
+   ['Separar desconto face ao preço base de poupança financeira efetiva.','O bloco B fala sempre em desconto, nunca em poupança.'],
+   ['Analisar por CPV, dimensão e modalidade; reportar amostras pequenas.','Tabelas por CPV assinalam categorias com menos de 3 contratos.'],
+   ['Para penetração e conversão, obter da plataforma participantes, propostas e lotes, incluindo não adjudicatários.','Calculado com os convidados e propostas da base ilustrativa; 2024 tratado como ano-base.']];
+  return `<div class="grid g4" style="margin-bottom:20px">${kpA('Contratos no âmbito',K.n,keur(K.v)+' adjudicados')}${kpA('Procedimentos elegíveis p/ concorrência',K.nEl,'consulta prévia, concursos e AQ com convite','var(--s2)')}${kpA('KPI calculados',C.filter(x=>x[5]==='calc'||x[5]==='parc').length+' de 33',C.filter(x=>x[5]==='parc').length+' parciais','var(--st-ok)')}${kpA('Ilustrativos / indisponíveis',C.filter(x=>x[5]==='ilus').length+' / '+C.filter(x=>x[5]==='ind').length,'dependem de dados não disponíveis','var(--st-o-fill)')}</div>
+  ${cardA('Catálogo de KPI','Valores calculados com os filtros atuais. ★ indicadores prioritários para a DCS.', `<div class="tbl-wrap"><table class="t"><thead><tr><th>Bloco</th><th>KPI</th><th>Definição / cálculo</th><th>Disponibilidade e ressalvas (proposta)</th><th>Protótipo</th><th class="r">Valor</th></tr></thead><tbody>${C.map(x=>`<tr><td class="c"><b>${x[0]}</b></td><td><b style="font-weight:600">${x[1]}. ${esc(x[2])}</b>${PRIO.includes(x[1])?' <span style="color:var(--c-accent)" data-tip="Indicador prioritário para a DCS">★</span>':''}</td><td style="font-size:12.5px">${esc(x[3])}</td><td style="font-size:12.5px" class="muted">${esc(x[4])}</td><td>${kStB(x[5])}</td><td class="r"><b>${x[6]}</b></td></tr>`).join('')}</tbody></table></div>`)}
+  <div class="grid g2">
+   ${cardA('Universo de referência','', `<p style="margin:0 0 8px;font-size:13px">A proposta usa a extração <span class="mono">basegov_INCM_2026.xlsx</span> (18/11/2026): 158 contratos e 17,8 M€, incluindo 100 ajustes diretos, 13 consultas prévias, 31 concursos públicos, 3 concursos limitados e 11 contratos ao abrigo de acordos-quadro, além de 42 anúncios e 4 modificações.</p><p style="margin:0;font-size:13px">Trata-se de contratos publicados, não necessariamente de todos os procedimentos iniciados. Este protótipo usa uma base ilustrativa de ${CT.length} contratos (2024-2026) para demonstrar o cálculo; os valores não correspondem à realidade da INCM.</p>`)}
+   ${cardA('Regras de qualidade e interpretação','Como cada regra da proposta é aplicada no protótipo.', `<div class="tbl-wrap"><table class="t"><thead><tr><th>Regra</th><th>Aplicação no protótipo</th></tr></thead><tbody>${RULES.map(r=>`<tr><td style="font-size:12.5px">${r[0]}</td><td style="font-size:12.5px" class="muted">${r[1]}</td></tr>`).join('')}</tbody></table></div>`)}
+  </div>`;
+}
+
 /* ════════════════ CHAT INCM ⇄ KPMG ════════════════ */
 const LSC = 'incm-chat-v3';
 let CHAT = (()=>{ try{ const s=JSON.parse(localStorage.getItem(LSC)||'null'); if(s&&typeof s==='object') return s; }catch(e){} return JSON.parse(JSON.stringify(CHAT_SEED)); })();
