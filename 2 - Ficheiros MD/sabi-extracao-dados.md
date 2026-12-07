@@ -245,3 +245,20 @@ O Codespace tem 8 GB de RAM, partilhados por todas as janelas do VS Code, pelas 
 - Detalhe, erros e propostas em `resultados/2026-12-04_sabi-revisao/resumo.md`.
 - Corte alargado a contratos a partir de 20 000 € (04/12): mais 4 153 ativas (`_20261128_p04`); base com 35 646 empresas, 35 480 ativas. As convidadas uma vez em contratos abaixo de 20 000 € ficam de fora.
 - Workflow "Portal BASE (semanal)": o secret de Actions `SUPABASE_DB_URL` existe desde 01/12/2026 (criado depois da execução de 30/11, que por isso saltou a carga). Execução manual de 04/12 confirmada: descarregou, tratou, carregou no Supabase (3 878 contratos), atualizou a cache e gravou os resultados no repositório, em 11 minutos. A carga semanal passa a ser automática.
+
+### Empresas de consultoria ativas (07/12/2026)
+
+Pesquisa: Portugal, Ativa e CAE Rev. 3 só primário (`contar-cae.js` conta, `exportar-cae.js` exporta; passo `passoCAE` em `lib-sabi.js`).
+
+| CAE | Atividade | Ativas no SABI | Situação |
+| --- | --- | ---: | --- |
+| 70220 | Outras atividades de consultoria para os negócios e a gestão | 16 469 | Por exportar: acima do tamanho seguro de uma exportação, precisa de corte |
+| 69200 | Contabilidade e auditoria; consultoria fiscal | 9 664 | Por exportar: a decidir |
+| 62020 | Consultoria em informática | 5 599 | Exportado (`_20261128_p06`) |
+| 74900 | Outras atividades de consultoria, científicas, técnicas e similares | 3 545 | Exportado (`_20261128_p06`) |
+| 71120 | Engenharia e técnicas afins | 6 215 | Exportado (`_20261128_p07`) |
+| 70210 | Relações públicas e comunicação | 513 | Exportado (`_20261128_p07`) |
+| 73200 | Estudos de mercado e sondagens | 189 | Exportado (`_20261128_p07`) |
+
+- Duas exportações de 9 144 e 6 917 empresas, ambas aceites. Base no Supabase com 49 756 empresas, 49 590 ativas. Cache atualizada.
+- Os ficheiros têm de terminar em `_pNN` para o `carregar.py` os reconhecer.

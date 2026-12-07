@@ -154,3 +154,21 @@ function lerBaseSupabase() {
 }
 
 module.exports = { lerBaseSupabase,  clicarOK, log, espera, ligar, inicio, novaPesquisa, estrategia, total, passoPortugal, passoAtiva, passoVolume, passoAtualizados, passoNIFs, booleana, lerBase };
+
+// CAE Rev. 3, só códigos primários: seleciona uma lista de códigos (ex.: ['70220','62020'])
+async function passoCAE(s, codigos) {
+  const page = s.page, P = '#ContentContainer1_ctl00_Content_';
+  await page.locator('text="Indústria"').first().click(); await espera(page, 1200);
+  await page.locator('text="Classificações indústria"').first().click(); await espera(page, 6000);
+  await page.selectOption(P + 'mySelect', { label: 'CAE Rev. 3' }).catch(() => {}); await espera(page, 3000);
+  await page.locator(P + 'CodeType_Input_Primary').check(); await espera(page, 1500);
+  for (const c of codigos) {
+    await page.fill(P + 'm_ExpandableSearchBar_FreeTextEdit', c);
+    await page.locator(P + 'm_ExpandableSearchBar_Find').click(); await espera(page, 6000);
+    const ok = await page.evaluate(c => { const i = [...document.querySelectorAll('img[onclick*="AddRemoveSelection"]')].find(e => e.getAttribute('onclick').includes(`'${c}'`) && /check_off/.test(e.src)); if (!i) return false; i.click(); return true; }, c);
+    if (!ok) throw new Error('CAE não encontrado: ' + c);
+    await espera(page, 1500);
+  }
+  await clicarOK(page, 1390, 600); await espera(page, 9000);
+}
+module.exports.passoCAE = passoCAE;
