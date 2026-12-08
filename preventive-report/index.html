@@ -2853,7 +2853,27 @@ const kIsAD = c => c.proc==='AD' || c.proc==='ADS';
 const kMat = c => !!(FUND[c.fund]?.mat || FUND[c.fund]?.urg);
 const kHasMOC = c => c.alt.some(a=>a[0]==='MOC');
 const kHasMod = c => c.alt.some(a=>a[0]==='MOC'||a[0]==='COMP');
-const kBr = c => c.prop.length>=3 ? '3 ou mais' : c.prop.length===2 ? '2' : '1';
+/* ── Unidades de análise (regras de qualidade da proposta) ──
+   Regra 1: concorrência por procedimento; desconto por procedimento quando os contratos repetem o preço base
+            (contratos de lotes com preço base próprio ficam separados).
+   Regra 2: sem lista de concorrentes e sem n.º de propostas, o n.º de propostas é desconhecido: fica de fora, não conta como 1.
+   Regra 5: dimensão pelo preço base. */
+const kPid = c => c.pid || c.id;
+const kNP = c => c.nProp !== undefined ? c.nProp : ((c.prop||[]).length || null);
+const kPK = c => c.propK || c.prop || [];
+const DIMS = [[0,20000,'< 20 mil €'],[20000,75000,'20 a 75 mil €'],[75000,221000,'75 a 221 mil €'],[221000,Infinity,'221 mil € ou mais']];
+const kDim = pb => { const d=DIMS.find(x=>pb>=x[0]&&pb<x[1]); return d ? d[2] : '-'; };
+const kGroup = (arr,f) => { const g=new Map(); arr.forEach(c=>{ const k=f(c); let a=g.get(k); if(!a) g.set(k,a=[]); a.push(c); }); return g; };
+function kProcs(arr){ return [...kGroup(arr,kPid).values()].map(cs=>{ const lst=new Set(cs.flatMap(kPK)), ns=cs.map(kNP).filter(v=>v!=null);
+  const n = ns.length ? Math.max(lst.size, ...ns) : (lst.size || null);
+  return {id:kPid(cs[0]), c:cs[0], cs, proc:cs[0].proc, cpv:cs[0].cpv, data:cs[0].data, n, bid:[...lst], adjs:[...new Set(cs.map(c=>c.adj))]}; }); }
+function kUnits(arr){ const nP=new Map(kProcs(arr).map(p=>[p.id,p.n])), out=[];
+  kGroup(arr,kPid).forEach((cs,k)=>{ const n=nP.get(k); if(cs.length>1 && cs[0].pb>0 && cs.every(c=>c.pb===cs[0].pb)) out.push({...cs[0], valor:sumV(cs), n, nC:cs.length}); else cs.forEach(c=>out.push({...c, n, nC:1})); });
+  return out; }
+const kBr = u => u.n==null ? null : u.n>=3 ? '3 ou mais' : u.n===2 ? '2' : '1';
+/* KPI 10: desvio do desconto face à média da mesma classe CPV e do mesmo escalão de dimensão (células com 2 ou mais) */
+function kAdj(units){ const cell=kGroup(units,u=>cls5(u)+'|'+kDim(u.pb)), m=new Map(); cell.forEach((a,k)=>{ if(a.length>=2) m.set(k,avg(a.map(kDisc))); });
+  return units.filter(u=>m.has(cls5(u)+'|'+kDim(u.pb))).map(u=>({u, adj:kDisc(u)-m.get(cls5(u)+'|'+kDim(u.pb))})); }
 const cls5 = c => c.cpv.slice(0,5);
 const clsName = k => { const c=CPV.find(x=>x[0].startsWith(k)); return c ? c[1] : k; };
 const nf1 = v => v==null||!isFinite(v) ? '-' : v.toLocaleString('pt-PT',{maximumFractionDigits:1});
@@ -2872,22 +2892,27 @@ const kRefY = () => kYears()[kYears().length-1];
 const kHistBefore = y => CT.filter(c=>c.data < y+'-01-01');
 
 function kCalc(cts, y){
-  const el=cts.filter(kElig), cmp=kCmp(cts), hist=y?kHistBefore(y):[];
+  const P=kProcs(cts.filter(kElig)), PK=P.filter(p=>p.n!=null), U=kUnits(cts), cmp=kCmp(U), hist=y?kHistBefore(y):[];
   const adjs=[...new Set(cts.map(c=>c.adj))], histA=new Set(hist.map(c=>c.adj));
-  const bid=[...new Set(cts.flatMap(c=>c.prop))], histB=new Set(hist.flatMap(c=>c.prop));
-  const db = b => { const a=kCmp(el).filter(c=>kBr(c)===b).map(kDisc); return a.length?median(a):null; };
+  const bid=[...new Set(cts.flatMap(kPK))], histB=new Set(hist.flatMap(kPK));
+  const elU=kCmp(kUnits(cts.filter(kElig))).filter(u=>u.n!=null), AJ=kAdj(elU);
+  const db = (b,f) => { const a=elU.filter(u=>kBr(u)===b).map(kDisc); return a.length?f(a):null; };
+  const da = b => { const a=AJ.filter(x=>kBr(x.u)===b).map(x=>x.adj); return a.length?avg(a):null; };
+  const ex = c => Math.abs(c.valor-c.pb)<0.005;
   const V=sumV(cts), N=cts.length, adjS=new Set(adjs), nA={}; cts.forEach(c=>nA[c.adj]=(nA[c.adj]||0)+1);
-  return {n:N, v:V, nEl:el.length, adjs, bid,
-    k1: el.length?avg(el.map(c=>c.prop.length)):null,
-    k2: el.length?el.filter(c=>c.prop.length>=2).length/el.length*100:null,
-    k3: el.length?el.filter(c=>c.prop.length===1).length/el.length*100:null,
+  return {n:N, v:V, nEl:P.length, nElK:PK.length, nUnk:P.length-PK.length, nU:U.length, nCmp:cmp.length, adjs, bid,
+    k1: PK.length?avg(PK.map(p=>p.n)):null,
+    k2: PK.length?PK.filter(p=>p.n>=2).length/PK.length*100:null,
+    k3: PK.length?PK.filter(p=>p.n===1).length/PK.length*100:null,
     newB: bid.filter(x=>!histB.has(x)), newA: adjs.filter(x=>!histA.has(x)), hasHist: hist.length>0,
     k4: hist.length&&bid.length ? bid.filter(x=>!histB.has(x)).length/bid.length*100 : null,
     k5: hist.length&&adjs.length ? adjs.filter(x=>!histA.has(x)).length/adjs.length*100 : null,
     conv: bid.length ? bid.filter(x=>adjS.has(x)).length/bid.length*100 : null,
     k9: cmp.length?avg(cmp.map(kDisc)):null, k9m: cmp.length?median(cmp.map(kDisc)):null,
-    d1: db('1'), d2: db('2'), d3: db('3 ou mais'),
-    k11: cmp.length ? cmp.filter(c=>c.valor>=c.pb*0.995).length/cmp.length*100 : null, k11ex: cmp.filter(c=>c.valor===c.pb).length,
+    d1: db('1',median), d2: db('2',median), d3: db('3 ou mais',median), m1: db('1',avg), m2: db('2',avg), m3: db('3 ou mais',avg),
+    a1: da('1'), a2: da('2'), a3: da('3 ou mais'), nAdj: AJ.length,
+    k11: cmp.length ? cmp.filter(ex).length/cmp.length*100 : null, k11ex: cmp.filter(ex).length, k11n: cmp.filter(c=>c.valor>=c.pb*0.995).length,
+    k11b: cmp.length ? cmp.filter(c=>c.valor>=c.pb*0.995).length/cmp.length*100 : null,
     k14: cmp.length ? cmp.filter(c=>c.valor<c.pb).length/cmp.length*100 : null,
     k15: kTop5(cts), k16: kHHI(cts),
     k18: adjs.length ? adjs.filter(id=>nA[id]>1).length/adjs.length*100 : null,
@@ -2938,20 +2963,20 @@ function kPrio(cts){
   const adC = {}; cts.forEach(c=>{ const k=cls5(c); adC[k]=adC[k]||{n:0,ad:0,v:0,vad:0}; adC[k].n++; adC[k].v+=c.valor; if(kIsAD(c)){ adC[k].ad++; adC[k].vad+=c.valor; } });
   const adRank = Object.entries(adC).filter(([k,x])=>x.ad>=2).sort((a,b)=>b[1].ad-a[1].ad||b[1].vad-a[1].vad);
   const byCpv = Object.entries(cts.reduce((m,c)=>((m[cls5(c)]=m[cls5(c)]||[]).push(c),m),{})).map(([k,arr])=>({k, arr, h:kHHI(arr), top:kShares(arr)[0]})).sort((a,b)=>sumV(b.arr)-sumV(a.arr));
-  const dDiff = K.d3!=null && K.d1!=null ? K.d3-K.d1 : null;
+  const dDiff = K.a3!=null && K.a1!=null ? K.a3-K.a1 : null;
   return `<div class="grid g4" style="margin-bottom:20px">
-    ${kTile(1,'Intensidade concorrencial', nf1(K.k1)+' <span style="font-size:14px;font-weight:600">propostas</span>', `média por procedimento elegível (${K.nEl} procedimentos)`, kTrend(Y,k=>nf1(k.k1)), null, 'Propostas apresentadas ÷ procedimentos elegíveis (consulta prévia, concursos e AQ com convite). Ajustes diretos e AQ com adjudicação direta excluídos.')}
+    ${kTile(1,'Intensidade concorrencial', nf1(K.k1)+' <span style="font-size:14px;font-weight:600">propostas</span>', `média por procedimento elegível (${nf0(K.nElK)} de ${nf0(K.nEl)} com n.º de propostas conhecido)`, kTrend(Y,k=>nf1(k.k1)), null, 'Propostas apresentadas ÷ procedimentos elegíveis (consulta prévia, concursos e AQ com convite), contados por procedimento. Procedimentos sem lista de concorrentes nem n.º de propostas ficam de fora (dado desconhecido).')}
     ${kTile(2,'Penetração de novos adjudicatários', pctf(KR.k5), `${KR.newA.length} de ${KR.adjs.length} adjudicatários em ${ry} sem contratos anteriores com a INCM`, kTrend(Y,k=>k.hasHist?pctf(k.k5):'base'), null, 'Adjudicatários sem adjudicações no histórico anterior ÷ adjudicatários distintos no ano. O histórico começa em 2012.')}
-    ${kTile(3,'Taxa de concorrente único', pctf(K.k3), 'procedimentos elegíveis com exatamente 1 proposta', kTrend(Y,k=>pctf(k.k3)))}
-    ${kTile(4,'Efeito da concorrência no preço', ppf(dDiff), `desconto mediano com ≥ 3 propostas (${pctf(K.d3)}) vs 1 proposta (${pctf(K.d1)})`, kTrend(Y,k=>k.d3!=null&&k.d1!=null?ppf(k.d3-k.d1):'-'), null, 'Diferença entre descontos medianos face ao preço base por escalão de concorrência. Associação, não causalidade.')}
+    ${kTile(3,'Taxa de concorrente único', pctf(K.k3), `procedimentos elegíveis com exatamente 1 proposta (${nf0(K.nUnk)} com n.º desconhecido, excluídos)`, kTrend(Y,k=>pctf(k.k3)))}
+    ${kTile(4,'Efeito da concorrência no preço', ppf(dDiff), `desconto médio com ≥ 3 propostas (${pctf(K.m3)}) vs 1 proposta (${pctf(K.m1)}); diferença ajustada ao CPV e à dimensão`, kTrend(Y,k=>k.a3!=null&&k.a1!=null?ppf(k.a3-k.a1):'-'), null, 'Diferença entre os descontos médios face ao preço base dos procedimentos com 3 ou mais propostas e com 1 proposta, depois de descontar a média da mesma classe CPV e do mesmo escalão de dimensão. Associação, não causalidade.')}
     ${kTile(5,'Concentração por adjudicatário e CPV', pctf(K.k15)+` <span style="font-size:14px;font-weight:600">Top 5</span>`, `HHI global ${nf0(K.k16)} - ${byCpv.filter(x=>x.h>2500).length} de ${byCpv.length} CPV com HHI > 2 500`, kTrend(Y,k=>pctf(k.k15)))}
-    ${kTile(6,'Adjudicações ao preço base', pctf(K.k11), `contratos a menos de 0,5% do preço base (${K.k11ex} exatamente iguais)`, kTrend(Y,k=>pctf(k.k11)))}
+    ${kTile(6,'Adjudicações ao preço base', pctf(K.k11), `${nf0(K.k11ex)} com preço contratual igual ao preço base; ${pctf(K.k11b)} a menos de 0,5%`, kTrend(Y,k=>pctf(k.k11)))}
     ${kTile(7,'Recorrência de ajustes diretos por categoria', adRank.length+' <span style="font-size:14px;font-weight:600">CPV</span>', `com ≥ 2 ajustes diretos - AD = ${pctf(K.k21n)} dos contratos`, kTrend(Y,k=>pctf(k.k21n)))}
     ${kTile(8,'Taxa de contratos modificados', pctf(K.k26), `com MOC formalizada - ${pctf(K.k26b)} incluindo complementares`, kTrend(Y,k=>pctf(k.k26)))}
   </div>
   <div class="grid g2">
    ${cardA('Concorrência efetiva por ano','Procedimentos elegíveis com ≥ 2 propostas e com proposta única.', vbar(Y.map(x=>x.y),[{name:'≥ 2 propostas',color:SER[0],values:Y.map(x=>x.K.k2||0)},{name:'Proposta única',color:SER[1],values:Y.map(x=>x.K.k3||0)}],{max:100,fmt:v=>pctf(v),axis:v=>Math.round(v)+'%',h:220})+`<div class="legend"><span><i style="background:var(--s1)"></i>≥ 2 propostas</span><span><i style="background:var(--s2)"></i>Proposta única</span></div>`)}
-   ${cardA('Desconto face ao preço base por n.º de propostas','Mediana, procedimentos elegíveis. Não inferir causalidade: o desconto depende também do CPV e da dimensão.', vbar(['1 proposta','2 propostas','3 ou mais'],[{name:'Desconto mediano',color:SER[2],values:[K.d1||0,K.d2||0,K.d3||0]}],{fmt:v=>pctf(v),axis:v=>nf1(v)+'%',h:220}))}
+   ${cardA('Desconto face ao preço base por n.º de propostas','Média por procedimento elegível com n.º de propostas conhecido. Não inferir causalidade: o desconto depende também do CPV e da dimensão (ver bloco B).', vbar(['1 proposta','2 propostas','3 ou mais'],[{name:'Desconto médio',color:SER[2],values:[K.m1||0,K.m2||0,K.m3||0]}],{fmt:v=>pctf(v),axis:v=>nf1(v)+'%',h:220}))}
    ${cardA('Novos e recorrentes adjudicatários por ano','Novo = sem contratos INCM em anos anteriores da base.', vbar(Y.map(x=>x.y),[{name:'Recorrentes',color:SER[0],values:Y.map(x=>x.K.hasHist?x.K.adjs.length-x.K.newA.length:0)},{name:'Novos',color:SER[3],values:Y.map(x=>x.K.hasHist?x.K.newA.length:0)},{name:'Ano-base',color:'#cbd5e1',values:Y.map(x=>x.K.hasHist?0:x.K.adjs.length)}],{stacked:true,h:220})+`<div class="legend"><span><i style="background:var(--s1)"></i>Recorrentes</span><span><i style="background:var(--s4)"></i>Novos</span><span><i style="background:#cbd5e1"></i>Ano-base (sem histórico)</span></div>`)}
    ${cardA('HHI por CPV (valor adjudicado)','Referência indicativa: > 1 500 moderada, > 2 500 elevada. Mede concentração das compras da INCM, não do mercado total.', hbar(byCpv.slice(0,10).map(x=>({label:clsName(x.k), value:x.h, vlabel:nf0(x.h), color:x.h>2500?'var(--st-o-fill)':x.h>1500?'var(--st-y-fill)':SER[0], tip:`<b>${esc(clsName(x.k))}</b><br>${x.arr.length} contratos - ${eur0(sumV(x.arr))}<br>Principal: ${kNm(x.top.id)} (${pctf(x.top.s)})`})),{max:10000,fmt:v=>nf0(v),lw:200,lines:[{v:1500,label:'1 500',c:'var(--st-y)'},{v:2500,label:'2 500',c:'var(--st-o)'}]}))}
    ${cardA('Ajustes diretos recorrentes por categoria','CPV (classe) com dois ou mais ajustes diretos no período.', adRank.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>CPV</th><th class="r">AD</th><th class="r">% contratos da categoria</th><th class="r">Valor AD</th></tr></thead><tbody>${adRank.map(([k,x])=>`<tr><td>${k} - ${esc(clsName(k))}</td><td class="r">${x.ad}</td><td class="r">${pctf(x.ad/x.n*100)}</td><td class="r num">${keur(x.vad)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted">Sem categorias com ajustes diretos recorrentes.</div>')}
@@ -2961,51 +2986,57 @@ function kPrio(cts){
 
 /* ── A. Concorrência ── */
 function kA(cts){
-  const K=kCalc(cts), Y=kYearly(), ry=kRefY(), KR=Y.find(x=>x.y===ry).K, el=cts.filter(kElig);
-  const hist = [1,2,3,4].map(n=>el.filter(c=>n<4?c.prop.length===n:c.prop.length>=4).length);
-  const byProc = COMPP.concat(['AQ']).map(p=>({p, arr:el.filter(c=>c.proc===p)})).filter(x=>x.arr.length);
-  const st = {}; cts.forEach(c=>c.prop.forEach(id=>{ st[id]=st[id]||{p:0,w:0}; st[id].p++; if(c.adj===id) st[id].w++; }));
+  const K=kCalc(cts), Y=kYearly(), ry=kRefY(), KR=Y.find(x=>x.y===ry).K, P=kProcs(cts.filter(kElig)), PK=P.filter(x=>x.n!=null);
+  const hist = [1,2,3,4].map(n=>PK.filter(x=>n<4?x.n===n:x.n>=4).length);
+  const byProc = COMPP.concat(['AQ']).map(p=>({p, all:P.filter(x=>x.proc===p), arr:PK.filter(x=>x.proc===p)})).filter(x=>x.all.length);
+  /* taxa de sucesso (KPI 7): por procedimento em que o operador consta da lista de concorrentes */
+  const st = {}; kProcs(cts).forEach(x=>x.bid.forEach(id=>{ st[id]=st[id]||{p:0,w:0}; st[id].p++; if(x.adjs.includes(id)) st[id].w++; }));
+  /* conversão de concorrentes por categoria (classe CPV) */
+  const cv = [...kGroup(kProcs(cts).filter(x=>x.bid.length),x=>cls5(x)).entries()].map(([k,a])=>{ const b=new Set(a.flatMap(x=>x.bid)), w=new Set(a.flatMap(x=>x.adjs)); const g=[...b].filter(x=>w.has(x)).length; return {k, n:a.length, b:b.size, g, r:b.size?g/b.size*100:null}; }).filter(x=>x.b).sort((x,y)=>y.b-x.b);
   const sr = Object.entries(st).filter(([id,x])=>x.p>=2).map(([id,x])=>({id,...x,r:x.w/x.p*100})).sort((a,b)=>b.r-a.r||b.p-a.p);
   return `<div class="grid g4" style="margin-bottom:20px">
-    ${kTile(1,'Intensidade concorrencial', nf1(K.k1), 'propostas por procedimento elegível', '', 'calc')}
+    ${kTile(1,'Intensidade concorrencial', nf1(K.k1), `propostas por procedimento elegível (${nf0(K.nElK)} com n.º conhecido)`, '', 'calc')}
     ${kTile(2,'Concorrência efetiva', pctf(K.k2), 'procedimentos elegíveis com ≥ 2 propostas', '', 'calc')}
-    ${kTile(3,'Concorrente único', pctf(K.k3), 'procedimentos elegíveis com 1 proposta', '', 'calc')}
+    ${kTile(3,'Concorrente único', pctf(K.k3), `procedimentos elegíveis com 1 proposta; ${nf0(K.nUnk)} com n.º desconhecido excluídos`, '', 'calc')}
     ${kTile(4,'Novos concorrentes', pctf(KR.k4), `${KR.newB.length} de ${KR.bid.length} concorrentes em ${ry} sem propostas anteriores`, '', 'calc')}
     ${kTile(5,'Novos adjudicatários', pctf(KR.k5), `${KR.newA.length} de ${KR.adjs.length} adjudicatários em ${ry}`, '', 'calc')}
     ${kTile(6,'Renovação de adjudicatários', nf0(KR.newA.length)+' novos', `face a ${KR.adjs.length} distintos em ${ry} - ver tendência anual abaixo`, '', 'calc')}
     ${kTile(7,'Conversão de concorrentes', pctf(K.conv), 'concorrentes do período com pelo menos uma adjudicação', '', 'calc')}
     ${kTile(8,'Concentração Top 5', pctf(K.k15), 'valor adjudicado aos cinco maiores - detalhe no bloco C', '', 'calc')}
   </div>
-  ${kNote('<b>Três conceitos de penetração.</b> Novos concorrentes (KPI 4) mede a capacidade de atrair operadores que antes não apresentavam propostas; novos adjudicatários (KPI 5) a entrada de fornecedores que antes não obtinham contratos; conversão de concorrentes a proporção de participantes que obtém pelo menos uma adjudicação. Os KPI 8 e 15 têm a mesma definição: é apresentado uma vez, no bloco C.')}
+  ${kNote('<b>Três conceitos de penetração.</b> Novos concorrentes (KPI 4) mede a capacidade de atrair operadores que antes não apresentavam propostas; novos adjudicatários (KPI 5) a entrada de fornecedores que antes não obtinham contratos; conversão de concorrentes a proporção de participantes que obtém pelo menos uma adjudicação. Os KPI 8 e 15 têm a mesma definição: é apresentado uma vez, no bloco C. A concorrência é contada por procedimento e os procedimentos com n.º de propostas desconhecido ficam de fora.')}
   <div class="grid g2">
-   ${cardA('Distribuição do n.º de propostas','Procedimentos elegíveis.', vbar(['1','2','3','4 ou mais'],[{name:'Procedimentos',color:SER[0],values:hist}],{h:220}))}
-   ${cardA('Intensidade por tipo de procedimento','', `<div class="tbl-wrap"><table class="t"><thead><tr><th>Procedimento</th><th class="r">N.º</th><th class="r">Propostas (média)</th><th class="r">≥ 2 propostas</th><th class="r">Proposta única</th></tr></thead><tbody>${byProc.map(x=>`<tr><td>${TIPOS_PROC[x.p]}</td><td class="r">${x.arr.length}</td><td class="r">${nf1(avg(x.arr.map(c=>c.prop.length)))}</td><td class="r">${pctf(x.arr.filter(c=>c.prop.length>=2).length/x.arr.length*100)}</td><td class="r">${pctf(x.arr.filter(c=>c.prop.length===1).length/x.arr.length*100)}</td></tr>`).join('')}</tbody></table></div>`)}
+   ${cardA('Distribuição do n.º de propostas',`Procedimentos elegíveis com n.º de propostas conhecido (${nf0(PK.length)} de ${nf0(P.length)}).`, vbar(['1','2','3','4 ou mais'],[{name:'Procedimentos',color:SER[0],values:hist}],{h:220}))}
+   ${cardA('Intensidade por tipo de procedimento','', `<div class="tbl-wrap"><table class="t"><thead><tr><th>Procedimento</th><th class="r">Procedimentos</th><th class="r">N.º desconhecido</th><th class="r">Propostas (média)</th><th class="r">≥ 2 propostas</th><th class="r">Proposta única</th></tr></thead><tbody>${byProc.map(x=>`<tr><td>${TIPOS_PROC[x.p]}</td><td class="r">${nf0(x.all.length)}</td><td class="r">${nf0(x.all.length-x.arr.length)}</td><td class="r">${x.arr.length?nf1(avg(x.arr.map(c=>c.n))):'-'}</td><td class="r">${x.arr.length?pctf(x.arr.filter(c=>c.n>=2).length/x.arr.length*100):'-'}</td><td class="r">${x.arr.length?pctf(x.arr.filter(c=>c.n===1).length/x.arr.length*100):'-'}</td></tr>`).join('')}</tbody></table></div>`)}
    ${cardA('Penetração e renovação por ano (KPI 4 a 6)','Um operador é novo se não aparece em contratos da INCM anteriores a 1 de janeiro do ano (histórico desde 2012).', vbar(Y.map(x=>x.y),[{name:'Novos concorrentes',color:SER[0],values:Y.map(x=>x.K.k4||0)},{name:'Novos adjudicatários',color:SER[3],values:Y.map(x=>x.K.k5||0)}],{max:100,fmt:v=>pctf(v),axis:v=>Math.round(v)+'%',h:220})+`<div class="legend"><span><i style="background:var(--s1)"></i>Novos concorrentes</span><span><i style="background:var(--s4)"></i>Novos adjudicatários</span></div>`)}
    ${cardA('Novos operadores em '+ry,'Sem participação anterior na base da INCM.', `<div class="grid g2" style="gap:12px"><div><h3>Novos concorrentes</h3>${KR.newB.length?KR.newB.map(id=>`<div style="font-size:12.5px"><a href="javascript:openFicha('${id}')">${kNm(id)}</a></div>`).join(''):'<span class="muted">-</span>'}</div><div><h3>Novos adjudicatários</h3>${KR.newA.length?KR.newA.map(id=>`<div style="font-size:12.5px"><a href="javascript:openFicha('${id}')">${kNm(id)}</a></div>`).join(''):'<span class="muted">-</span>'}</div></div>`)}
-   ${cardA('Taxa de sucesso por concorrente (KPI 7)','Operadores com ≥ 2 propostas no período. Inclui ajustes diretos (proposta única).', sr.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>Concorrente</th><th class="r">Propostas</th><th class="r">Adjudicações</th><th class="r">Taxa de sucesso</th></tr></thead><tbody>${sr.map(x=>`<tr><td><a href="javascript:openFicha('${x.id}')" style="font-weight:600;text-decoration:none">${kNm(x.id)}</a></td><td class="r">${x.p}</td><td class="r">${x.w}</td><td class="r"><b>${pctf(x.r)}</b></td></tr>`).join('')}</tbody></table></div>`:emptyA,'span2')}
+   ${cardA('Conversão de concorrentes por categoria','Por classe CPV: concorrentes distintos com pelo menos uma adjudicação ÷ concorrentes distintos (procedimentos com lista de concorrentes).', cv.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>CPV (classe)</th><th class="r">Procedimentos</th><th class="r">Concorrentes</th><th class="r">Com adjudicação</th><th class="r">Conversão</th><th>Amostra</th></tr></thead><tbody>${cv.slice(0,40).map(x=>`<tr><td>${x.k} - ${esc(clsName(x.k))}</td><td class="r">${nf0(x.n)}</td><td class="r">${nf0(x.b)}</td><td class="r">${nf0(x.g)}</td><td class="r"><b>${pctf(x.r)}</b></td><td>${x.n<3?'<span class="chip warn">Amostra reduzida</span>':'<span class="chip done">Suficiente</span>'}</td></tr>`).join('')}</tbody></table></div>${cv.length>40?`<div class="hint">Mostradas as 40 classes com mais concorrentes de ${cv.length}.</div>`:''}`:emptyA,'span2')}
+   ${cardA('Taxa de sucesso por concorrente (KPI 7)','Operadores com ≥ 2 procedimentos em que constam da lista de concorrentes. Procedimentos ganhos ÷ procedimentos com proposta.', sr.length?`<div class="tbl-wrap"><table class="t"><thead><tr><th>Concorrente</th><th class="r">Propostas</th><th class="r">Adjudicações</th><th class="r">Taxa de sucesso</th></tr></thead><tbody>${sr.map(x=>`<tr><td><a href="javascript:openFicha('${x.id}')" style="font-weight:600;text-decoration:none">${kNm(x.id)}</a></td><td class="r">${x.p}</td><td class="r">${x.w}</td><td class="r"><b>${pctf(x.r)}</b></td></tr>`).join('')}</tbody></table></div>`:emptyA,'span2')}
   </div>`;
 }
 
 /* ── B. Eficiência económica ── */
 function kB(cts){
-  const K=kCalc(cts), cmp=kCmp(cts);
+  const K=kCalc(cts), cmp=kCmp(kUnits(cts));
   const grp = (keyFn, lblFn) => Object.entries(cmp.reduce((m,c)=>((m[keyFn(c)]=m[keyFn(c)]||[]).push(c),m),{})).map(([k,arr])=>({k, l:lblFn(k), n:arr.length, mean:avg(arr.map(kDisc)), med:median(arr.map(kDisc)), at:arr.filter(c=>c.valor>=c.pb*0.995).length})).sort((a,b)=>b.n-a.n);
-  const gp = grp(c=>c.proc, k=>TIPOS_PROC[k]), gc = grp(cls5, k=>k+' - '+clsName(k));
-  const el = kCmp(cts.filter(kElig)); const cm = {}; el.forEach(c=>(cm[cls5(c)]=cm[cls5(c)]||[]).push(kDisc(c)));
-  const br = ['1','2','3 ou mais'].map(b=>{ const a=el.filter(c=>kBr(c)===b); return {b, n:a.length, med:a.length?median(a.map(kDisc)):null, adj:a.length?avg(a.map(c=>kDisc(c)-avg(cm[cls5(c)]))):null}; });
-  const tbl = (g,lbl) => `<div class="tbl-wrap"><table class="t"><thead><tr><th>${lbl}</th><th class="r">Contratos</th><th class="r">Desconto médio</th><th class="r">Desconto mediano</th><th class="r">Ao preço base</th><th>Amostra</th></tr></thead><tbody>${g.map(x=>`<tr><td>${esc(x.l)}</td><td class="r">${x.n}</td><td class="r">${pctf(x.mean)}</td><td class="r"><b>${pctf(x.med)}</b></td><td class="r">${x.at}</td><td>${x.n<3?'<span class="chip warn">Amostra reduzida</span>':'<span class="chip done">Suficiente</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+  const gp = grp(c=>c.proc, k=>TIPOS_PROC[k]), gc = grp(cls5, k=>k+' - '+clsName(k)), gd = grp(c=>kDim(c.pb), k=>k).sort((x,y)=>DIMS.findIndex(d=>d[2]===x.k)-DIMS.findIndex(d=>d[2]===y.k));
+  const el = kCmp(kUnits(cts.filter(kElig))).filter(u=>u.n!=null), AJ = kAdj(el);
+  const br = ['1','2','3 ou mais'].map(b=>{ const a=el.filter(u=>kBr(u)===b), j=AJ.filter(x=>kBr(x.u)===b); return {b, n:a.length, mean:a.length?avg(a.map(kDisc)):null, med:a.length?median(a.map(kDisc)):null, nj:j.length, adj:j.length?avg(j.map(x=>x.adj)):null}; });
+  const bd = DIMS.map(d=>d[2]).map(dm=>({dm, v:['1','2','3 ou mais'].map(b=>{ const a=el.filter(u=>kBr(u)===b && kDim(u.pb)===dm); return {n:a.length, m:a.length?avg(a.map(kDisc)):null}; })}));
+  const tbl = (g,lbl) => `<div class="tbl-wrap"><table class="t"><thead><tr><th>${lbl}</th><th class="r">Unidades</th><th class="r">Desconto médio</th><th class="r">Desconto mediano</th><th class="r">Ao preço base</th><th>Amostra</th></tr></thead><tbody>${g.map(x=>`<tr><td>${esc(x.l)}</td><td class="r">${x.n}</td><td class="r">${pctf(x.mean)}</td><td class="r"><b>${pctf(x.med)}</b></td><td class="r">${x.at}</td><td>${x.n<3?'<span class="chip warn">Amostra reduzida</span>':'<span class="chip done">Suficiente</span>'}</td></tr>`).join('')}</tbody></table></div>`;
   return `<div class="grid g4" style="margin-bottom:20px">
-    ${kTile(9,'Desvio médio face ao preço base', pctf(K.k9), `mediana ${pctf(K.k9m)} - ${cmp.length} contratos comparáveis`, '', 'calc')}
-    ${kTile(11,'Adjudicação ao preço base', pctf(K.k11), `a menos de 0,5% do preço base - ${K.k11ex} exatamente iguais`, '', 'calc')}
+    ${kTile(9,'Desvio médio face ao preço base', pctf(K.k9), `mediana ${pctf(K.k9m)} - ${nf0(cmp.length)} unidades comparáveis (preço base sem repetição)`, '', 'calc')}
+    ${kTile(11,'Adjudicação ao preço base', pctf(K.k11), `${nf0(K.k11ex)} com preço igual ao preço base - ${pctf(K.k11b)} a menos de 0,5%`, '', 'calc')}
     ${kTile(14,'Adjudicações abaixo do preço base', pctf(K.k14), 'não equivale a poupança realizada', '', 'calc')}
-    ${kTile(10,'Efeito da concorrência no preço', ppf(br[2].adj!=null&&br[0].adj!=null?br[2].adj-br[0].adj:null), '3 ou mais vs 1 proposta, ajustado ao CPV', '', 'parc')}
+    ${kTile(10,'Efeito da concorrência no preço', ppf(br[2].adj!=null&&br[0].adj!=null?br[2].adj-br[0].adj:null), '3 ou mais vs 1 proposta, desconto médio ajustado ao CPV e à dimensão', '', 'parc')}
   </div>
-  ${kNote('<b>Desconto não é poupança.</b> O desconto face ao preço base depende da forma como o preço base é fixado. Unidade de análise: contrato; evitar duplicar preços base em procedimentos com vários contratos ou lotes (os dados são os contratos publicados no Portal BASE: contratos de lotes do mesmo procedimento podem repetir o preço base).')}
+  ${kNote('<b>Desconto não é poupança.</b> O desconto face ao preço base depende da forma como o preço base é fixado. Unidade de análise: os contratos do mesmo procedimento que repetem o preço base são somados numa só unidade (o preço base conta uma vez); contratos de lotes com preço base próprio ficam separados.')}
   <div class="grid g2">
-   ${cardA('Efeito da concorrência no preço (KPI 10)','Desconto mediano por escalão e desconto ajustado ao CPV (desvio face à média da respetiva categoria).', `<div class="tbl-wrap"><table class="t"><thead><tr><th>N.º de propostas</th><th class="r">Procedimentos</th><th class="r">Desconto mediano</th><th class="r">Ajustado ao CPV</th></tr></thead><tbody>${br.map(x=>`<tr><td>${x.b}</td><td class="r">${x.n}</td><td class="r">${pctf(x.med)}</td><td class="r">${ppf(x.adj)}</td></tr>`).join('')}</tbody></table></div><div class="hint">Associação estatística em amostra reduzida; não permite concluir causalidade.</div>`)}
+   ${cardA('Efeito da concorrência no preço (KPI 10)','Desconto médio por escalão de n.º de propostas e desconto ajustado (desvio face à média da mesma classe CPV e do mesmo escalão de dimensão, em células com 2 ou mais procedimentos).', `<div class="tbl-wrap"><table class="t"><thead><tr><th>N.º de propostas</th><th class="r">Procedimentos</th><th class="r">Desconto médio</th><th class="r">Desconto mediano</th><th class="r">Ajustado ao CPV e à dimensão</th></tr></thead><tbody>${br.map(x=>`<tr><td>${x.b}</td><td class="r">${nf0(x.n)}</td><td class="r"><b>${pctf(x.mean)}</b></td><td class="r">${pctf(x.med)}</td><td class="r">${ppf(x.adj)} <span class="muted">(${nf0(x.nj)})</span></td></tr>`).join('')}</tbody></table></div><h3 style="margin:14px 0 6px">Desconto médio por dimensão e n.º de propostas</h3><div class="tbl-wrap"><table class="t"><thead><tr><th>Dimensão (preço base)</th><th class="r">1 proposta</th><th class="r">2 propostas</th><th class="r">3 ou mais</th></tr></thead><tbody>${bd.map(r=>`<tr><td>${r.dm}</td>${r.v.map(x=>`<td class="r">${x.n?pctf(x.m)+` <span class="muted">(${x.n})</span>`:'-'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="hint">Associação estatística; não permite concluir causalidade. Entre parênteses, o n.º de procedimentos. Procedimentos com n.º de propostas desconhecido ficam de fora.</div>`)}
    ${cardA('Desconto mediano por tipo de procedimento (KPI 12)','', hbar(gp.map(x=>({label:x.l, value:Math.max(0,x.med||0), vlabel:pctf(x.med), color:SER[0], tip:`<b>${esc(x.l)}</b><br>${x.n} contratos - média ${pctf(x.mean)} - mediana ${pctf(x.med)}`})),{fmt:v=>pctf(v),axis:v=>nf1(v)+'%',lw:220}))}
    ${cardA('Desconto por tipo de procedimento','', tbl(gp,'Tipo de procedimento'))}
-   ${cardA('Desconto por CPV (KPI 13)','Amostra mínima recomendada: 3 contratos por categoria.', tbl(gc,'CPV (classe)'))}
+   ${cardA('Desconto por dimensão','Escalões de preço base. Regra 5 da proposta: analisar por dimensão.', tbl(gd,'Dimensão (preço base)'))}
+   ${cardA('Desconto por CPV (KPI 13)','Amostra mínima recomendada: 3 unidades por categoria.', tbl(gc,'CPV (classe)'),'span2')}
   </div>`;
 }
 
@@ -3094,17 +3125,17 @@ function kCat(cts){
   const byCpv = Object.values(cts.reduce((m,c)=>((m[cls5(c)]=m[cls5(c)]||[]).push(c),m),{}));
   const el=kCmp(cts.filter(kElig));
   const C = [
-   ['A',1,'Intensidade concorrencial','N.º de propostas ÷ n.º de procedimentos elegíveis','Parcial: validar N_Concorrentes e consolidar por procedimento.','calc',nf1(K.k1)+' propostas'],
-   ['A',2,'Taxa de procedimentos com concorrência efetiva','Procedimentos com ≥ 2 propostas ÷ elegíveis','Parcial; distinguir ausência de dados de zero.','calc',pctf(K.k2)],
+   ['A',1,'Intensidade concorrencial','N.º de propostas ÷ n.º de procedimentos elegíveis','Parcial: validar N_Concorrentes e consolidar por procedimento.','calc',nf1(K.k1)+' propostas ('+nf0(K.nElK)+' de '+nf0(K.nEl)+' proc.)'],
+   ['A',2,'Taxa de procedimentos com concorrência efetiva','Procedimentos com ≥ 2 propostas ÷ elegíveis','Parcial; distinguir ausência de dados de zero.','calc',pctf(K.k2)+' ('+nf0(K.nUnk)+' desconhecidos excluídos)'],
    ['A',3,'Taxa de concorrente único','Procedimentos com 1 proposta ÷ elegíveis','Parcial.','calc',pctf(K.k3)],
    ['A',4,'Penetração de novos concorrentes','Concorrentes que participam pela primeira vez ÷ concorrentes distintos','Exige lista nominal de propostas e histórico anterior.','calc',pctf(KR.k4)+' ('+ry+')'],
    ['A',5,'Penetração de novos adjudicatários','Adjudicatários sem histórico anterior ÷ adjudicatários distintos','Exige histórico plurianual e normalização de NIF.','calc',pctf(KR.k5)+' ('+ry+')'],
    ['A',6,'Renovação de adjudicatários','Novos adjudicatários ÷ adjudicatários distintos','Mesma base do KPI 5; evitar duplicação na gestão.','calc',KR.newA.length+' de '+KR.adjs.length+' ('+ry+')'],
    ['A',7,'Taxa de sucesso por concorrente','Procedimentos ganhos ÷ procedimentos com proposta','Exige histórico de concorrentes por procedimento/lote.','calc','por operador (bloco A)'],
    ['A',8,'Concentração Top 5','Valor dos cinco maiores ÷ valor total','Calculável após normalização de fornecedores.','calc',pctf(K.k15)],
-   ['B',9,'Desvio médio face ao preço base','Média de (preço base − preço contratual) ÷ preço base','Ressalvas sobre lotes e preços base repetidos.','calc',pctf(K.k9)],
-   ['B',10,'Efeito da concorrência no preço','Desconto por escalão de n.º de concorrentes, controlando CPV e dimensão','Parcial; não inferir causalidade.','parc','3+ vs 1: '+ppf(K.d3!=null&&K.d1!=null?K.d3-K.d1:null)],
-   ['B',11,'Adjudicação ao preço base','Contratos com preço contratual = preço base ÷ comparáveis','Calculável.','calc',pctf(K.k11)+' (± 0,5%)'],
+   ['B',9,'Desvio médio face ao preço base','Média de (preço base − preço contratual) ÷ preço base','Ressalvas sobre lotes e preços base repetidos.','calc',pctf(K.k9)+' ('+nf0(K.nCmp)+' unidades)'],
+   ['B',10,'Efeito da concorrência no preço','Desconto por escalão de n.º de concorrentes, controlando CPV e dimensão','Parcial; não inferir causalidade.','parc','3+ vs 1: '+ppf(K.a3!=null&&K.a1!=null?K.a3-K.a1:null)+' (ajustado)'],
+   ['B',11,'Adjudicação ao preço base','Contratos com preço contratual = preço base ÷ comparáveis','Calculável.','calc',pctf(K.k11)+' ('+nf0(K.k11ex)+' contratos)'],
    ['B',12,'Desconto por tipo de procedimento','Média ou mediana por modalidade','Comparabilidade controlada.','calc','por modalidade (bloco B)'],
    ['B',13,'Desconto por CPV','Média ou mediana por categoria','Amostras mínimas.','calc','por CPV (bloco B)'],
    ['B',14,'Adjudicações abaixo do preço base','Contratos abaixo do preço base ÷ comparáveis','Não equiparar a poupança realizada.','calc',pctf(K.k14)],
@@ -3128,17 +3159,20 @@ function kCat(cts){
    ['E',32,'Modificações de prazo','Contratos com alteração de prazo ÷ elegíveis','Parcial; comparar prazo inicial e novo.','calc',pctf(K.k32)],
    ['E',33,'Critérios ambientais','Procedimentos com critérios ambientais ÷ elegíveis','Parcial; cruzar anúncios e contratos.','calc',(()=>{ const m=kAmb(cts); return pctf(m.n?m.amb/m.n*100:null)+' ('+m.amb+' contratos)'; })()]];
   const PRIO = [1,5,3,10,16,11,21,26];
+  const PE = kProcs(cts.filter(kElig)), grpP = [...kGroup(cts,kPid).values()].filter(a=>a.length>1&&a[0].pb>0&&a.every(c=>c.pb===a[0].pb)), NZ = window.KPI_NORM || {};
+  const QD = {n:cts.length, proc:new Set(cts.map(kPid)).size, rep:grpP.reduce((x,a)=>x+a.length,0), repP:grpP.length, el:PE.length, unk:PE.filter(x=>x.n==null).length, semNif:NZ.semNif||0, paraNif:NZ.paraNif||0, variantes:NZ.variantes||0};
+  const Yr = kBase().filter(c=>yr(c.data)===ry), cP = p => Yr.filter(c=>p.includes(c.proc)).length;
   const RULES = [
-   ['Unidade de análise: procedimento ou procedimento-lote para concorrência; contrato para valor e execução.','A unidade é o contrato publicado no Portal BASE. Contratos de lotes do mesmo procedimento podem repetir o preço base.'],
-   ['N_Concorrentes = 0 pode representar campo vazio: classificar como desconhecido até validação.','O Portal BASE só traz a lista de concorrentes em parte dos contratos. Quando falta, o portal conta o adjudicatário como proposta única: em 337 de 999 procedimentos elegíveis não há lista (07/12/2026), o que aumenta a taxa de concorrente único.'],
-   ['Normalizar adjudicatários pelo NIF e tratar variantes de designação e NIF em falta.','Operadores identificados pelo NIF. Os adjudicatários sem NIF (944 contratos em 07/12/2026) são identificados pelo nome, sem normalização.'],
+   ['Unidade de análise: procedimento ou procedimento-lote para concorrência; contrato para valor e execução.',`Concorrência (KPI 1 a 7 e 10) contada por procedimento: ${nf0(QD.proc)} procedimentos para ${nf0(QD.n)} contratos. No desconto, os contratos do mesmo procedimento que repetem o preço base são somados numa unidade (${nf0(QD.rep)} contratos em ${nf0(QD.repP)} procedimentos); lotes com preço base próprio ficam separados. Valor, concentração e execução por contrato.`],
+   ['N_Concorrentes = 0 pode representar campo vazio: classificar como desconhecido até validação.',`O n.º de propostas vem do n.º de propostas do Portal BASE ou, na falta, da lista de concorrentes. Sem nenhum dos dois é desconhecido e fica de fora: ${nf0(QD.unk)} de ${nf0(QD.el)} procedimentos elegíveis no âmbito atual.`],
+   ['Normalizar adjudicatários pelo NIF e tratar variantes de designação e NIF em falta.',`Operadores identificados pelo NIF. Contratos com adjudicatário sem NIF: ${nf0(QD.semNif)}; ${nf0(QD.paraNif)} associados a um NIF pelo nome normalizado (sem acentos, pontuação e forma jurídica) e ${nf0(QD.variantes)} variantes de nome juntas. Os restantes ficam identificados pelo nome.`],
    ['Separar desconto face ao preço base de poupança financeira efetiva.','O bloco B fala sempre em desconto, nunca em poupança.'],
-   ['Analisar por CPV, dimensão e modalidade; reportar amostras pequenas.','Tabelas por CPV assinalam categorias com menos de 3 contratos.'],
-   ['Para penetração e conversão, obter da plataforma participantes, propostas e lotes, incluindo não adjudicatários.','Calculado com os convidados e concorrentes publicados no Portal BASE, com histórico desde 2012.']];
+   ['Analisar por CPV, dimensão e modalidade; reportar amostras pequenas.','Descontos por modalidade, por dimensão (escalões de preço base) e por CPV; o KPI 10 é ajustado ao CPV e à dimensão. Categorias com menos de 3 unidades assinaladas como amostra reduzida.'],
+   ['Para penetração e conversão, obter da plataforma participantes, propostas e lotes, incluindo não adjudicatários.','Calculado com os convidados e concorrentes publicados no Portal BASE, com histórico desde 2012; conversão por período e por categoria (bloco A). Os participantes e lotes da plataforma eletrónica não estão disponíveis.']];
   return `<div class="grid g4" style="margin-bottom:20px">${kpA('Contratos no âmbito',K.n,keur(K.v)+' adjudicados')}${kpA('Procedimentos elegíveis p/ concorrência',K.nEl,'consulta prévia, concursos e AQ com convite','var(--s2)')}${kpA('KPI calculados',C.filter(x=>x[5]==='calc'||x[5]==='parc').length+' de 33',C.filter(x=>x[5]==='parc').length+' parciais','var(--st-ok)')}${kpA('Ilustrativos / indisponíveis',C.filter(x=>x[5]==='ilus').length+' / '+C.filter(x=>x[5]==='ind').length,'dependem de dados não disponíveis','var(--st-o-fill)')}</div>
   ${cardA('Catálogo de KPI','Valores calculados com os filtros atuais. ★ indicadores prioritários para a DCS.', `<div class="tbl-wrap"><table class="t"><thead><tr><th>Bloco</th><th>KPI</th><th>Definição / cálculo</th><th>Disponibilidade e ressalvas (proposta)</th><th>No portal</th><th class="r">Valor</th></tr></thead><tbody>${C.map(x=>`<tr><td class="c"><b>${x[0]}</b></td><td><b style="font-weight:600">${x[1]}. ${esc(x[2])}</b>${PRIO.includes(x[1])?' <span style="color:var(--c-accent)" data-tip="Indicador prioritário para a DCS">★</span>':''}</td><td style="font-size:12.5px">${esc(x[3])}</td><td style="font-size:12.5px" class="muted">${esc(x[4])}</td><td>${kStB(x[5])}</td><td class="r"><b>${x[6]}</b></td></tr>`).join('')}</tbody></table></div>`)}
   <div class="grid g2">
-   ${cardA('Universo de referência','', `<p style="margin:0 0 8px;font-size:13px">A proposta usa a extração <span class="mono">basegov_INCM_2026.xlsx</span> (18/11/2026): 158 contratos e 17,8 M€, incluindo 100 ajustes diretos, 13 consultas prévias, 31 concursos públicos, 3 concursos limitados e 11 contratos ao abrigo de acordos-quadro, além de 42 anúncios e 4 modificações.</p><p style="margin:0;font-size:13px">Trata-se de contratos publicados, não necessariamente de todos os procedimentos iniciados. O portal usa os ${CT.length} contratos da INCM publicados no Portal BASE desde 2012, atualizados todas as semanas.</p>`)}
+   ${cardA('Universo de referência','', `<p style="margin:0 0 8px;font-size:13px">A proposta usa a extração <span class="mono">basegov_INCM_2026.xlsx</span> (18/11/2026): 158 contratos e 17,8 M€, incluindo 100 ajustes diretos, 13 consultas prévias, 31 concursos públicos, 3 concursos limitados e 11 contratos ao abrigo de acordos-quadro, além de 42 anúncios e 4 modificações.</p><p style="margin:0;font-size:13px">Trata-se de contratos publicados, não necessariamente de todos os procedimentos iniciados. </p><p style="margin:0;font-size:13px">O portal usa os ${nf0(CT.length)} contratos da INCM publicados no Portal BASE desde 2012, atualizados todas as semanas. Em ${ry}: ${nf0(Yr.length)} contratos e ${keur(sumV(Yr))}, incluindo ${nf0(cP(['AD','ADS']))} ajustes diretos, ${nf0(cP(['CP','CPE']))} consultas prévias, ${nf0(cP(['CPUB','CPUBU']))} concursos públicos, ${nf0(cP(['CLPQ']))} concursos limitados e ${nf0(cP(['AQ']))} contratos ao abrigo de acordos-quadro; ${nf0(Yr.filter(c=>c.anun).length)} com anúncio e ${nf0(Yr.filter(c=>c.alt.length).length)} com modificações.</p>`)}
    ${cardA('Regras de qualidade e interpretação','Como cada regra da proposta é aplicada aos dados do portal.', `<div class="tbl-wrap"><table class="t"><thead><tr><th>Regra</th><th>Aplicação no portal</th></tr></thead><tbody>${RULES.map(r=>`<tr><td style="font-size:12.5px">${r[0]}</td><td style="font-size:12.5px" class="muted">${r[1]}</td></tr>`).join('')}</tbody></table></div>`)}
   </div>`;
 }
@@ -3529,13 +3563,34 @@ function toggleMobile(){ document.body.classList.toggle('mob'); document.documen
   var aplicar = function (d, est) {
     var cts = d.contratos || [], fs = d.fornecedores || [];
     CT.length = 0;
+    /* Regra 3 da proposta de KPI: adjudicatários sem NIF normalizados pelo nome (sem acentos, pontuação e forma jurídica).
+       Se o nome normalizado corresponder a um único NIF conhecido, passa a esse NIF; senão, as variantes do nome ficam juntas. */
+    var chaveNome = function (s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' e ').replace(/[^a-z0-9]+/g, ' ')
+        .replace(/\b(lda|limitada|s ?a|sgps|unipessoal|sociedade|anonima|crl|ace|ltd|limited|s ?l|sucursal|em|portugal|de|da|do|das|dos|e)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    };
+    var nifPorNome = {}, nomeCanon = {};
+    var junta = function (nome, nif) { var k = chaveNome(nome); if (!k || !nif) return; var a = nifPorNome[k] || (nifPorNome[k] = {}); a[nif] = 1; };
+    cts.forEach(function (c) { if (c.adj && c.adjNome) junta(c.adjNome, c.adj); });
+    fs.forEach(function (f) { if (f.nif && f.nome) junta(f.nome, f.nif); });
+    window.KPI_NORM = { semNif: 0, paraNif: 0, variantes: 0 };
+    var adjDe = function (c) {
+      if (c.adj) return c.adj;
+      var nome = c.adjNome || 'Adjudicatário não indicado', k = chaveNome(nome); KPI_NORM.semNif++;
+      var nifs = k && nifPorNome[k] ? Object.keys(nifPorNome[k]) : [];
+      if (nifs.length === 1) { KPI_NORM.paraNif++; return nifs[0]; }
+      if (k && nomeCanon[k] && nomeCanon[k] !== nome) KPI_NORM.variantes++;
+      return 'N:' + (k ? (nomeCanon[k] = nomeCanon[k] || nome) : nome);
+    };
     cts.forEach(function (c) {
-      var adj = c.adj || ('N:' + (c.adjNome || 'Adjudicatário não indicado')), ok = function (x) { return x && /[0-9A-Za-z]/.test(x); }, conv = (c.conv || []).filter(ok), prop = (c.prop || []).filter(ok);
+      var adj = adjDe(c), ok = function (x) { return x && /[0-9A-Za-z]/.test(x); }, conv = (c.conv || []).filter(ok), prop = (c.prop || []).filter(ok);
+      /* Regra 2: sem lista de concorrentes nem n.º de propostas, o n.º de propostas é desconhecido (nProp = null) */
+      var propK = prop.slice(), nProp = c.np > 0 ? +c.np : (propK.length || null);
       if (adj && !conv.length && !prop.length) { conv = [adj]; prop = [adj]; }
       var dt = (c.alt || []).reduce(function (s, a) { return s + (+a[2] || 0); }, 0);
       CT.push({ id: c.id, data: c.data || '1900-01-01', objeto: c.objeto || '', cpv: c.cpv || '', un: 'NA', proc: c.proc, fund: c.fund, tipo: c.tipo,
         pb: c.pb, valor: c.valor, adj: adj, conv: conv, prop: prop, prazo: c.prazo, prazoReal: c.prazo == null ? null : c.prazo + dt,
-        alt: c.alt || [], aq: c.aq || null, qty: null, qun: null, dAdj: c.dAdj || null, dCel: c.data || null, dPub: c.dPub || null, anun: !!c.anun, amb: !!c.amb });
+        alt: c.alt || [], aq: c.aq || null, qty: null, qun: null, dAdj: c.dAdj || null, dCel: c.data || null, dPub: c.dPub || null, anun: !!c.anun, amb: !!c.amb, pid: c.pid || c.id, propK: propK, nProp: nProp });
       if (c.fund && !FUND[c.fund]) FUND[c.fund] = { proc: c.proc, art: c.fundTxt || c.fund, txt: c.fundTxt || 'Fundamentação não indicada',
         mat: /^a2[4-7]/.test(c.fund), urg: c.fund === 'a24_1_c', tipos: ['bens', 'serv', 'loc', 'obras'] };
     });
