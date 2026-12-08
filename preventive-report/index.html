@@ -2184,7 +2184,13 @@ function guilloche(el, color, n){
 const TODAY = new Date().toISOString().slice(0, 10);
 const LS = 'incm-pap-v4';
 
-const EST = {prep:['Em preparação','prep'], sub:['Submetido','sub'], cur:['Aguarda aprovação INCM','cur'], dev:['Devolvido','dev'], done:['Concluído','done']};
+/* Circuito do pedido: em preparação -> submissão -> em processamento (rotinas a correr) -> concluído.
+   Um pedido concluído pode ser devolvido para análise e as rotinas podem ser reexecutadas. Não há aprovação. */
+const EST = {prep:['Em preparação','prep'], proc:['Em processamento','sub'], dev:['Devolvido para análise','dev'], done:['Concluído','done'],
+  sub:['Em processamento','sub'], cur:['Concluído','done']};
+const RUNNING = new Set();
+/* Estados antigos (submetido sem execução, aguarda aprovação) e processamentos interrompidos passam a concluído */
+function normPedidos(){ let mud=false; PEDIDOS.forEach(p=>{ if(p.estado==='sub'||p.estado==='cur'||(p.estado==='proc'&&!RUNNING.has(p.id))){ p.hist=histOf(p); if(!p.hist.some(h=>h.t==='analise'||h.t==='reexecutado')) p.hist.push({t:'analise',ts:nowISO(),by:'Sistema'}); p.estado='done'; mud=true; } }); if(mud) persist(); }
 const nowISO = () => { const d=new Date(); return TODAY+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
 const STL = {ok:'Sem alerta', y:'Amarelo', o:'Laranja', inf:'Informativo', na:'Não aplicável', int:'Controlo interno'};
 const IC = {
@@ -2238,6 +2244,7 @@ const rotTip = k => { const r = k==='A'?ROT1:ROT[k]; return `<div class='tt'>Rot
 /* ── Router ── */
 window.addEventListener('hashchange', route);
 function route(){
+  normPedidos();
   const h = location.hash || '#/pedidos'; if(!h.startsWith('#/')) return;
   const [_, a, b] = h.split('/');
   document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on', x.dataset.r===(a==='pedido'||a==='novo'?'pedidos':a==='fornecedor'?'fornecedores':a)));
@@ -2256,13 +2263,13 @@ function route(){
 /* ════════════════ PEDIDOS ════════════════ */
 let FILT = {e:'all', q:''};
 function viewPedidos(){
-  const cnt = k => PEDIDOS.filter(p=>p.estado===k || (k==='cur'&&p.estado==='dev')).length;
+  const cnt = k => PEDIDOS.filter(p=>p.estado===k).length;
   const k = (key,lbl,ic,col,sub) => `<div class="kpi click ${FILT.e===key?'on':''}" style="--k:${col}" onclick="FILT.e='${key}';viewPedidos()"><div class="ki" style="color:${col}">${ic}</div><div><small>${lbl}</small><b>${key==='all'?PEDIDOS.length:cnt(key)}</b><em>${sub}</em></div></div>`;
   app().innerHTML = `
   <div class="page-head"><div><div class="eyebrow">Monitorização preventiva</div><h1>Os meus pedidos</h1><p class="sub">Pedidos de análise preventiva de procedimentos de contratação - rotinas de controlo 2 a 12.</p></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" onclick="go('#/novo')">${IC.plus}Novo pedido</button></div></div>
   <div class="grid g5" style="margin-bottom:20px">
-    ${k('all','Total',IC.list,'var(--c-primary)','pedidos')}${k('prep','Em preparação',IC.edit,'var(--muted)','rascunhos')}${k('sub','Submetidos',IC.send,'var(--info)','a aguardar execução')}${k('cur','Em curso',IC.clock,'var(--c-accent)','a aguardar aprovação ou devolvidos')}${k('done','Concluídos',IC.check,'var(--st-ok)','com relatório')}
+    ${k('all','Total',IC.list,'var(--c-primary)','pedidos')}${k('prep','Em preparação',IC.edit,'var(--muted)','rascunhos')}${k('proc','Em processamento',IC.clock,'var(--info)','rotinas a calcular')}${k('dev','Devolvidos',IC.back,'var(--st-o-fill)','para análise')}${k('done','Concluídos',IC.check,'var(--st-ok)','com relatório')}
   </div>
   <div class="card">
     <div class="card-h"><div class="ic">${IC.doc}</div><div class="grow"><h2>Pedidos de análise</h2><p>Clique num pedido para ver o resultado das rotinas ou continuar o preenchimento.</p></div>
@@ -2274,7 +2281,7 @@ function viewPedidos(){
 }
 function drawPedTable(){
   const q = FILT.q.toLowerCase();
-  const rows = PEDIDOS.filter(p=>FILT.e==='all'||p.estado===FILT.e||(FILT.e==='cur'&&p.estado==='dev')).filter(p=>!q || (p.id+' '+(p.objeto||'')+' '+p.forn.map(f=>SUPM[f]?.nome).join(' ')).toLowerCase().includes(q))
+  const rows = PEDIDOS.filter(p=>FILT.e==='all'||p.estado===FILT.e).filter(p=>!q || (p.id+' '+(p.objeto||'')+' '+p.forn.map(f=>SUPM[f]?.nome).join(' ')).toLowerCase().includes(q))
     .sort((a,b)=>(b.data||'9').localeCompare(a.data||'9')||b.id.localeCompare(a.id));
   const resCell = p => { if(!['done','cur','dev'].includes(p.estado)) return '<span class="muted">-</span>'; const r=resultOf(p);
     return resumoResultado(r); };
@@ -2390,16 +2397,16 @@ function cleanF(){ const p = JSON.parse(JSON.stringify(F)); delete p.novo; p.for
 /* Guarda o rascunho sem aviso (ex.: primeiro comentário num pedido novo) */
 function autoSaveDraft(){ if(!F || PEDIDOS.some(x=>x.id===F.id)) return; const p=cleanF(); p.data=null; p.hist=[{t:'criado',ts:nowISO(),by:p.req}]; F.hist=p.hist; PEDIDOS.unshift(p); persist(); }
 function saveForm(){ const p=cleanF(); p.data=null; if(!p.hist||!p.hist.length){ p.hist=[{t:'criado',ts:nowISO(),by:p.req}]; F.hist=p.hist; } if(!p.id){ p.id=nextId(); F.id=p.id; PEDIDOS.unshift(p);} else { const i=PEDIDOS.findIndex(x=>x.id===p.id); if(i>=0) PEDIDOS[i]=p; else PEDIDOS.unshift(p);} persist(); toast('Pedido guardado em preparação'); drawForm(); }
-function submitForm(){ if(missing().length) return; const p=cleanF(); p.estado='sub'; p.data=TODAY; p.hist = (p.hist&&p.hist.length? p.hist : [{t:'criado',ts:nowISO(),by:p.req}]).concat([{t:'submetido',ts:nowISO(),by:p.req}]); if(!p.id) p.id=nextId(); const i=PEDIDOS.findIndex(x=>x.id===p.id); if(i>=0) PEDIDOS[i]=p; else PEDIDOS.unshift(p); persist(); runRoutines(p.id); }
+function submitForm(){ if(missing().length) return; const p=cleanF(); p.estado='proc'; p.data=TODAY; p.hist = (p.hist&&p.hist.length? p.hist : [{t:'criado',ts:nowISO(),by:p.req}]).concat([{t:'submetido',ts:nowISO(),by:p.req}]); if(!p.id) p.id=nextId(); const i=PEDIDOS.findIndex(x=>x.id===p.id); if(i>=0) PEDIDOS[i]=p; else PEDIDOS.unshift(p); persist(); runRoutines(p.id); }
 
 /* ════════════════ EXECUÇÃO ════════════════ */
 function runRoutines(id){
-  const p = PEDIDOS.find(x=>x.id===id); go('#/pedido/'+encodeURIComponent(id)+'/run');
+  const p = PEDIDOS.find(x=>x.id===id); RUNNING.add(id); p.estado='proc'; persist(); go('#/pedido/'+encodeURIComponent(id)+'/run');
   setTimeout(()=>{
     const list = [['A',ROT1.n,ROT1.t,1], ...ROT_ORDER.map(k=>[k,ROT[k].n,ROT[k].t])];
-    app().innerHTML = `<div class="page-head"><div><div class="eyebrow">${p.id}</div><h1>A executar rotinas de controlo</h1><p class="sub">${esc(p.objeto||'')}</p></div></div>
+    app().innerHTML = `<div class="page-head"><div><div class="eyebrow">${p.id}</div><h1>Em processamento: a executar as rotinas de controlo</h1><p class="sub">${esc(p.objeto||'')}</p></div></div>
     <div class="card"><div class="runner">${list.map(x=>`<div class="run-it" id="run-${x[0]}"><span class="sp"></span><span><b>Rotina ${x[1]}</b> - ${esc(x[2])}${x[3]?' <span class="muted">controlo interno INCM</span>':''}</span></div>`).join('')}</div></div>`;
-    let k=0; const step=()=>{ if(k>0) $('#run-'+list[k-1][0]).className='run-it fin'; if(k<list.length){ $('#run-'+list[k][0]).className='run-it go'; k++; setTimeout(step, 220); } else { p.hist=histOf(p); const wasDone = p.hist.some(h=>h.t==='analise'); p.hist.push({t:wasDone?'reexecutado':'analise',ts:nowISO(),by:wasDone?'Equipa KPMG':'Sistema'}); p.hist.push({t:'revisao',ts:nowISO(),by:'Equipa KPMG',note:'Relatório enviado para revisão e aprovação da INCM.'}); p.estado='cur'; delete p.aprov; persist(); setTimeout(()=>{ toast('Rotinas executadas - análise em validação'); go('#/pedido/'+encodeURIComponent(id)); }, 350); } };
+    let k=0; const step=()=>{ if(k>0) $('#run-'+list[k-1][0]).className='run-it fin'; if(k<list.length){ $('#run-'+list[k][0]).className='run-it go'; k++; setTimeout(step, 220); } else { p.hist=histOf(p); const wasDone = p.hist.some(h=>h.t==='analise'); p.hist.push({t:wasDone?'reexecutado':'analise',ts:nowISO(),by:wasDone?'Equipa KPMG':'Sistema'}); p.hist.push({t:'concluido',ts:nowISO(),by:'Sistema'}); p.estado='done'; RUNNING.delete(id); persist(); setTimeout(()=>{ toast('Rotinas executadas - pedido concluído'); go('#/pedido/'+encodeURIComponent(id)); }, 350); } };
     step();
   }, 30);
 }
@@ -2412,11 +2419,11 @@ function viewPedido(id){
   if(p.estado==='prep') return viewForm(id);
   const head = `<div style="margin-bottom:6px"><a class="btn ghost sm" onclick="go('#/pedidos')">${IC.back} Voltar aos pedidos</a></div>
    <div class="page-head"><div><div class="eyebrow">${p.id} - Relatório de análise preventiva</div><h1 style="max-width:900px">${p.objeto?esc(p.objeto):'(objeto não indicado)'}</h1><p class="sub">${chipE(p.estado)} &nbsp;Pedido de ${fdate(p.data)} - ${esc(p.req)}</p></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" class="noprint"><button class="btn" onclick="openActivity('${p.id}')">${IC.clock}Atividade</button>${p.estado==='sub'?`<button class="btn pri" onclick="runRoutines('${p.id}')">${IC.play}Executar rotinas</button>`:`${p.estado==='cur'?`<button class="btn" onclick="runRoutines('${p.id}')">${IC.play}Reexecutar</button><button class="btn" onclick="openReturn('${p.id}')">${IC.back}Devolver</button><button class="btn gold" onclick="openApproval('${p.id}')">${IC.check}Aprovar INCM</button>`:''}${p.estado==='dev'?`<button class="btn" onclick="runRoutines('${p.id}')">${IC.play}Reexecutar</button><button class="btn gold" onclick="resendINCM('${p.id}')">${IC.send}Reenviar para aprovação</button>`:''}<button class="btn pri" onclick="openDashboardPDF('${p.id}')">${IC.pdf}Dashboard PDF</button>`}</div></div>
-   ${p.aprov?`<div class="apr noprint">${IC.check}<span><b>Relatório aprovado pela INCM</b> em ${fdate(p.aprov.data)} - ${esc(p.aprov.por)} (${esc(p.aprov.funcao)}). A INCM declarou ter tomado conhecimento do âmbito e das limitações do relatório.</span></div>`:''}`;
-  if(p.estado==='sub'){ app().innerHTML = head + `<div class="card">${infoBlock(p)}</div><div class="card empty">${IC.clock.replace('<svg','<svg style="width:40px;height:40px;color:var(--c-accent)"')}<h2 style="margin-top:10px">A aguardar execução das rotinas</h2><p>O pedido foi submetido. Em produção as rotinas correm automaticamente após a submissão; neste protótipo pode executá-las agora.</p></div>`; return; }
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center" class="noprint"><button class="btn" onclick="openActivity('${p.id}')">${IC.clock}Atividade</button>${p.estado==='proc'?'':`<button class="btn" onclick="runRoutines('${p.id}')">${IC.play}Reexecutar</button>${p.estado==='done'?`<button class="btn" onclick="openReturn('${p.id}')">${IC.back}Devolver para análise</button>`:''}<button class="btn pri" onclick="openDashboardPDF('${p.id}')">${IC.pdf}Dashboard PDF</button>`}</div></div>
+   `;
+  if(p.estado==='proc'){ app().innerHTML = head + `<div class="card">${infoBlock(p)}</div><div class="card empty">${IC.clock.replace('<svg','<svg style="width:40px;height:40px;color:var(--c-accent)"')}<h2 style="margin-top:10px">Em processamento</h2><p>As rotinas de controlo estão a ser calculadas. O pedido fica concluído quando terminarem.</p></div>`; return; }
   const res = resultOf(p);
-  app().innerHTML = head + (p.estado==='cur'?`<div class="rp y noprint" style="margin-bottom:18px"><b>Relatório preliminar - aguarda aprovação da INCM</b>As rotinas foram executadas. O relatório só é dado como concluído depois de a INCM o aprovar através do botão "Aprovar INCM"; pode também devolvê-lo à equipa KPMG com comentários.</div>`:'') + (p.estado==='dev'?`<div class="rp noprint" style="margin-bottom:18px"><b>Relatório devolvido pela INCM${lastDev(p)?' em '+fdate(lastDev(p).ts.slice(0,10))+' - '+esc(lastDev(p).by):''}</b>${lastDev(p)?esc(lastDev(p).note):''}<br><span style="opacity:.85">A equipa KPMG deve rever a análise (reexecutar, se necessário) e reenviar o relatório para aprovação.</span></div>`:'') +
+  app().innerHTML = head + (p.estado==='dev'?`<div class="rp noprint" style="margin-bottom:18px"><b>Relatório devolvido para análise${lastDev(p)?' em '+fdate(lastDev(p).ts.slice(0,10))+' - '+esc(lastDev(p).by):''}</b>${lastDev(p)?esc(lastDev(p).note):''}<br><span style="opacity:.85">A equipa KPMG deve rever a análise e reexecutar as rotinas; o pedido volta a ficar concluído.</span></div>`:'') +
     discBox(false) + `<div class="card">${infoBlock(p)}</div>` + rotNav(res, false) + matrixCard(res, false) + ROT_ORDER.map(k=>routineCard(k,res,false)).join('') +
     `<h2 style="margin:28px 0 12px">Anexo - Entidades</h2><div class="grid g2">${res.sup.map(s=>entityCard(s)).join('')}</div>`;
 }
@@ -2552,7 +2559,7 @@ function entityCard(s){
 function reportHTML(res){
   const p=res.p; const f=FUND[p.fund];
   const hdr = (t) => `<div class="ph"><div style="display:flex;align-items:center;gap:10px"><img src="${INCM_LOGO_PDF}" alt="INCM" style="height:22px;width:auto;display:block"><b>DASHBOARD DE ANÁLISE PREVENTIVA - ${p.id}</b></div><span>${esc(t)} - Gerado em ${fdate(TODAY)}</span></div>`;
-  const ident = `<table class="t" style="margin-bottom:12px"><thead><tr><th>Referência</th><th>Objeto do contrato</th><th>CPV</th><th>Procedimento</th><th>Fundamentação</th><th class="r">Preço base</th><th>Data do pedido</th><th>Aprovação INCM</th></tr></thead><tbody><tr><td class="mono">${p.id}</td><td>${p.objeto?esc(p.objeto):'-'}</td><td>${p.cpv||'-'}</td><td>${TIPOS_PROC[p.proc]} - ${TIPOS_CONTRATO[p.tipo]}</td><td>${f?f.art:'-'}</td><td class="r num">${eur(p.pb)}</td><td>${fdate(p.data)}</td><td>${p.aprov?`${fdate(p.aprov.data)} - ${esc(p.aprov.por)}`:'<b style="color:var(--st-o)">Por aprovar - versão preliminar</b>'}</td></tr></tbody></table>`;
+  const ident = `<table class="t" style="margin-bottom:12px"><thead><tr><th>Referência</th><th>Objeto do contrato</th><th>CPV</th><th>Procedimento</th><th>Fundamentação</th><th class="r">Preço base</th><th>Data do pedido</th><th>Estado</th></tr></thead><tbody><tr><td class="mono">${p.id}</td><td>${p.objeto?esc(p.objeto):'-'}</td><td>${p.cpv||'-'}</td><td>${TIPOS_PROC[p.proc]} - ${TIPOS_CONTRATO[p.tipo]}</td><td>${f?f.art:'-'}</td><td class="r num">${eur(p.pb)}</td><td>${fdate(p.data)}</td><td>${p.estado==='done'?`Concluído${(()=>{ const h=[...histOf(p)].reverse().find(x=>x.t==='concluido'||x.t==='analise'||x.t==='reexecutado'); return h?' em '+fdate(h.ts.slice(0,10)):''; })()}`:'<b style="color:var(--st-o)">'+EST[p.estado][0]+'</b>'}</td></tr></tbody></table>`;
   const pages = [];
   pages.push({t:'Matriz de resultados', h: ident + discBox(true) + matrixCard(res,true) + rotNav(res,true)});
   ROT_ORDER.forEach(k=>pages.push({t:`Rotina ${ROT[k].n}`, h: rotNav(res,true) + routineCard(k,res,true)}));
@@ -2572,7 +2579,7 @@ function reportHTML(res){
   .wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
   .wm span{transform:rotate(-24deg);font-size:64px;font-weight:800;color:rgba(194,65,12,.10);letter-spacing:.08em;white-space:nowrap}
   @media print{ @page{size:A4 landscape;margin:0} html,body{background:#fff} .viewer{padding:0;zoom:1!important} .pp{margin:0;box-shadow:none;page-break-after:always;break-after:page} .pp:last-child{page-break-after:auto} }
-  </style></head><body><div class="viewer" id="viewer">${pages.map((pg,i)=>`<section class="pp" ${i===0?'id="matriz-page"':''}>${p.aprov?'':'<div class="wm"><span>VERSÃO PRELIMINAR</span></div>'}${hdr(pg.t)}<div class="pp-in"><div class="fit">${pg.h}</div></div><div class="pf"><span>INCM - Monitorização Preventiva da Contratação - Documento interno</span><span>Página ${i+1} de ${N}</span></div></section>`).join('')}</div>
+  </style></head><body><div class="viewer" id="viewer">${pages.map((pg,i)=>`<section class="pp" ${i===0?'id="matriz-page"':''}>${p.estado==='done'?'':'<div class="wm"><span>VERSÃO PRELIMINAR</span></div>'}${hdr(pg.t)}<div class="pp-in"><div class="fit">${pg.h}</div></div><div class="pf"><span>INCM - Monitorização Preventiva da Contratação - Documento interno</span><span>Página ${i+1} de ${N}</span></div></section>`).join('')}</div>
   <script>
    (function(){ document.querySelectorAll('.fit').forEach(function(el){ var box=el.parentNode, z=0.8; el.style.zoom=z; while(el.scrollHeight*z>box.clientHeight && z>0.45){ z-=0.03; el.style.zoom=z; } }); })();
    document.addEventListener('click',function(e){ var a=e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault(); var t=document.getElementById(a.getAttribute('href').slice(1)); if(t){ var pg=t.closest('.pp')||t; pg.scrollIntoView({behavior:'smooth',block:'start'}); } });
@@ -2593,46 +2600,23 @@ function openDashboardPDF(id){
   document.addEventListener('keydown', function esc_(e){ if(e.key==='Escape'){ el.remove(); document.removeEventListener('keydown',esc_); } });
 }
 
-/* ════════════════ APROVAÇÃO INCM ════════════════ */
-const APROV_TXT = [
-  'O conteúdo do relatório serve exclusivamente o propósito de ferramenta preventiva de apoio à contratação.',
-  'O relatório deve ser revisto e analisado em conjunto com outra informação e indicadores internos disponíveis.',
-  'O relatório não deve servir de ferramenta única para a decisão de avançar, ou não, com o procedimento, decisão que permanece da exclusiva responsabilidade da INCM.',
-  'Os resultados decorrem da aplicação das rotinas definidas sobre a informação das bases de dados discriminadas na secção de cada rotina (base de compras da INCM, BaseGov e fontes de informação empresarial), estando limitados à qualidade, completude e atualidade dessa informação.'
-];
-function openApproval(id){
-  const p = PEDIDOS.find(x=>x.id===id); if(!p) return;
-  const el=document.createElement('div'); el.className='modal-bg'; el.onclick=e=>{ if(e.target===el) el.remove(); };
-  el.innerHTML = `<div class="modal" style="max-width:700px">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="eyebrow">${p.id}</div><h1 style="font-size:21px;margin:2px 0 0">Aprovação do relatório pela INCM</h1></div><button class="btn sm" onclick="this.closest('.modal-bg').remove()">✕</button></div>
-    <div class="disc" style="margin-top:16px;text-align:left">Ao aprovar o presente relatório, a INCM declara que tomou conhecimento e concorda que:
-      <ol style="margin:8px 0 0 18px;padding:0">${APROV_TXT.map(t=>`<li style="margin-bottom:6px">${t}</li>`).join('')}</ol></div>
-    <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" onclick="this.closest('.modal-bg').remove()">Cancelar</button><button class="btn gold" id="apOk">${IC.check}Aprovar</button></div></div>`;
-  document.body.appendChild(el);
-  el.querySelector('#apOk').onclick=()=>{ p.estado='done'; p.aprov={por:USER_NOME(), funcao:'Contratação Pública', data:TODAY, ts:nowISO()}; p.hist=histOf(p); p.hist.push({t:'aprovado',ts:nowISO(),by:USER_NOME(),note:'Aprovado com aceitação da declaração de âmbito e limitações.'}); persist();
-    chatPush(p.id,{who:'INCM', name:USER_NOME(), text:'Relatório aprovado pela INCM, com aceitação da declaração de âmbito e limitações.', ts:nowISO(), sys:true});
-    el.remove(); toast('Relatório aprovado - pedido concluído'); viewPedido(p.id); };
-}
 /* ════════════════ DEVOLUÇÃO ════════════════ */
 function lastDev(p){ return [...histOf(p)].reverse().find(h=>h.t==='devolvido'); }
 function openReturn(id){
   const p = PEDIDOS.find(x=>x.id===id); if(!p) return;
   const el=document.createElement('div'); el.className='modal-bg'; el.onclick=e=>{ if(e.target===el) el.remove(); };
   el.innerHTML = `<div class="modal" style="max-width:640px">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="eyebrow">${p.id}</div><h1 style="font-size:21px;margin:2px 0 0">Devolver relatório à equipa KPMG</h1></div><button class="btn sm" onclick="this.closest('.modal-bg').remove()">✕</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="eyebrow">${p.id}</div><h1 style="font-size:21px;margin:2px 0 0">Devolver para análise</h1></div><button class="btn sm" onclick="this.closest('.modal-bg').remove()">✕</button></div>
     <label class="f" style="margin-top:16px">Motivo da devolução <span class="req">*</span></label>
-    <textarea class="inp" id="dvTxt" style="min-height:120px" placeholder="Indique o que deve ser revisto ou esclarecido antes da aprovação…"></textarea>
+    <textarea class="inp" id="dvTxt" style="min-height:120px" placeholder="Indique o que deve ser revisto ou esclarecido…"></textarea>
     <div class="hint">O comentário fica registado na atividade do pedido e no chat.</div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn" onclick="this.closest('.modal-bg').remove()">Cancelar</button><button class="btn pri" id="dvOk" disabled>${IC.back}Devolver</button></div></div>`;
   document.body.appendChild(el);
   const t=el.querySelector('#dvTxt'), ok=el.querySelector('#dvOk'); t.oninput=()=>ok.disabled=!t.value.trim(); setTimeout(()=>t.focus(),50);
   ok.onclick=()=>{ const note=t.value.trim(); p.estado='dev'; p.hist=histOf(p); p.hist.push({t:'devolvido',ts:nowISO(),by:USER_NOME(),note}); persist();
     chatPush(p.id,{who:'INCM', name:USER_NOME(), text:'Relatório devolvido: '+note, ts:nowISO()});
-    el.remove(); toast('Relatório devolvido à equipa KPMG'); viewPedido(p.id); };
+    el.remove(); toast('Pedido devolvido para análise'); viewPedido(p.id); };
 }
-function resendINCM(id){ const p=PEDIDOS.find(x=>x.id===id); p.hist=histOf(p); p.hist.push({t:'revisao',ts:nowISO(),by:'Equipa KPMG',note:'Relatório revisto e reenviado para aprovação da INCM.'}); p.estado='cur'; persist();
-  chatPush(p.id,{who:'KPMG', name:'Equipa KPMG', text:'Revimos a análise e reenviámos o relatório para aprovação.', ts:nowISO()}); toast('Relatório reenviado para aprovação'); viewPedido(id); }
-
 /* ════════════════ ATIVIDADE (fluxo do pedido) ════════════════ */
 const ACT = {
   criado:['Pedido criado','#64748b','Pedido criado em preparação.'],
@@ -2640,7 +2624,8 @@ const ACT = {
   analise:['Rotinas executadas','var(--c-primary)','Rotinas 2 a 12 executadas sobre as fontes de informação.'],
   reexecutado:['Rotinas reexecutadas','var(--c-primary)','Rotinas executadas novamente.'],
   revisao:['Submetido para revisão da INCM','var(--c-accent)','Relatório enviado para revisão e aprovação da INCM.'],
-  devolvido:['Devolvido pela INCM','var(--st-o-fill)',''],
+  concluido:['Pedido concluído','var(--st-ok)','Rotinas calculadas; relatório disponível.'],
+  devolvido:['Devolvido para análise','var(--st-o-fill)',''],
   aprovado:['Aprovado pela INCM','var(--st-ok)','Relatório aprovado; pedido concluído.']
 };
 function histOf(p){
@@ -2648,18 +2633,18 @@ function histOf(p){
   const d = p.data || TODAY; const prev = new Date(D(d).getTime()-864e5).toISOString().slice(0,10);
   const h = [{t:'criado',ts:prev+'T16:10',by:p.req}];
   if(p.estado!=='prep'){ h.push({t:'submetido',ts:d+'T09:30',by:p.req}); }
-  if(['cur','dev','done'].includes(p.estado)){ h.push({t:'analise',ts:d+'T09:31',by:'Sistema'}); h.push({t:'revisao',ts:d+'T17:45',by:'Equipa KPMG',note:'Análise validada e enviada para revisão da INCM.'}); }
+  if(['cur','dev','done'].includes(p.estado)){ h.push({t:'analise',ts:d+'T09:31',by:'Sistema'}); h.push({t:'concluido',ts:d+'T09:31',by:'Sistema'}); }
   if(p.aprov) h.push({t:'aprovado',ts:p.aprov.data+'T'+(p.aprov.ts?p.aprov.ts.slice(11,16):'11:00'),by:p.aprov.por,note:'Aprovado com aceitação da declaração de âmbito e limitações.'});
   return h;
 }
 function openActivity(id){
   const p = PEDIDOS.find(x=>x.id===id); if(!p) return; const h = histOf(p);
-  const steps = ['criado','submetido','analise','revisao','aprovado']; const done = new Set(h.map(x=>x.t==='reexecutado'?'analise':x.t));
-  const next = {prep:'Concluir o preenchimento e submeter o pedido.', sub:'Executar as rotinas de controlo.', cur:'Aguarda aprovação ou devolução pela INCM.', dev:'A equipa KPMG deve rever a análise e reenviar o relatório para aprovação.', done:'Pedido concluído.'}[p.estado];
+  const steps = ['criado','submetido','analise','concluido']; const done = new Set(h.map(x=>x.t==='reexecutado'?'analise':x.t)); if(p.estado==='done') done.add('concluido'); if(p.estado!=='done') done.delete('concluido');
+  const next = {prep:'Concluir o preenchimento e submeter o pedido.', proc:'As rotinas estão a ser calculadas.', dev:'A equipa KPMG deve rever a análise e reexecutar as rotinas.', done:'Pedido concluído. Pode ser devolvido para análise ou as rotinas podem ser reexecutadas.'}[p.estado];
   const el=document.createElement('div'); el.className='modal-bg'; el.onclick=e=>{ if(e.target===el) el.remove(); };
   el.innerHTML = `<div class="modal" style="max-width:760px">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="eyebrow">${p.id}</div><h1 style="font-size:21px;margin:2px 0 0">Atividade do pedido</h1><p class="sub" style="margin-top:4px">${chipE(p.estado)}</p></div><button class="btn sm" onclick="this.closest('.modal-bg').remove()">✕</button></div>
-    <div class="flow">${steps.map((s,i)=>`<div class="fl ${done.has(s)?'on':''} ${p.estado==='dev'&&s==='revisao'?'warn':''}"><i>${done.has(s)?'✓':i+1}</i><span>${{criado:'Criação',submetido:'Submissão',analise:'Análise',revisao:'Revisão INCM',aprovado:'Aprovação'}[s]}</span></div>`).join('<div class="fl-l"></div>')}</div>
+    <div class="flow">${steps.map((s,i)=>`<div class="fl ${done.has(s)?'on':''} ${p.estado==='dev'&&s==='concluido'?'warn':''}"><i>${done.has(s)?'✓':i+1}</i><span>${{criado:'Criação',submetido:'Submissão',analise:'Em processamento',concluido:'Concluído'}[s]}</span></div>`).join('<div class="fl-l"></div>')}</div>
     <div class="tl">${h.map(x=>{ const a=ACT[x.t]||[x.t,'#64748b','']; return `<div class="tl-i"><span class="tl-d" style="background:${a[1]}"></span><div><b>${a[0]}</b> <span class="muted" style="font-size:12px">${fdate(x.ts.slice(0,10))} ${x.ts.slice(11,16)} - ${esc(x.by||'-')}</span><div style="font-size:13px;color:var(--c-text-secondary);margin-top:2px">${esc(x.note||a[2])}</div></div></div>`; }).join('')}
       <div class="tl-i next"><span class="tl-d" style="background:#fff;box-shadow:0 0 0 2px var(--c-border-strong)"></span><div><b>Próximo passo</b><div style="font-size:13px;color:var(--c-text-secondary);margin-top:2px">${next}</div></div></div></div></div>`;
   document.body.appendChild(el);
@@ -2671,7 +2656,7 @@ const ATABS = [['global','Visão global'],['proc','Tipo de procedimento'],['un',
 const yr = d => (d||'').slice(0,4);
 const inF = (arr, v) => !arr.length || arr.includes(v);
 function fCT(c){ return inF(AF.anos,yr(c.data)) && inF(AF.proc,c.proc) && inF(AF.un,c.un) && inF(AF.cpv,c.cpv) && (!AF.forn.length || AF.forn.includes(c.adj) || c.conv.some(x=>AF.forn.includes(x)) || c.prop.some(x=>AF.forn.includes(x))); }
-function fPed(p, ignoreRot){ if(!((p.estado==='done'||p.estado==='cur'||p.estado==='dev') && inF(AF.anos,yr(p.data)) && inF(AF.proc,p.proc) && (!AF.un.length || UN_LIST(p.un).some(x=>AF.un.includes(x))) && inF(AF.cpv,p.cpv) && (!AF.forn.length || p.forn.some(x=>AF.forn.includes(x))))) return false;
+function fPed(p, ignoreRot){ if(!((p.estado==='done'||p.estado==='dev') && inF(AF.anos,yr(p.data)) && inF(AF.proc,p.proc) && (!AF.un.length || UN_LIST(p.un).some(x=>AF.un.includes(x))) && inF(AF.cpv,p.cpv) && (!AF.forn.length || p.forn.some(x=>AF.forn.includes(x))))) return false;
   if(ignoreRot || !AF.rot.length) return true; const r=resultOf(p); return AF.rot.some(k=>r.st[k]==='y'||r.st[k]==='o'); }
 /* Fornecedores sinalizados nas rotinas selecionadas (pedidos filtrados) */
 function flagged(){ const out={}; PEDIDOS.filter(p=>fPed(p,true)).map(resultOf).forEach(r=>r.sup.forEach(s=>rotSel().forEach(k=>{
@@ -3623,6 +3608,7 @@ function toggleMobile(){ document.body.classList.toggle('mob'); document.documen
     fora.forEach(function (s) { SUPM[s.id] = s; });
 
     PEDIDOS = (est && Array.isArray(est.pedidos)) ? est.pedidos : [];
+    if (typeof normPedidos === 'function') normPedidos();
     CHAT = (est && est.chat && typeof est.chat === 'object') ? est.chat : {};
     Object.keys(RES).forEach(function (k) { delete RES[k]; });
   };
@@ -4035,26 +4021,26 @@ function toggleMobile(){ document.body.classList.toggle('mob'); document.documen
   var marcar = function () { document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.r === 'inicio'); }); };
   var dataHoje = function () { return new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
   var saud = function () { var h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite'; };
-  var EST = { prep: 'Em preparação', sub: 'Submetido', cur: 'Aguarda aprovação', dev: 'Devolvido', done: 'Concluído' };
+  var EST = { prep: 'Em preparação', proc: 'Em processamento', dev: 'Devolvido para análise', done: 'Concluído' };
 
   var home = function () {
     var nome = (window.INCM_USER || '').split(/\s+/)[0] || '';
-    var cur = conta('cur'), dev = conta('dev'), sub = conta('sub'), prep = conta('prep');
-    var dep = lista().filter(function (p) { return p.estado === 'cur' || p.estado === 'dev'; });
+    var done = conta('done'), dev = conta('dev'), proc = conta('proc'), prep = conta('prep');
+    var dep = lista().filter(function (p) { return p.estado === 'proc' || p.estado === 'dev'; });
     var linhas = dep.length ? dep.map(function (p) {
       var dt = p.data ? p.data.split('-').reverse().join('/') : '';
       return '<li><a class="kon-row" href="#/pedido/' + encodeURIComponent(p.id) + '"><span class="kon-row-ico">' + ICO_ROW + '</span>' +
         '<span class="kon-row-txt"><b>' + esc(p.objeto || p.id) + '</b><span>INCM - Preventive Report - ' + esc(p.id) + '</span></span>' +
         '<span class="kon-chip">' + esc(EST[p.estado] || '') + (dt ? ' ' + dt : '') + '</span><span class="kon-row-cta">Abrir</span></a></li>';
-    }).join('') : '<li class="kon-vazio">Sem pedidos a aguardar aprovação ou devolvidos.</li>';
+    }).join('') : '<li class="kon-vazio">Sem pedidos em processamento ou devolvidos para análise.</li>';
     app().innerHTML =
       '<div class="kon-home"><section class="kon-hero">' + HERO + '<div class="kon-hero-in"><div>' +
         '<h1 class="kon-hero-lock"><img src="' + LOGO_KPMG + '" alt="KPMG"><span>On</span></h1>' +
         '<div class="kon-hero-ola"><small>' + esc(dataHoje()) + '</small>' + saud() + (nome ? ', ' + esc(nome) : '') + '</div></div>' +
         '<div class="kon-glass">' +
-          '<a class="kon-gk destaque" href="#/pedidos" style="--glow:rgba(255,255,255,.35);--dot:#fff"><div><div class="kon-gk-l"><i></i>Aguardam aprovação</div><div class="kon-gk-v">' + cur + '</div><div class="kon-gk-s">pedidos de análise</div></div><span class="kon-gk-cta">Rever agora →</span></a>' +
-          '<a class="kon-gk" href="#/pedidos"><div class="kon-gk-l"><i></i>Submetidos</div><div class="kon-gk-v">' + sub + '</div><div class="kon-gk-s">a aguardar execução</div></a>' +
-          '<a class="kon-gk" href="#/pedidos" style="--glow:rgba(239,68,68,.45);--dot:#FF8A8A"><div class="kon-gk-l"><i></i>Devolvidos</div><div class="kon-gk-v">' + dev + '</div><div class="kon-gk-s">com pedido de revisão</div></a>' +
+          '<a class="kon-gk destaque" href="#/pedidos" style="--glow:rgba(255,255,255,.35);--dot:#fff"><div><div class="kon-gk-l"><i></i>Concluídos</div><div class="kon-gk-v">' + done + '</div><div class="kon-gk-s">pedidos com relatório</div></div><span class="kon-gk-cta">Ver pedidos →</span></a>' +
+          '<a class="kon-gk" href="#/pedidos"><div class="kon-gk-l"><i></i>Em processamento</div><div class="kon-gk-v">' + proc + '</div><div class="kon-gk-s">rotinas a calcular</div></a>' +
+          '<a class="kon-gk" href="#/pedidos" style="--glow:rgba(239,68,68,.45);--dot:#FF8A8A"><div class="kon-gk-l"><i></i>Devolvidos</div><div class="kon-gk-v">' + dev + '</div><div class="kon-gk-s">para análise</div></a>' +
           '<a class="kon-gk largo" href="#/pedidos" style="--glow:rgba(245,158,11,.4);--dot:#FFC861"><div class="kon-gk-l"><i></i>Em preparação</div><div class="kon-gk-v">' + prep + '</div><div class="kon-gk-s">rascunhos</div></a>' +
         '</div></div></section>' +
         '<div class="kon-wrap"><section class="kon-dock">' +
