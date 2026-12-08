@@ -2874,7 +2874,10 @@ const clsName = k => { const c=CPV.find(x=>x[0].startsWith(k)); return c ? c[1] 
 const nf1 = v => v==null||!isFinite(v) ? '-' : v.toLocaleString('pt-PT',{maximumFractionDigits:1});
 const nf0 = v => v==null||!isFinite(v) ? '-' : Math.round(v).toLocaleString('pt-PT');
 const ppf = v => v==null||!isFinite(v) ? '-' : (v>0?'+':'')+nf1(v)+' p.p.';
-const kSim = c => { const h=parseInt(c.id.slice(1),10); return {a2c: 4+((h*7)%22)+(OPENP.includes(c.proc)?12:0), c2p: 1+((h*11)%19)}; };
+/* KPI 29 e 30: dias entre adjudicação e celebração e entre celebração e publicação (datas do Portal BASE) */
+const kSim = c => ({a2c: c.dAdj&&c.dCel ? days(c.dAdj,c.dCel) : null, c2p: c.dCel&&c.dPub ? days(c.dCel,c.dPub) : null});
+const kMed = a => { const v=a.filter(x=>x!=null&&isFinite(x)); return v.length ? median(v) : null; };
+const kAmb = cts => { const an=cts.filter(c=>c.anun); return {n:cts.length, amb:cts.filter(c=>c.amb).length, an:an.length, anAmb:an.filter(c=>c.amb).length}; };
 const kUtil = c => { const l=limOf(c.fund||defaultFund(c.proc,c.tipo), c.tipo, c.data); return l ? c.pb/l*100 : null; };
 
 const kBase = () => CT.filter(c=>inF(KF.proc,c.proc) && inF(KF.un,c.un) && inF(KF.cpv,c.cpv));
@@ -2888,7 +2891,7 @@ function kCalc(cts, y){
   const adjs=[...new Set(cts.map(c=>c.adj))], histA=new Set(hist.map(c=>c.adj));
   const bid=[...new Set(cts.flatMap(c=>c.prop))], histB=new Set(hist.flatMap(c=>c.prop));
   const db = b => { const a=kCmp(el).filter(c=>kBr(c)===b).map(kDisc); return a.length?median(a):null; };
-  const V=sumV(cts), N=cts.length;
+  const V=sumV(cts), N=cts.length, adjS=new Set(adjs), nA={}; cts.forEach(c=>nA[c.adj]=(nA[c.adj]||0)+1);
   return {n:N, v:V, nEl:el.length, adjs, bid,
     k1: el.length?avg(el.map(c=>c.prop.length)):null,
     k2: el.length?el.filter(c=>c.prop.length>=2).length/el.length*100:null,
@@ -2896,13 +2899,13 @@ function kCalc(cts, y){
     newB: bid.filter(x=>!histB.has(x)), newA: adjs.filter(x=>!histA.has(x)), hasHist: hist.length>0,
     k4: hist.length&&bid.length ? bid.filter(x=>!histB.has(x)).length/bid.length*100 : null,
     k5: hist.length&&adjs.length ? adjs.filter(x=>!histA.has(x)).length/adjs.length*100 : null,
-    conv: bid.length ? bid.filter(x=>adjs.includes(x)).length/bid.length*100 : null,
+    conv: bid.length ? bid.filter(x=>adjS.has(x)).length/bid.length*100 : null,
     k9: cmp.length?avg(cmp.map(kDisc)):null, k9m: cmp.length?median(cmp.map(kDisc)):null,
     d1: db('1'), d2: db('2'), d3: db('3 ou mais'),
     k11: cmp.length ? cmp.filter(c=>c.valor>=c.pb*0.995).length/cmp.length*100 : null, k11ex: cmp.filter(c=>c.valor===c.pb).length,
     k14: cmp.length ? cmp.filter(c=>c.valor<c.pb).length/cmp.length*100 : null,
     k15: kTop5(cts), k16: kHHI(cts),
-    k18: adjs.length ? adjs.filter(id=>cts.filter(c=>c.adj===id).length>1).length/adjs.length*100 : null,
+    k18: adjs.length ? adjs.filter(id=>nA[id]>1).length/adjs.length*100 : null,
     k21n: N?cts.filter(kIsAD).length/N*100:null, k21v: V?sumV(cts.filter(kIsAD))/V*100:null, nAD: cts.filter(kIsAD).length,
     k22: N?cts.filter(kMat).length/N*100:null,
     k26: N?cts.filter(kHasMOC).length/N*100:null, k26b: N?cts.filter(kHasMod).length/N*100:null,
@@ -3046,7 +3049,8 @@ function kChains(cts){ const g={}; cts.forEach(c=>{ const k=cls5(c)+'|'+c.un+'|'
   return out.sort((a,b)=>b.length-a.length||sumV(b)-sumV(a)); }
 function kFrac(cts){ const g={}; cts.filter(c=>['AD','ADS','CP'].includes(c.proc)&&!kMat(c)).forEach(c=>{ const k=cls5(c)+'|'+c.un; (g[k]=g[k]||[]).push(c); });
   const out=[]; Object.values(g).forEach(arr=>{ arr.sort((a,b)=>a.data.localeCompare(b.data)); let best=null;
-    arr.forEach(c=>{ const win=arr.filter(x=>days(x.data,c.data)>=0&&days(x.data,c.data)<365); const v=sumV(win); if(win.length>=2&&(!best||v>best.v)) best={v,win,end:c}; });
+    let lo=0, hi=0; /* janela deslizante de 365 dias (a lista está ordenada por data) */
+    arr.forEach(c=>{ while(hi<arr.length&&arr[hi].data<=c.data) hi++; while(lo<hi&&days(arr[lo].data,c.data)>=365) lo++; const win=arr.slice(lo,hi); const v=sumV(win); if(win.length>=2&&(!best||v>best.v)) best={v,win,end:c}; });
     if(best){ const t=best.end.tipo, o=t==='obras', cp=best.win.some(x=>x.proc==='CP'); const lim=limOf(cp?(o?'a19_c':'a20_1_c'):(o?'a19_d':'a20_1_d'),t,best.end.data);
       out.push({...best, lim, ref:cp?'consulta prévia':'ajuste direto', st: best.v>lim?'o':best.v>=lim*.75?'y':'ok'}); } });
   return out.sort((a,b)=>RANK[b.st]-RANK[a.st]||b.v-a.v); }
@@ -3080,21 +3084,22 @@ function kD(cts){
 /* ── E. Eficiência operacional ── */
 function kE(cts){
   const K=kCalc(cts), sim=cts.map(c=>({c,...kSim(c)}));
-  const byP = [...new Set(cts.map(c=>c.proc))].map(p=>{ const a=sim.filter(x=>x.c.proc===p); return {p, n:a.length, a2c:median(a.map(x=>x.a2c)), c2p:median(a.map(x=>x.c2p))}; }).sort((a,b)=>b.n-a.n);
+  const byP = [...new Set(cts.map(c=>c.proc))].map(p=>{ const a=sim.filter(x=>x.c.proc===p); return {p, n:a.length, a2c:kMed(a.map(x=>x.a2c)), c2p:kMed(a.map(x=>x.c2p))}; }).sort((a,b)=>b.n-a.n);
+  const nA2c = sim.filter(x=>x.a2c!=null).length, nC2p = sim.filter(x=>x.c2p!=null).length, simP = sim.filter(x=>x.c2p!=null), AM = kAmb(cts);
   const byT = Object.keys(TIPOS_CONTRATO).map(t=>{ const a=cts.filter(c=>c.tipo===t); return {t, n:a.length, med:a.length?median(a.map(c=>c.prazo)):null, mean:a.length?avg(a.map(c=>c.prazo)):null, ext:a.length?a.filter(c=>c.prazoReal>c.prazo).length/a.length*100:null, dext:a.filter(c=>c.prazoReal>c.prazo).length?avg(a.filter(c=>c.prazoReal>c.prazo).map(c=>(c.prazoReal/c.prazo-1)*100)):null}; }).filter(x=>x.n);
   const bnd = [[0,8,'≤ 7 dias'],[8,15,'8-14'],[15,22,'15-21'],[22,31,'22-30'],[31,999,'> 30']];
   return `<div class="grid g4" style="margin-bottom:20px">
-    ${kTile(29,'Adjudicação até celebração', nf0(median(sim.map(x=>x.a2c)))+' dias', 'mediana - datas simuladas', '', 'ilus')}
-    ${kTile(30,'Celebração até publicação', nf0(median(sim.map(x=>x.c2p)))+' dias', 'mediana - datas simuladas', '', 'ilus')}
+    ${kTile(29,'Adjudicação até celebração', nf0(kMed(sim.map(x=>x.a2c)))+' dias', `mediana - ${nf0(nA2c)} contratos com as duas datas`, '', 'calc')}
+    ${kTile(30,'Celebração até publicação', nf0(kMed(sim.map(x=>x.c2p)))+' dias', `mediana - ${nf0(nC2p)} contratos com as duas datas`, '', 'calc')}
     ${kTile(31,'Prazo contratual médio', nf0(K.k31)+' dias', 'mediana de todos os contratos - ver por tipo', '', 'calc')}
     ${kTile(32,'Modificações de prazo', pctf(K.k32), 'contratos com prazo executado superior ao inicial', '', 'calc')}
   </div>
-  ${kNote('<b>KPI 29 e 30 ilustrativos.</b> O Portal BASE tem as datas de adjudicação, celebração e publicação, mas o portal ainda não as carrega; os valores são simulados para mostrar o formato da análise. Em produção calculam-se a partir de Data_Adjudicacao, Data_Celebracao e Data_Publicacao do BaseGov, após validação das datas.')}
+  ${kNote('<b>KPI 29 e 30 com datas reais.</b> Calculados com a data da decisão de adjudicação, a data de celebração e a data de publicação de cada contrato no Portal BASE. Contratos sem uma das datas ficam fora da mediana.')}
   <div class="grid g2">
-   ${cardA('Prazos de tramitação por tipo de procedimento (ilustrativo)','Medianas em dias.', vbar(byP.map(x=>TIPOS_PROC[x.p].replace('Contrato ao abrigo de ','')),[{name:'Adjudicação → celebração',color:SER[0],values:byP.map(x=>x.a2c)},{name:'Celebração → publicação',color:SER[1],values:byP.map(x=>x.c2p)}],{fmt:v=>nf0(v),h:230})+`<div class="legend"><span><i style="background:var(--s1)"></i>Adjudicação → celebração</span><span><i style="background:var(--s2)"></i>Celebração → publicação</span></div>`)}
-   ${cardA('Distribuição celebração → publicação (ilustrativo)','N.º de contratos por intervalo.', vbar(bnd.map(b=>b[2]),[{name:'Contratos',color:SER[1],values:bnd.map(b=>sim.filter(x=>x.c2p>=b[0]&&x.c2p<b[1]).length)}],{h:230}))}
+   ${cardA('Prazos de tramitação por tipo de procedimento','Medianas em dias.', vbar(byP.map(x=>TIPOS_PROC[x.p].replace('Contrato ao abrigo de ','')),[{name:'Adjudicação → celebração',color:SER[0],values:byP.map(x=>x.a2c)},{name:'Celebração → publicação',color:SER[1],values:byP.map(x=>x.c2p)}],{fmt:v=>nf0(v),h:230})+`<div class="legend"><span><i style="background:var(--s1)"></i>Adjudicação → celebração</span><span><i style="background:var(--s2)"></i>Celebração → publicação</span></div>`)}
+   ${cardA('Distribuição celebração → publicação','N.º de contratos por intervalo.', vbar(bnd.map(b=>b[2]),[{name:'Contratos',color:SER[1],values:bnd.map(b=>simP.filter(x=>x.c2p>=b[0]&&x.c2p<b[1]).length)}],{h:230}))}
    ${cardA('Prazo contratual e modificações de prazo por tipo de contrato (KPI 31 e 32)','', `<div class="tbl-wrap"><table class="t"><thead><tr><th>Tipo de contrato</th><th class="r">Contratos</th><th class="r">Prazo mediano</th><th class="r">Prazo médio</th><th class="r">Com prazo alargado</th><th class="r">Alargamento médio</th></tr></thead><tbody>${byT.map(x=>`<tr><td>${TIPOS_CONTRATO[x.t]}</td><td class="r">${x.n}</td><td class="r">${nf0(x.med)} dias</td><td class="r">${nf0(x.mean)} dias</td><td class="r">${pctf(x.ext)}</td><td class="r">${pctf(x.dext)}</td></tr>`).join('')}</tbody></table></div><div class="hint">Alargamento inclui prorrogações previstas no contrato, MOC com efeito no prazo e incumprimento.</div>`)}
-   ${cardA('Critérios ambientais (KPI 33)','', `<div class="empty" style="padding:24px">${kStB('ind')}<p style="margin:10px 0 0">Requer o cruzamento de anúncios e peças do procedimento com os contratos. O Portal BASE tem o critério ambiental nos anúncios e o campo de contrato ecológico, mas o portal ainda não os carrega.</p></div>`)}
+   ${cardA('Critérios ambientais (KPI 33)','Contrato ecológico no Portal BASE ou critério ambiental no anúncio do procedimento.', `<div class="grid g2" style="gap:12px">${kpA('Com critérios ambientais', pctf(AM.n?AM.amb/AM.n*100:null), `${nf0(AM.amb)} de ${nf0(AM.n)} contratos`)}${kpA('Nos procedimentos com anúncio', pctf(AM.an?AM.anAmb/AM.an*100:null), `${nf0(AM.anAmb)} de ${nf0(AM.an)} contratos com anúncio`,'var(--s2)')}</div><div class="hint">Os ajustes diretos e as consultas prévias não têm anúncio: o critério ambiental só se conhece pelo campo de contrato ecológico.</div>`)}
   </div>`;
 }
 
@@ -3132,11 +3137,11 @@ function kCat(cts){
    ['D',26,'Taxa de contratos modificados','Contratos com ≥ 1 MOC ÷ elegíveis','Janela de observação importa.','calc',pctf(K.k26)],
    ['D',27,'Desvio após MOC','(Preço após modificação − inicial) ÷ inicial','Modificações com valores válidos.','calc',pctf(avg(cts.filter(kHasMod).map(c=>c.alt.filter(a=>a[0]==='MOC'||a[0]==='COMP').reduce((a,x)=>a+x[1],0)/c.valor*100)))],
    ['D',28,'Peso dos acordos-quadro','Contratos e valor em AQ ÷ totais','Comparação de preços requer detalhe técnico.','calc',pctf(K.k28n)+' n.º - '+pctf(K.k28v)+' valor'],
-   ['E',29,'Adjudicação até celebração','Dias entre adjudicação e celebração','Após validação de datas.','ilus',nf0(median(sim.map(x=>x.a2c)))+' dias'],
-   ['E',30,'Celebração até publicação','Dias entre celebração e publicação','Calculável.','ilus',nf0(median(sim.map(x=>x.c2p)))+' dias'],
+   ['E',29,'Adjudicação até celebração','Dias entre adjudicação e celebração','Após validação de datas.','calc',nf0(kMed(sim.map(x=>x.a2c)))+' dias'],
+   ['E',30,'Celebração até publicação','Dias entre celebração e publicação','Calculável.','calc',nf0(kMed(sim.map(x=>x.c2p)))+' dias'],
    ['E',31,'Prazo contratual médio','Média ou mediana de Prazo_Dias','Segmentar por tipo de contrato.','calc',nf0(K.k31)+' dias (mediana)'],
    ['E',32,'Modificações de prazo','Contratos com alteração de prazo ÷ elegíveis','Parcial; comparar prazo inicial e novo.','calc',pctf(K.k32)],
-   ['E',33,'Critérios ambientais','Procedimentos com critérios ambientais ÷ elegíveis','Parcial; cruzar anúncios e contratos.','ind','-']];
+   ['E',33,'Critérios ambientais','Procedimentos com critérios ambientais ÷ elegíveis','Parcial; cruzar anúncios e contratos.','calc',(()=>{ const m=kAmb(cts); return pctf(m.n?m.amb/m.n*100:null)+' ('+m.amb+' contratos)'; })()]];
   const PRIO = [1,5,3,10,16,11,21,26];
   const RULES = [
    ['Unidade de análise: procedimento ou procedimento-lote para concorrência; contrato para valor e execução.','A unidade é o contrato publicado no Portal BASE. Contratos de lotes do mesmo procedimento podem repetir o preço base.'],
@@ -3545,7 +3550,7 @@ function toggleMobile(){ document.body.classList.toggle('mob'); document.documen
       var dt = (c.alt || []).reduce(function (s, a) { return s + (+a[2] || 0); }, 0);
       CT.push({ id: c.id, data: c.data || '1900-01-01', objeto: c.objeto || '', cpv: c.cpv || '', un: 'NA', proc: c.proc, fund: c.fund, tipo: c.tipo,
         pb: c.pb, valor: c.valor, adj: adj, conv: conv, prop: prop, prazo: c.prazo, prazoReal: c.prazo == null ? null : c.prazo + dt,
-        alt: c.alt || [], aq: c.aq || null, qty: null, qun: null });
+        alt: c.alt || [], aq: c.aq || null, qty: null, qun: null, dAdj: c.dAdj || null, dCel: c.data || null, dPub: c.dPub || null, anun: !!c.anun, amb: !!c.amb });
       if (c.fund && !FUND[c.fund]) FUND[c.fund] = { proc: c.proc, art: c.fundTxt || c.fund, txt: c.fundTxt || 'Fundamentação não indicada',
         mat: /^a2[4-7]/.test(c.fund), urg: c.fund === 'a24_1_c', tipos: ['bens', 'serv', 'loc', 'obras'] };
     });
